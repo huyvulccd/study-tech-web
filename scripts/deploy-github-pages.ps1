@@ -34,10 +34,16 @@ $publishFolder = Join-Path ([IO.Path]::GetTempPath()) ('study-tech-pages-' + [Gu
 if ($LASTEXITCODE -ne 0) { throw 'Could not open the deployment repository.' }
 if (-not $repository.default_branch -or $repository.size -eq 0) { & git -C $publishFolder checkout -q -B main }
 
+# Remove retired AI assets from the publication, including their download URL.
+foreach ($retiredAsset in @('interview-core.js', 'interview-ai.js', 'interview.js', 'downloads/gemini-bridge.cjs')) {
+  $retiredPath = Join-Path $publishFolder $retiredAsset
+  if (Test-Path -LiteralPath $retiredPath -PathType Leaf) { Remove-Item -LiteralPath $retiredPath }
+}
+
 $outputRoot = (Resolve-Path -LiteralPath (Join-Path $projectRoot 'dist')).Path
 foreach ($asset in Get-ChildItem -LiteralPath $outputRoot -Recurse -File) {
   $relativeAsset = $asset.FullName.Substring($outputRoot.Length + 1).Replace('\', '/')
-  if ($relativeAsset -notmatch '^(index\.html|styles\.css|app\.js|notes\.js|interview-core\.js|interview-ai\.js|interview\.js|\.nojekyll|content/[a-z-]+\.js|downloads/gemini-bridge\.cjs)$') {
+  if ($relativeAsset -notmatch '^(index\.html|styles\.css|app\.js|notes\.js|debate\.js|\.nojekyll|content/[a-z-]+\.js)$') {
     throw "Unexpected publication file: $relativeAsset"
   }
   $destination = Join-Path $publishFolder $relativeAsset
@@ -52,7 +58,7 @@ if (-not $authorName -or -not $authorEmail) { throw 'Git author identity missing
 & git -C $publishFolder add --all
 & git -C $publishFolder diff --cached --quiet
 if ($LASTEXITCODE -eq 1) {
-  & git -C $publishFolder commit --quiet -m 'Publish study notebook with on-device AI and Gemini debate'
+  & git -C $publishFolder commit --quiet -m 'Publish study notebook with copyable debate prompts'
   if ($LASTEXITCODE -ne 0) { throw 'Publication commit failed.' }
 }
 & git -C $publishFolder push --quiet origin HEAD:main

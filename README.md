@@ -48,39 +48,30 @@ Giải thích thuật ngữ trước ví dụ, mỗi ý tập trung một quyế
 
 Không hứa exactly-once cho DB/API, Redis lock tuyệt đối, TTL là scheduler chính xác, replica nhất quán tức thì hoặc Saga là rollback ACID. Khi thiếu schema/config thật, dùng nhãn minh họa hoặc cần xác nhận. Tài liệu `latest` giải thích cơ chế, không chứng minh dự án đã nâng phiên bản tương ứng.
 
-## Phỏng vấn và debate với AI trên web
+## Sao chép mục học và prompt debate
 
-Sau mỗi bài lý thuyết có “Phỏng vấn mục này”; từng case có “Phỏng vấn case này”. Chọn Middle/Middle+ và số câu, kết nối nguồn AI, nhập câu trả lời ngay trong dialog. “Gửi trả lời & chấm” tạo đánh giá; “Tranh luận / hỏi thêm” trao đổi với AI về câu đang học, dùng lịch sử gần đây và không ghi đè điểm trước. Có nút dừng, chuyển câu và giữ nội dung đang nhập khi AI lỗi.
+Ở mỗi bài lý thuyết và case dự án có nút **Copy mục + prompt debate**, kèm lựa chọn Middle/Middle+. Bấm một lần để sao chép mục đang chọn cùng prompt, rồi dán vào công cụ AI bất kỳ. Website không tích hợp hoặc gọi AI, không yêu cầu tài khoản AI, API key, Gemini CLI hay tải model.
 
-Hai nguồn AI:
+Bản sao gồm lý thuyết, lý do tồn tại, quy tắc, ví dụ, giới hạn, câu hỏi/đáp án tham chiếu và nguồn. Case dự án giữ bối cảnh, kỹ thuật và phân biệt đã triển khai với phương án đề xuất. Không gộp nội dung của những mục khác.
 
-- **AI Chrome trên máy:** dùng `LanguageModel` (Gemini Nano) và `Translator`. Chrome máy tính phải hỗ trợ model, phần cứng và HTTPS. Website kiểm tra khả năng, hiển thị tiến độ tải và chỉ khởi động sau thao tác người dùng. Prompt API hiện chưa hỗ trợ tiếng Việt trực tiếp, nên dịch Việt → Anh trước khi xử lý và Anh → Việt khi hiển thị. Nhận xét có thể sai do model nhỏ hoặc bản dịch; người học cần đối chiếu nguồn trong bài. Không có API key hoặc API đám mây tự động thay thế khi máy không hỗ trợ. [Prompt API](https://developer.chrome.com/docs/ai/prompt-api), [Translator](https://developer.chrome.com/docs/ai/translator-api).
-- **Gemini qua tài khoản Google trên máy:** cài Node.js 22+, chạy `npm install -g @google/gemini-cli`, sau đó `gemini` và chọn **Sign in with Google**. Chạy `node scripts/gemini-bridge.cjs` (hoặc tải file tương ứng từ phần kết nối AI trên web). Giữ terminal mở và dùng link kết nối riêng được in ra. Cầu nối chỉ bind `127.0.0.1:14583`; mã ghép nối ngẫu nhiên giữ trong bộ nhớ và URL fragment được xóa khi web đọc xong. Google login do CLI chính thức quản lý, không gửi credential cho website. Chrome có thể hỏi quyền mạng cục bộ. Gemini cloud có quota và chính sách của tài khoản; lỗi quota/login hiển thị thật. Đăng nhập `gemini.google.com` ở tab khác không tự cấp quyền gọi AI. [Đăng nhập CLI](https://geminicli.com/docs/get-started/authentication/), [headless mode](https://geminicli.com/docs/cli/headless/).
+Prompt yêu cầu trao đổi bằng tiếng Việt, hỏi một câu rồi chờ trả lời, phản biện dựa trên cơ chế/điều kiện và tự hỏi thêm đến khi người học muốn dừng. Câu hỏi có sẵn chỉ là gợi ý, không giới hạn số câu. Khi được yêu cầu chấm hoặc kết thúc: đúng bản chất 40%, đủ ý 25%, lập luận 20%, rõ/gọn 15%; nêu phần cần cải thiện và câu trả lời tốt hơn. Không cần JSON hay đưa kết quả về website.
 
-Cầu nối dùng thư mục làm việc tạm riêng, tắt tools/extensions/hooks/skills/MCP và thêm policy deny tool; chỉ chuyển prompt qua stdin cho executable Node cố định. Origin, Host, mã kết nối, kích thước request, thời gian và số request đồng thời được giới hạn. Không lấy cookie trình duyệt, không dùng API key của chủ web. Người dùng có cài đặt CLI ở vị trí khác có thể đặt `GEMINI_CLI_ENTRY` tới file `bundle/gemini.js` hoặc `dist/index.js` của bản cũ. Đã kiểm tra đường dẫn bin và flags với gói CLI 0.65.0 chính thức; chưa chạy inference bằng Google account thực.
-
-Rubric có 4 tiêu chí, mỗi tiêu chí 0–4 với lý do: đúng bản chất 40%, đủ ý theo mức 25%, lập luận 20%, rõ/gọn 15%. Web tự tính điểm trọng số, chỉ rõ lỗi/ý thiếu, giữ nguyên câu trả lời đã chấm và hiển thị câu trả lời tốt hơn. Lỗi bản chất cần trích đoạn thật trong câu trả lời; chưa chắc thì nêu cần đối chiếu thay vì kết luận sai. Điểm phục vụ tự luyện, không phải chứng nhận tuyển dụng.
-
-Report gắn với mã phiên, level và question ID; parser chặn báo cáo nhầm phiên, ID trùng/sai, điểm ngoài 0–4 hoặc trích dẫn không có trong câu trả lời. AI chỉ ra số đoạn bằng chứng; web ánh xạ về nguyên văn tiếng Việt để tránh dựng trích dẫn từ bản dịch. Có thể đánh giá lại từng câu. Dữ liệu được render dưới dạng text an toàn. Lưu tối đa 10 báo cáo riêng trong trình duyệt bằng `devprep-interviews-v1`; chưa đồng bộ theo account. Chat debate giữ trong lần mở trang; câu hỏi kiến thức có thể lưu vào danh sách ôn lại hiện có.
-
-`interview-core.js` xử lý rubric/parser/scoring; `interview-ai.js` kết nối AI, dịch và kiểm tra phản hồi; `interview.js` quản lý dialog, chat và lịch sử. Hooks WebMCP cũ vẫn dùng cùng validation khi có agent tương thích; luồng AI mới không phụ thuộc ChatGPT hoặc WebMCP.
-
-Không cần đăng nhập Sites để dùng bản GitHub Pages. Không tích hợp ChatGPT plan usage hoặc OpenAI API trong luồng mới.
+Nếu trình duyệt không cho ghi clipboard, web mở khung có toàn bộ prompt được chọn để người học nhấn Ctrl+C/Cmd+C. `debate.js` tạo prompt và xử lý clipboard; nội dung được đưa vào textarea bằng `value`, không thực thi HTML. Dữ liệu ôn tập đã lưu trước đây vẫn ở trình duyệt.
 
 ## Hosting
 
-Hosting hiện chuyển sang GitHub Pages tại `https://huyvulccd.github.io/study-tech-web/`. Repo mã nguồn `study-tech` giữ private; repo public `study-tech-web` chỉ chứa các file phát hành đã được người dùng đồng ý công khai, gồm nội dung bài học và case dự án. GitHub Pages dùng nhánh `main`, thư mục gốc và `.nojekyll`.
+Web chạy tại `https://huyvulccd.github.io/study-tech-web/`. Repo nguồn `study-tech` giữ private; repo public `study-tech-web` chỉ chứa file website đã được người dùng đồng ý công khai, bao gồm bài học và case dự án. GitHub Pages dùng nhánh `main`, thư mục gốc và `.nojekyll`.
 
-Chạy `powershell -NoProfile -File scripts/deploy-github-pages.ps1` để build và xuất bản bằng kết nối GitHub đã lưu trong Git Credential Manager. Script chỉ đưa các file allowlist trong `dist/` sang repo public, không đưa `.openai`, tests, tài liệu nội bộ hoặc Git của repo nguồn. Sau khi push, GitHub tự build Pages; kiểm tra trạng thái Pages/HTTP trước khi báo deploy xong. Các đường dẫn asset tương đối hỗ trợ project subpath.
+Chạy `powershell -NoProfile -File scripts/deploy-github-pages.ps1` để build và phát hành qua Git Credential Manager. Script chỉ sao chép allowlist file trong `dist/`; loại bỏ script AI/bridge cũ khỏi bản phát hành hiện tại. Không phát hành `.openai`, tests, tài liệu nội bộ hoặc metadata Git của repo nguồn. GitHub tự build Pages sau khi push; kiểm tra trạng thái build và HTTP trước khi báo deploy xong.
 
-Workflow `.github/workflows/static.yml` của repo private kiểm tra nội dung / AI logic và lưu artifact `dist/`, không cố deploy Pages từ repo private. GitHub đã xác nhận build Pages của repo public và workflow kiểm tra nguồn đều thành công; URL và các asset chính trả HTTP 200.
+Workflow `.github/workflows/static.yml` của repo private kiểm tra nội dung/prompt và lưu artifact `dist/`, không deploy Pages từ repo private. `.openai/hosting.json` chỉ là tham chiếu Site cũ, không được dùng trong quy trình deploy GitHub.
 
-`.openai/hosting.json` chỉ giữ tham chiếu Site cũ; script deploy mới không gọi Sites. Quyền chia sẻ Site cũ đã được thu hồi, chỉ owner còn truy cập; xóa vĩnh viễn cần thực hiện trong giao diện Sites.
+Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thiết bị. Chuyển URL không tự chuyển dữ liệu localStorage cũ.
 
-Tiến độ học lưu theo origin trình duyệt. Khi chuyển từ file local sang URL host hoặc đổi thiết bị, dữ liệu localStorage cũ không tự chuyển theo.
+## Kiểm tra
 
-## Kiểm tra nội dung
+- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 48 bài/138 câu hỏi/12 case.
+- `node tests/verify-debate.cjs`: prompt, level, chỉ dẫn hỏi liên tục và không có tích hợp AI/network trong script được nạp.
+- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 48 bài và 12 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng.
 
-Chạy `node tests/verify-content.cjs`, `node tests/verify-interview.cjs` và `node tests/verify-ai.cjs`. Check dùng Node built-in, kiểm tra dữ liệu, rubric, mapping bằng chứng, phản hồi lỗi, debate và boundary HTTP cục bộ. `tests/verify-ai-ui.cjs <đường-dẫn-jsdom>` kiểm tra UI thật với phản hồi model fixture. Các fixture không chứng minh chất lượng hoặc khả năng inference trên máy thực.
-
-Đã kiểm tra bằng jsdom: kết nối, hỏi/chấm trong web, debate không đổi điểm, dừng, lỗi không mất input, escape nội dung và chuyển câu; regression chuyển môn, lọc, tìm kiếm và lưu tiến độ. Chưa kiểm tra trực quan, model Nano/dịch thực hoặc OAuth/inference Gemini trên máy người dùng. Những máy không hỗ trợ sẽ hiện trạng thái không dùng được, không giả câu trả lời AI.
+Đã kiểm tra regression bộ lọc, tìm kiếm và lưu/khôi phục dữ liệu ôn tập bằng jsdom. Chưa kiểm tra trực quan trong trình duyệt thật của môi trường này.

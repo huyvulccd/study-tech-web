@@ -28,11 +28,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check content and interview logic
+      - name: Check content and debate prompt
         run: |
           node tests/verify-content.cjs
-          node tests/verify-interview.cjs
-          node tests/verify-ai.cjs
+          node tests/verify-debate.cjs
       - name: Prepare public website
         run: node scripts/prepare-static.cjs
       - name: Upload website files only

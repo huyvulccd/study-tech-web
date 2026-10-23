@@ -3,11 +3,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
-const files = ['index.html', 'styles.css', 'app.js', 'notes.js', 'interview-core.js', 'interview-ai.js', 'interview.js'];
+const files = ['index.html', 'styles.css', 'app.js', 'notes.js', 'debate.js'];
 const content = fs.readdirSync(path.join(root, 'content')).filter(name => name.endsWith('.js'));
 fs.mkdirSync(path.join(output, 'content'), { recursive: true });
-fs.mkdirSync(path.join(output, 'downloads'), { recursive: true });
-fs.copyFileSync(path.join(root, 'scripts/gemini-bridge.cjs'), path.join(output, 'downloads/gemini-bridge.cjs'));
+// Remove only known obsolete generated files; keep the rest of the workspace.
+for (const oldFile of ['interview-core.js', 'interview-ai.js', 'interview.js', 'downloads/gemini-bridge.cjs']) {
+  const target = path.join(output, oldFile);
+  if (fs.existsSync(target)) fs.unlinkSync(target);
+}
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
 // A previous Sites archive can leave its manifest in this ignored build folder.
 const oldManifest = path.join(output, '.openai', 'hosting.json');
