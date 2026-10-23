@@ -48,7 +48,13 @@ Giải thích thuật ngữ trước ví dụ, mỗi ý tập trung một quyế
 
 Không hứa exactly-once cho DB/API, Redis lock tuyệt đối, TTL là scheduler chính xác, replica nhất quán tức thì hoặc Saga là rollback ACID. Khi thiếu schema/config thật, dùng nhãn minh họa hoặc cần xác nhận. Tài liệu `latest` giải thích cơ chế, không chứng minh dự án đã nâng phiên bản tương ứng.
 
-## Kiểm tra
+## Triển khai
+
+Hosting dùng Sites với quyền riêng tư. `.openai/hosting.json` lưu Site ID để cập nhật đúng website ở lần sau. Chạy `node scripts/prepare-static.cjs` để tạo `dist/` từ các file HTML/CSS/JS; không cần cài thư viện hoặc build framework. `dist/` không đưa vào Git và không chứa tests, tài liệu hay metadata Git. Source và artifact được đồng bộ qua quy trình Sites trước khi deploy; remote GitHub `origin` tiếp tục giữ mã nguồn dự án.
+
+Tiến độ học lưu theo origin trình duyệt. Khi chuyển từ file local sang URL host hoặc đổi thiết bị, dữ liệu localStorage cũ không tự chuyển theo.
+
+## Kiểm tra nội dung
 
 Chạy `node tests/verify-content.cjs` từ thư mục dự án. Check dùng Node built-in, kiểm tra cấu trúc nội dung, ID, tham chiếu nguồn, phạm vi môn, case và các trường còn thiếu.
 

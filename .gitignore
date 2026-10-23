@@ -6,3 +6,7 @@ node_modules/
 coverage/
 .DS_Store
 Thumbs.db
+dist/
+.sites-checkout/
+.sites-runtime/
+*.tar.gz
