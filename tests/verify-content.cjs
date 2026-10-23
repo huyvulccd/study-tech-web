@@ -17,7 +17,7 @@ let conceptCount = 0, projectQuestions = 0;
 const present = value => assert.ok(typeof value === 'string' && value.trim().length > 0);
 const refs = (ids, sources) => {
   assert.ok(ids.length > 0);
-  for (const id of ids) { assert.ok(sources[id], `Missing source ${id}`); assert.equal(new URL(sources[id].url).protocol, 'https:'); }
+  for (const id of ids) { assert.ok(sources[id], `Missing source ${id}`); present(sources[id].title); assert.equal(new URL(sources[id].url).protocol, 'https:'); }
 };
 for (const subject of subjects) {
   present(subject.scope);
@@ -74,9 +74,11 @@ assert.equal(subjects.find(s => s.topic === 'Kafka').questions.length, 30);
 assert.equal(subjects.find(s => s.topic === 'Redis').questions.length, 39);
 assert.equal(subjects.find(s => s.topic === 'Database').questions.length, 39);
 assert.equal(subjects.find(s => s.topic === 'Design pattern').questions.length, 30);
-assert.equal(ids.size, 138);
-assert.equal(groupIds.size, 48);
-assert.equal(conceptCount, 118);
-assert.equal(caseIds.size, 12);
-assert.equal(projectQuestions, 45);
-console.log('PASS: 4 subjects, 48 complete lessons, 118 concepts, 138 questions, 12 project cases / 45 project questions, unique IDs, valid source references and content structure.');
+assert.equal(subjects.find(s => s.topic === 'Keycloak').questions.length, 39);
+assert.equal(subjects.find(s => s.topic === 'Keycloak').groups.length, 13);
+assert.equal(ids.size, 177);
+assert.equal(groupIds.size, 61);
+assert.equal(conceptCount, 150);
+assert.equal(caseIds.size, 14);
+assert.equal(projectQuestions, 51);
+console.log('PASS: 5 subjects, 61 complete lessons, 150 concepts, 177 questions, 14 project cases / 51 project questions, unique IDs, valid source references and content structure.');

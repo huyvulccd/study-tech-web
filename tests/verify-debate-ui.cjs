@@ -16,8 +16,31 @@ async function main() {
     w.fetch = () => { network++; throw new Error('No network expected'); };
     const dialog = d.querySelector('#debate-dialog'); dialog.showModal = function () { this.open = true; }; dialog.close = function () { this.open = false; };
     for (const match of html.matchAll(/<script src="([^"]+)" defer><\/script>/g)) new vm.Script(fs.readFileSync(path.join(root, match[1]), 'utf8'), { filename: match[1] }).runInContext(dom.getInternalVMContext());
+    d.querySelector('[data-topic="Keycloak"]').click();
+    assert.equal(d.querySelectorAll('[data-group]').length, 13);
+    assert.equal(d.querySelectorAll('.note').length, 39);
+    for (const lesson of d.querySelectorAll('[data-group]')) {
+      assert.equal(lesson.open, false);
+      assert.ok(lesson.querySelector('.topic-theory').compareDocumentPosition(lesson.querySelector('.topic-practice')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+      for (const source of lesson.querySelectorAll('.sources a')) assert.ok(source.textContent.trim() && source.textContent !== 'undefined');
+    }
+    d.querySelector('[data-kind="theory"]').click(); assert.equal(d.querySelectorAll('.note').length, 26); assert.equal(d.querySelector('#project-section').hidden, true);
+    d.querySelector('[data-kind="scenario"]').click(); assert.equal(d.querySelectorAll('.note').length, 13); assert.equal(d.querySelector('#project-section').hidden, false);
+    d.querySelector('[data-kind="all"]').click();
+    const search = d.querySelector('#search-input'); search.value = 'code_verifier'; search.dispatchEvent(new w.Event('input'));
+    assert.equal(d.querySelectorAll('[data-group]').length, 1); assert.equal(d.querySelector('[data-group]').dataset.group, 'keycloak-code-pkce');
+    search.value = ''; search.dispatchEvent(new w.Event('input'));
+    const done = d.querySelector('[data-done]'), savedId = done.dataset.done; done.checked = true; done.dispatchEvent(new w.Event('change', { bubbles: true }));
+    d.querySelector('[data-save]').click();
+    const onlySaved = d.querySelector('#only-saved'); onlySaved.checked = true; onlySaved.dispatchEvent(new w.Event('change'));
+    assert.equal(d.querySelectorAll('.note').length, 1);
+    d.querySelector('[data-topic="Java"]').click(); assert.equal(d.querySelectorAll('.note').length, 0);
+    d.querySelector('[data-topic="Keycloak"]').click(); assert.equal(d.querySelectorAll('.note').length, 1);
+    const progress = JSON.parse(w.localStorage.getItem('devprep-template')); assert.ok(progress.done.includes(savedId)); assert.ok(progress.saved.includes(savedId));
+    onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
+    assert.equal(d.querySelectorAll('.note').length, 39);
     d.querySelector('[data-topic="all"]').click();
-    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 60);
+    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 75);
     for (const button of buttons) {
       button.click(); await new Promise(resolve => setImmediate(resolve));
       assert.ok(copied.length > 1500); assert.ok(!copied.includes('undefined')); assert.match(copied, /Không giới hạn số câu/); assert.ok(!dialog.open);
@@ -36,7 +59,7 @@ async function main() {
     fail = true; first.click(); await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true); const input = d.querySelector('#debate-prompt'); assert.ok(input.readOnly); assert.ok(input.value.includes(group)); assert.equal(input.selectionStart, 0); assert.equal(input.selectionEnd, input.value.length);
     d.querySelector('[data-debate-close]').click(); assert.equal(dialog.open, false); assert.equal(network, 0);
-    console.log('PASS: all 48 lessons + 12 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
+    console.log('PASS: Keycloak theory-before-questions, filters/search/progress; all 61 lessons + 14 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
   } finally { dom.window.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -9,12 +9,13 @@ HTML, CSS và JavaScript thuần. Mở `index.html` trực tiếp, không cần 
 | Kafka | 12 | 30 | 4 | 21 |
 | Redis | 13 | 39 | 2 | 6 |
 | Database | 13 | 39 | 3 | 9 |
+| Keycloak | 13 | 39 | 2 | 6 |
 | Design pattern | 10 | 30 | 3 | 9 |
-| Tổng | 48 | 138 | 12 | 45 |
+| Tổng | 61 | 177 | 14 | 51 |
 
-Java và Keycloak mới có nút chủ đề, chưa phát triển nội dung. Design pattern đợt này tập trung DB/Kafka/Redis, chưa thêm GoF.
+Java mới có nút chủ đề, chưa phát triển nội dung. Design pattern đợt này tập trung DB/Kafka/Redis, chưa thêm GoF. Keycloak đi từ OAuth2/OIDC → mô hình realm/client/user/role → token/quyền → Spring Security; hai case dự án là đề xuất, chưa xác nhận đã triển khai Keycloak.
 
-Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 118 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
+Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 150 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
 
 Câu hỏi có nhãn lý thuyết hoặc xử lý tình huống, đáp án ngắn, nền tảng có giải thích, ý Middle cần nêu, khung nói và câu hỏi thêm Middle+. Không yêu cầu học mọi tuning nội bộ ở mức Middle. Nguồn chính thức nằm cạnh từng phần; MySQL 8.4/InnoDB là bối cảnh học rõ ràng, không xác nhận phiên bản production.
 
@@ -32,11 +33,12 @@ localStorage chưa đồng bộ qua thiết bị; cách lưu khi mở file trự
 
 - `content/study-content.js`: chuẩn hóa dữ liệu qua `studyConcept`, `studyQuestion`, `defineStudySubject`; không sinh nội dung tự động.
 - `content/kafka.js`, `content/kafka-lessons.js`, `content/kafka-project.js`: nội dung Kafka đã có.
-- `content/redis.js`, `content/database.js`, `content/patterns.js`: mỗi file khai báo chapter gồm `lesson` và `questions`. Group ID được thêm prefix để không trùng giữa môn.
-- `content/redis-project.js`, `content/database-project.js`, `content/patterns-project.js`: case dự án tương ứng.
+- `content/redis.js`, `content/database.js`, `content/keycloak.js`, `content/patterns.js`: mỗi file khai báo chapter gồm `lesson` và `questions`. Group ID được thêm prefix để không trùng giữa môn.
+- `content/redis-project.js`, `content/database-project.js`, `content/keycloak-project.js`, `content/patterns-project.js`: case dự án tương ứng.
 - `app.js`: danh sách môn và registry dùng chung. `notes.js`: render, tìm kiếm, bộ lọc và tiến độ.
 - `index.html`: thứ tự nạp script bằng `defer`. `styles.css`: giao diện responsive, bảng lựa chọn và phần dự án.
 - `CONTENT-PLAN.md`: phạm vi, tiêu chí tự duyệt và tiến độ. `CONTENT-REVIEW.md`: ghi nhận rà nội dung.
+- `KEYCLOAK-CONTENT-PLAN.md`: dàn bài, tiêu chí và rà nội dung Keycloak theo gợi ý người học.
 
 Để thêm môn, khai báo subject, thêm vào `studySubjects`, nạp script trước `app.js`. Mỗi lesson có `overview`, `problem`, `solution`, `concepts`, `workflow`, `tradeoffs`, `sources`; có thể thêm `example` và `comparison`. Concept có định nghĩa, lý do, quy tắc, ví dụ và câu nói phỏng vấn. Question có ID duy nhất, loại, đáp án/ngữ cảnh, ý Middle, hỏi sâu, khung nói và nguồn. Không dùng lại ID giữa môn hoặc case.
 
@@ -47,6 +49,8 @@ Case dùng `status: actual|proposal` để tách việc đã mô tả triển kh
 Giải thích thuật ngữ trước ví dụ, mỗi ý tập trung một quyết định. Dùng `message`, không dùng “bản tin”. Với Kafka, câu “một partition chỉ có 1 consumer lắng nghe” phải giới hạn trong cùng consumer group thông thường và hiểu là consumer chủ động poll. Với Redis phải phân biệt TTL/eviction, atomic/rollback/durability, lease/quyền ghi. Với DB phải tách snapshot/locking read, local transaction/API ngoài, index được dùng/index hiệu quả.
 
 Không hứa exactly-once cho DB/API, Redis lock tuyệt đối, TTL là scheduler chính xác, replica nhất quán tức thì hoặc Saga là rollback ACID. Khi thiếu schema/config thật, dùng nhãn minh họa hoặc cần xác nhận. Tài liệu `latest` giải thích cơ chế, không chứng minh dự án đã nâng phiên bản tương ứng.
+
+Keycloak: access/ID/refresh token khác mục đích; decode JWT khác validate; issuer không thay audience; role phải ánh xạ thành authority Spring và không thay ownership. Logout/đổi role không tự vô hiệu mọi JWT đã phát. SSO dùng phiên xác thực, mỗi client vẫn có flow/token riêng. Ví dụ Spring dùng Resource Server hiện đại, phân biệt API Bearer với web cookie khi xét CSRF; chưa yêu cầu SPI/SAML/cluster ở Middle.
 
 ## Sao chép mục học và prompt debate
 
@@ -70,8 +74,8 @@ Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thi�
 
 ## Kiểm tra
 
-- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 48 bài/138 câu hỏi/12 case.
+- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 61 bài/177 câu hỏi/14 case.
 - `node tests/verify-debate.cjs`: prompt, level, chỉ dẫn hỏi liên tục và không có tích hợp AI/network trong script được nạp.
-- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 48 bài và 12 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng.
+- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 61 bài và 14 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng.
 
 Đã kiểm tra regression bộ lọc, tìm kiếm và lưu/khôi phục dữ liệu ôn tập bằng jsdom. Chưa kiểm tra trực quan trong trình duyệt thật của môi trường này.
