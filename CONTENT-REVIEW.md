@@ -37,3 +37,13 @@
 - Nguồn: đối chiếu Keycloak Admin/Securing Apps/Upgrading, Spring Resource Server/Method Security, OIDC Core/Logout và RFC 6749/7636/7519/9700. Tài liệu latest không dùng để xác nhận config production.
 - Dự án: chỉ tái sử dụng bối cảnh Redis/session/Spring Security/mobile-web đã mô tả; Keycloak là proposal có nhãn rõ. Không bịa migration, topology, SLA hoặc số đo mới.
 - Kiểm tra: schema/ID/nguồn, prompt và build tĩnh đạt; jsdom xác nhận 13 bài Keycloak có lý thuyết trước câu hỏi, 26 câu lý thuyết / 13 tình huống, tìm kiếm/tiến độ; copy toàn bộ 61 bài / 14 case, fallback và không gọi mạng. Chưa kiểm tra trực quan browser hoặc chạy một ứng dụng Spring/Keycloak thật.
+
+## Bổ sung Java Core — 24/10/2026
+
+- 20 bài / 48 khái niệm / 60 câu kiến thức (40 lý thuyết, 20 tình huống), 3 case đề xuất / 9 câu dự án. Tổng mới: 81 bài / 198 khái niệm / 237 câu / 17 case / 60 câu dự án.
+- Trình tự bắt đầu bằng OOP/equality/generics đủ đọc collection; sau đó Collections/concurrency, Stream/Optional, memory và GC cuối cùng. Mỗi bài có khái niệm, lý do, quy tắc, ví dụ, câu nói mẫu, workflow/giới hạn trước câu hỏi.
+- Tính đúng: ArrayList chứa reference không bảo đảm object liền nhau; HashMap treeify có capacity 64 và hằng nội bộ; ConcurrentHashMap hiện đại không mô tả bằng Segment cũ; volatile là JMM visibility/ordering chứ không phải quy tắc đọc RAM vật lý. Atomic field không tạo transaction nhiều field/JVM.
+- Lựa chọn: synchronized không mặc định chậm; tryLock/fairness có giới hạn; fixed pool có queue factory không giới hạn, cached pool có rủi ro quá nhiều platform thread; virtual threads vẫn cần ngân sách downstream. Không áp một executor hay mốc data lớn cho mọi workload.
+- Memory/GC: primitive/reference không quyết định mọi vùng nhớ; lifetime frame khác object; heap leak khác resource leak; dữ liệu hợp lệ quá lớn cũng OOM. Generational layout tùy collector, G1 dùng regions; không bắt Middle nhớ tuning/thuật toán collector.
+- Java 8+ có phiên bản API mới ghi rõ. Năm snippet trích trực tiếp từ bài đã compile/run trên JDK 21.0.7 với kết quả kỳ vọng. Kiểm tra schema/prompt và jsdom đạt, bao gồm copy mọi bài/case, filter/search/save và scope bài Java không lẫn môn khác.
+- Case dùng bối cảnh CSV/loyalty/session đã cung cấp nhưng các lựa chọn collection/executor/ThreadLocal đều là proposal. Không xác nhận tốc độ, JVM, pool size hay collector production. Chưa benchmark hoặc kiểm tra trực quan browser.

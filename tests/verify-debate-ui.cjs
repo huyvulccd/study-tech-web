@@ -39,8 +39,27 @@ async function main() {
     const progress = JSON.parse(w.localStorage.getItem('devprep-template')); assert.ok(progress.done.includes(savedId)); assert.ok(progress.saved.includes(savedId));
     onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
     assert.equal(d.querySelectorAll('.note').length, 39);
+    d.querySelector('[data-topic="Java"]').click();
+    assert.equal(d.querySelectorAll('[data-group]').length, 20); assert.equal(d.querySelectorAll('.note').length, 60);
+    assert.equal([...d.querySelectorAll('[data-group]')].at(-1).dataset.group, 'java-gc');
+    for (const lesson of d.querySelectorAll('[data-group]')) {
+      assert.equal(lesson.open, false);
+      assert.ok(lesson.querySelector('.topic-theory').compareDocumentPosition(lesson.querySelector('.topic-practice')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+    d.querySelector('[data-kind="theory"]').click(); assert.equal(d.querySelectorAll('.note').length, 40); assert.equal(d.querySelector('#project-section').hidden, true);
+    d.querySelector('[data-kind="scenario"]').click(); assert.equal(d.querySelectorAll('.note').length, 20);
+    d.querySelector('[data-kind="all"]').click();
+    search.value = 'MIN_TREEIFY_CAPACITY'; search.dispatchEvent(new w.Event('input'));
+    assert.equal(d.querySelectorAll('[data-group]').length, 1); assert.equal(d.querySelector('[data-group]').dataset.group, 'java-hashmap');
+    d.querySelector('[data-debate-copy="lesson:java-hashmap"]').click(); await new Promise(resolve => setImmediate(resolve));
+    assert.match(copied, /MIN_TREEIFY_CAPACITY=64/); assert.match(copied, /TREEIFY_THRESHOLD=8/); assert.ok(!copied.includes('Keycloak'));
+    search.value = ''; search.dispatchEvent(new w.Event('input'));
+    const javaSave = d.querySelector('[data-save]'); javaSave.click();
+    onlySaved.checked = true; onlySaved.dispatchEvent(new w.Event('change')); assert.equal(d.querySelectorAll('.note').length, 1);
+    d.querySelector('[data-topic="Keycloak"]').click(); assert.equal(d.querySelectorAll('.note').length, 1);
+    onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
     d.querySelector('[data-topic="all"]').click();
-    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 75);
+    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 98);
     for (const button of buttons) {
       button.click(); await new Promise(resolve => setImmediate(resolve));
       assert.ok(copied.length > 1500); assert.ok(!copied.includes('undefined')); assert.match(copied, /Không giới hạn số câu/); assert.ok(!dialog.open);
@@ -59,7 +78,7 @@ async function main() {
     fail = true; first.click(); await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true); const input = d.querySelector('#debate-prompt'); assert.ok(input.readOnly); assert.ok(input.value.includes(group)); assert.equal(input.selectionStart, 0); assert.equal(input.selectionEnd, input.value.length);
     d.querySelector('[data-debate-close]').click(); assert.equal(dialog.open, false); assert.equal(network, 0);
-    console.log('PASS: Keycloak theory-before-questions, filters/search/progress; all 61 lessons + 14 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
+    console.log('PASS: Java/Keycloak theory-before-questions, filters/search/progress, GC last and scoped Java prompt; all 81 lessons + 17 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
   } finally { dom.window.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
