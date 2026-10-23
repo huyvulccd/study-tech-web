@@ -1,0 +1,33 @@
+const assert = require('node:assert/strict');
+const core = require('../interview-core.js');
+const entry = { key:'lesson:test', topic:'Kafka', title:'Offset', scope:'Consumer group thông thường', context:'Offset thuộc một partition.', questions:[{id:'q1',title:'Offset là gì?',kind:'theory',answer:'Vị trí trong partition.'},{id:'q2',title:'Crash trước commit?',kind:'scenario',answer:'Có thể nhận lại.'}] };
+const session=core.makeSession(entry,'Middle',['q1','q2'],'iv-test','2026-10-23T00:00:00Z');
+const item={questionId:'q1',answer:'Offset là vị trí chung toàn topic.',scores:Object.fromEntries(core.rubric.map(c=>[c.id,{value:3,reason:'Nhận xét có căn cứ.'}])),strengths:['Đã nói về vị trí.'],issues:[{severity:'concept',quote:'chung toàn topic',problem:'Offset chỉ có phạm vi partition.',fix:'Nêu đủ topic, partition và offset.'}],missing:['Phạm vi partition'],improvedAnswer:'Offset xác định vị trí message trong một partition, không phải vị trí chung toàn topic.',followUp:'Hai partition cùng có offset 5 được không?',uncertainties:[]};
+const report={schemaVersion:1,sessionId:session.id,level:'Middle',results:[item]};
+const clone=value=>JSON.parse(JSON.stringify(value));
+assert.equal(core.rubric.reduce((sum,c)=>sum+c.weight,0),100);
+const prompt=core.buildPrompt(session);
+for(const value of ['iv-test','q1','q2','Middle','không chấm theo từ khóa','trích đúng','không khẳng định đã lưu']) assert.ok(prompt.includes(value),value);
+assert.ok(!/api[_ -]?key\s*=|Bearer /i.test(prompt));
+const validated=core.parseReport('```json\n'+JSON.stringify(report)+'\n```',session);
+assert.equal(core.summarize(validated,session).score,75);
+assert.equal(core.summarize(validated,session).complete,false);
+assert.equal(core.summarize(validated,session).hasConceptError,true);
+assert.equal(core.summarize(validated,session).needsReview.length,1);
+const weighted=clone(item); weighted.scores.accuracy.value=2; weighted.scores.coverage.value=3; weighted.scores.reasoning.value=1; weighted.scores.clarity.value=4;
+assert.equal(core.scoreResult(weighted),59);
+for(const mutate of [r=>r.sessionId='other',r=>r.level='Middle+',r=>r.results.push(clone(item)),r=>r.results[0].questionId='other-question',r=>r.results[0].scores.accuracy.value=4.1,r=>r.results[0].scores.accuracy.value=5,r=>r.results[0].issues[0].quote='Câu người học chưa hề nói',r=>r.results[0].issues[0].quote='',r=>r.results[0].answer='',r=>r.results=[]]) {
+  const bad=clone(report);mutate(bad);assert.throws(()=>core.validateReport(bad,session));
+}
+assert.throws(()=>core.parseReport('not json',session));
+assert.throws(()=>core.parseReport('x'.repeat(150001),session));
+assert.throws(()=>core.makeSession(entry,'Senior',['q1'],'iv-test',session.createdAt));
+assert.throws(()=>core.makeSession(entry,'Middle',['q1','q1'],'iv-test',session.createdAt));
+assert.throws(()=>core.makeSession(entry,'Middle',['outside'],'iv-test',session.createdAt));
+assert.throws(()=>core.makeSession(entry,'Middle',['q1'],'<img>',session.createdAt));
+assert.equal(core.selectQuestions(entry.questions,2,()=>0).length,2);
+const many=[...Array(5)].map((_,i)=>({id:'t'+i,kind:'theory'})).concat({id:'s',kind:'scenario'});
+assert.ok(core.selectQuestions(many,3,()=>0.99).includes('s'));
+const withoutIssues=clone(report);withoutIssues.results[0].issues=[];withoutIssues.results[0].missing=[];
+assert.equal(core.summarize(core.validateReport(withoutIssues,session),session).needsReview.length,0);
+console.log('PASS: prompt/rubric, weighted score, partial reports, real evidence quotations, wrong session/question/level, duplicate IDs, score bounds, invalid input and question selection.');

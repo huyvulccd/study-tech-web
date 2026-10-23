@@ -48,7 +48,19 @@ Giải thích thuật ngữ trước ví dụ, mỗi ý tập trung một quyế
 
 Không hứa exactly-once cho DB/API, Redis lock tuyệt đối, TTL là scheduler chính xác, replica nhất quán tức thì hoặc Saga là rollback ACID. Khi thiếu schema/config thật, dùng nhãn minh họa hoặc cần xác nhận. Tài liệu `latest` giải thích cơ chế, không chứng minh dự án đã nâng phiên bản tương ứng.
 
-## Triển khai
+## Phỏng vấn qua ChatGPT
+
+Sau mỗi bài lý thuyết có “Phỏng vấn mục này”; từng case có “Phỏng vấn case này”. Chọn Middle/Middle+ và số câu, tạo phiên rồi sao chép đề và mở ChatGPT. Người học dán đề vào tài khoản ChatGPT của mình, trả lời từng câu và yêu cầu “xuất báo cáo” khi xong. Dán riêng khối JSON về web để xem và lưu đánh giá. Không gọi API trả phí từ web, không lấy token đăng nhập Sites hoặc dùng API key của chủ web.
+
+Rubric có 4 tiêu chí, mỗi tiêu chí 0–4 với lý do: đúng bản chất 40%, đủ ý theo mức 25%, lập luận 20%, rõ/gọn 15%. Web tự tính điểm trọng số, chỉ rõ lỗi/ý thiếu, giữ nguyên câu trả lời đã chấm và hiển thị câu trả lời tốt hơn. Lỗi bản chất cần trích đoạn thật trong câu trả lời; chưa chắc thì nêu cần đối chiếu thay vì kết luận sai. Điểm phục vụ tự luyện, không phải chứng nhận tuyển dụng.
+
+Report gắn với mã phiên, level và question ID; parser chặn báo cáo nhầm phiên, ID trùng/sai, điểm ngoài 0–4 hoặc trích dẫn không có trong câu trả lời. Có thể đưa kết quả về từng phần và cập nhật dần. Dữ liệu được render dưới dạng text an toàn. Lưu tối đa 10 phiên riêng trong trình duyệt bằng `devprep-interviews-v1`; dữ liệu chưa đồng bộ theo account. Câu hỏi kiến thức có thể lưu vào danh sách ôn lại hiện có.
+
+`interview-core.js` xử lý prompt/rubric/parser/scoring; `interview.js` quản lý dialog, clipboard/import và lịch sử. Trình duyệt có WebMCP được đăng ký 2 công cụ `get_interview_session` và `record_interview_feedback` để ChatGPT đọc phiên/gửi báo cáo qua cùng validation. Đây là tiện ích bổ sung; luồng copy–ChatGPT–paste không phụ thuộc WebMCP. Đã kiểm tra hooks bằng mock, chưa xác minh lời gọi agent thực trong browser hỗ trợ.
+
+Quyền xem Sites và quyền dùng AI khác nhau. ChatGPT plan usage cho app host từ xa có điều kiện/duyệt riêng: [SIWC quickstart](https://developers.openai.com/siwc/quickstart), [giới hạn preview](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations), [hướng dẫn chính thức](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt). Cách triển khai hybrid này đã được người dùng chọn; không tuyên bố chỉ cần đăng nhập Sites là web tự dùng được quota AI.
+
+## Hosting
 
 Hosting dùng Sites với quyền riêng tư. `.openai/hosting.json` lưu Site ID để cập nhật đúng website ở lần sau. Chạy `node scripts/prepare-static.cjs` để tạo `dist/` từ các file HTML/CSS/JS; không cần cài thư viện hoặc build framework. `dist/` không đưa vào Git và không chứa tests, tài liệu hay metadata Git. Source và artifact được đồng bộ qua quy trình Sites trước khi deploy; remote GitHub `origin` tiếp tục giữ mã nguồn dự án.
 
@@ -56,6 +68,6 @@ Tiến độ học lưu theo origin trình duyệt. Khi chuyển từ file local
 
 ## Kiểm tra nội dung
 
-Chạy `node tests/verify-content.cjs` từ thư mục dự án. Check dùng Node built-in, kiểm tra cấu trúc nội dung, ID, tham chiếu nguồn, phạm vi môn, case và các trường còn thiếu.
+Chạy `node tests/verify-content.cjs` và `node tests/verify-interview.cjs` từ thư mục dự án. Check dùng Node built-in, kiểm tra cấu trúc nội dung/nguồn và logic rubric, parser, bằng chứng trích dẫn, báo cáo từng phần và tính điểm.
 
 Đã kiểm tra thao tác bằng jsdom ngoài repo: chuyển môn, lọc, tìm nội dung sâu/case, mở/đóng, lưu/khôi phục qua các môn, dữ liệu Kafka cũ, storage lỗi và escape nội dung. Chưa kiểm tra trực quan bằng trình duyệt trong môi trường này.

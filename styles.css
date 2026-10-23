@@ -13,6 +13,55 @@
 .theory-concepts dt:has(+dd .concept-rules){font-size:14px;margin-top:30px;padding-top:16px;border-top:1px solid var(--line)}.concept-rules{margin:14px 0}.concept-rules h5,.concept-interview h5{font-size:11px;font-weight:600;color:#81725d;margin:0 0 7px}.concept-rules ul{padding-left:19px;margin:0}.concept-rules li+li{margin-top:6px}.theory-concepts .concept-example{margin:14px 0;font-size:12px;color:#8c795f}.concept-example strong{font-weight:600}.concept-interview{border-left:2px solid #b9c3ac;padding:3px 0 3px 13px;margin:18px 0 24px}.concept-interview h5{color:#7b856b}.concept-interview blockquote{margin:0;color:#706b5d;font-size:13px;line-height:1.9}@media(max-width:600px){.concept-interview{padding-left:10px}.concept-interview blockquote{font-size:12px}}
 /* Giữ tên cấu hình Kafka đầy đủ đọc được trên màn hình nhỏ. */
 .topic-theory,.note-body{overflow-wrap:anywhere}
+.interview-start{margin:8px 0 15px;border:1px solid #d8ddcf;border-radius:4px;background:#f2f5ec;color:#687653;padding:7px 12px;font-size:12px}
+#kind-filters #interview-history{margin-left:auto;color:#748366}
+#interview-dialog{width:min(760px,calc(100% - 32px));max-height:90vh;border:1px solid #d9d4c7;border-radius:7px;background:var(--paper);color:var(--ink);padding:24px 28px;overflow-y:auto;overscroll-behavior:contain}
+#interview-dialog::backdrop{background:rgba(48,46,39,.35)}
+.interview-dialog-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.interview-dialog-heading h2{font-size:16px;font-weight:600;margin:0}
+#interview-dialog button,#interview-dialog select{font:inherit;font-size:12px;border:1px solid #ded8ca;border-radius:4px;background:#faf8f1;color:#766c59;padding:7px 10px}
+#interview-dialog button:hover{background:#eeece3}
+#interview-dialog .interview-primary{background:#788767;color:#fff;border-color:#788767}
+#interview-dialog .interview-primary:hover{background:#687958}
+#interview-dialog .interview-link{border:0;background:transparent;padding-left:0;text-decoration:underline;text-underline-offset:3px}
+#interview-content{font-size:13px;color:#827761;overflow-wrap:anywhere}
+#interview-content h3{font-size:17px;line-height:1.6;color:#5d584c;margin:8px 0 12px}
+#interview-content h4{font-size:12px;color:#756a57;margin:22px 0 7px}
+.interview-kicker{font-size:11px;color:#8c977c;margin:0}
+.interview-options{display:flex;gap:18px;flex-wrap:wrap;margin:20px 0}
+.interview-options label{font-size:11px;display:grid;gap:5px;min-width:140px}
+.interview-rubric{margin:23px 0 14px;font-size:12px}
+.interview-rubric summary,.interview-prompt summary,.interview-import>summary{cursor:pointer;color:#746b58;font-size:12px}
+.interview-rubric ul,.interview-report ul{padding-left:20px}
+.interview-rubric li+li,.interview-report li+li{margin-top:7px}
+.interview-steps{padding-left:20px;margin:18px 0}
+.interview-steps li+li{margin-top:6px}
+.interview-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
+.interview-buttons a{font-size:11px;color:#7b866e;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.interview-small{font-size:11px;color:#a09581;line-height:1.9}
+.interview-prompt,.interview-import{margin:20px 0;padding-top:14px;border-top:1px solid var(--line)}
+.interview-prompt label,.interview-import label{display:block;font-size:11px;margin:12px 0 7px;color:#9a8b73}
+#interview-dialog textarea{display:block;width:100%;resize:vertical;border:1px solid #ded8ca;border-radius:4px;background:#faf8f2;color:#73664f;padding:10px;font:12px/1.7 Consolas,monospace;margin:0 0 12px;min-height:90px;max-height:360px}
+.interview-report{margin-top:25px;padding-top:14px;border-top:1px solid var(--line)}
+.interview-score{color:#748365}.interview-score strong{font-size:22px;font-weight:600}
+.interview-alert,.interview-issue{border-left:2px solid #ceb78f;padding:7px 12px;background:#faf6ee}
+.interview-result{border-bottom:1px solid var(--line);padding:16px 0}
+.interview-result>summary{cursor:pointer;font-size:13px;color:#716651}
+.interview-result>summary>span{font-size:11px;color:#8c977c;margin-left:8px;white-space:nowrap}
+.interview-result>div{padding-left:16px}
+.interview-result blockquote{margin:10px 0;border-left:2px solid #d6cfbf;padding:4px 0 4px 12px;white-space:pre-wrap}
+.interview-result .interview-better{border-left-color:#b5c4a4;color:#738065}
+.interview-result dt{font-size:12px;font-weight:600;margin-top:12px}
+.interview-result dd{margin:3px 0;font-size:12px}
+.interview-issue{margin:12px 0}.interview-issue p{margin:7px 0}
+.interview-footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:10px;color:#aaa08d}
+.interview-footer>span{flex:1;min-width:160px}
+#interview-status{font-size:12px;color:#7a896a;margin:18px 0 0;white-space:pre-wrap}#interview-status:empty{display:none}#interview-status.error{color:#a07851}
+.interview-history{list-style:none;padding:0;margin:20px 0}
+.interview-history li+li{margin-top:10px}
+#interview-dialog .interview-history button{display:grid;gap:4px;width:100%;text-align:left;background:transparent;padding:12px}
+.interview-history strong{font-size:13px;font-weight:500}.interview-history span{font-size:10px;color:#a09581}
+@media(max-width:600px){#interview-dialog{padding:18px 16px;width:calc(100% - 20px);max-height:94vh}#interview-content h3{font-size:15px}.interview-dialog-heading h2{font-size:14px}.interview-result>div{padding-left:8px}.interview-options{gap:10px}.interview-options label{min-width:120px}.interview-buttons{align-items:stretch}.interview-buttons button{flex:1}.interview-score strong{font-size:20px}}
 .subject-label{font-size:10px;color:#a09581;font-weight:400}
 .comparison-scroll{max-width:100%;overflow-x:auto;margin:10px 0 20px}
 .pattern-comparison{border-collapse:collapse;width:100%;font-size:11px;line-height:1.8;text-align:left;color:#827761}

@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const context = vm.createContext({});
 for (const match of html.matchAll(/<script src="([^"]+)" defer><\/script>/g)) {
-  if (match[1] === 'notes.js') continue;
+  if (['notes.js','interview.js'].includes(match[1])) continue;
   const filename = path.join(root, match[1]);
   new vm.Script(fs.readFileSync(filename, 'utf8'), { filename }).runInContext(context);
 }
