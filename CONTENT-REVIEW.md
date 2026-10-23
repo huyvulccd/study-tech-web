@@ -47,3 +47,15 @@
 - Memory/GC: primitive/reference không quyết định mọi vùng nhớ; lifetime frame khác object; heap leak khác resource leak; dữ liệu hợp lệ quá lớn cũng OOM. Generational layout tùy collector, G1 dùng regions; không bắt Middle nhớ tuning/thuật toán collector.
 - Java 8+ có phiên bản API mới ghi rõ. Năm snippet trích trực tiếp từ bài đã compile/run trên JDK 21.0.7 với kết quả kỳ vọng. Kiểm tra schema/prompt và jsdom đạt, bao gồm copy mọi bài/case, filter/search/save và scope bài Java không lẫn môn khác.
 - Case dùng bối cảnh CSV/loyalty/session đã cung cấp nhưng các lựa chọn collection/executor/ThreadLocal đều là proposal. Không xác nhận tốc độ, JVM, pool size hay collector production. Chưa benchmark hoặc kiểm tra trực quan browser.
+
+## Bổ sung Spring — 24/10/2026
+
+- Thêm môn Spring riêng, 22 bài / 50 khái niệm / 66 câu (44 lý thuyết, 22 tình huống), 3 case đề xuất / 9 câu dự án. Tổng mới: 103 bài / 248 khái niệm / 303 câu / 20 case / 69 câu dự án.
+- Nội dung đủ bảy nhóm đầu vào; thêm wiring, async/cache và batch/context để người mới hiểu đường gọi thật. Theory/reason/rules/example/spoken trước câu hỏi; Middle+ chỉ đào sâu failure/lựa chọn, không yêu cầu viết container/proxy internals.
+- Scope/lifecycle: singleton theo definition/context, không tự thread-safe; direct prototype giữ cùng reference không đổi scope; provider tôn trọng scope; @Lookup có giới hạn subclass/factory và prototype cleanup riêng.
+- Proxy/transaction: self-call bỏ advice riêng, không tự xóa transaction ngoài; JDK/subclass có giới hạn khác; service boundary là lựa chọn thiết kế, không là framework cấm Controller. Network chậm có thể giữ resource sau acquisition; local rollback không đảo HTTP side effect. Bảng đủ 7 propagation/5 isolation, rollback/catch/rollback-only có điều kiện.
+- MVC/Boot: Filter có thể là Spring bean, Interceptor không thay security chain; @ControllerAdvice không bắt mọi lỗi filter. Auto-config kết hợp classpath/bean/property/environment, không có bảo đảm starter tự có DataSource production hợp lệ; các loại scan được phân biệt.
+- JPA: bốn state, first-level context khác query cache; merge copy vào returned managed instance; EAGER không bắt buộc JOIN, LAZY vẫn N+1; graph/join cần đo cardinality/pagination. save/flush/commit/ID generation/batching khác nhau, bulk không tự sync context/version như entity update.
+- SOLID: từng S/O/L/I có định nghĩa/quy tắc/ví dụ; D có bài riêng về hướng phụ thuộc. DI/IoC không tự chứng minh DIP; port không phơi SDK types và không đơn thuần đổi tên adapter thành interface.
+- Kiểm tra schema/prompt/jsdom đạt, gồm 103 bài/20 case copy, scope/level/filter/search/save/fallback, không gọi mạng. Runtime trên Spring 6.1.13/Data JPA 3.3.4/Hibernate 6.5.3/H2 xác nhận các điểm prototype/self-call/rollback/propagation/flush/merge/dirty checking/bulk context. Năm snippet biên dịch, bốn snippet chạy (repository graph chỉ compile trong type bao minh họa).
+- Giới hạn: không gán config/mapping/annotation vào production; các case Spring đều proposal. Chưa browser visual, chạy toàn ứng dụng MVC/Security/Boot, benchmark hoặc xác minh query plan/N+1 production.
