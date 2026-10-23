@@ -22,6 +22,12 @@
   let sessions = [];
   let activeId = null;
   let storageAvailable = true;
+  let aiProvider = InterviewAI.hasBridgeToken() ? 'gemini' : 'chrome';
+  let aiReady = false;
+  let aiBusy = false;
+  let aiController = null;
+  const discussions = new Map();
+  const cursors = new Map();
   try {
     const raw = localStorage.getItem(storageKey);
     const stored = raw && raw.length <= 1500000 ? JSON.parse(raw) : null;
@@ -53,12 +59,13 @@
     setStatus(storageAvailable ? '' : 'Chưa lưu được vào trình duyệt. Phiên hiện chỉ giữ khi trang còn mở.');
     if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
   }
-  function close() { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
+  function close() { aiController?.abort(); if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
+  dialog.addEventListener('cancel', () => aiController?.abort());
   function renderSetup(key) {
     const entry = catalog.get(key);
     if (!entry) { setStatus('Chủ đề chưa có câu hỏi để phỏng vấn.', true); return; }
     const counts = [...new Set([Math.min(3, entry.questions.length), Math.min(5, entry.questions.length), Math.min(10, entry.questions.length)])];
-    content.innerHTML = `<p class="interview-kicker">${esc(entry.topic)}</p><h3>${esc(entry.title)}</h3><p>Web chuẩn bị đề và tiêu chí. Bạn trả lời trong ChatGPT bằng tài khoản của mình, rồi đưa báo cáo về đây để xem và lưu.</p>
+    content.innerHTML = `<p class="interview-kicker">${esc(entry.topic)}</p><h3>${esc(entry.title)}</h3><p>Trả lời và tranh luận với AI ngay tại đây. Chọn AI Chrome chạy trên máy hoặc kết nối Gemini của bạn qua cầu nối cục bộ.</p>
       <form id="interview-setup" data-entry="${esc(key)}"><div class="interview-options"><label>Mức luyện<select name="level"><option>Middle</option><option>Middle+</option></select></label><label>Số câu chính<select name="count">${counts.map(count => `<option value="${count}">${count} câu</option>`).join('')}</select></label></div><button type="submit" class="interview-primary">Tạo phiên phỏng vấn</button></form>
       <details class="interview-rubric"><summary>Tiêu chí đánh giá</summary>${listHtml(core.rubric.map(item => `${item.title} (${item.weight}%): ${item.description}`))}<p>Mỗi tiêu chí chấm 0–4, có lý do. Điểm là gợi ý tự luyện; lỗi bản chất được chỉ rõ dù tổng điểm cao. Không đòi Middle trả lời chi tiết vận hành quá sâu.</p></details>
       <button type="button" class="interview-link" data-interview-action="history">Xem các phiên đã tạo</button>`;
@@ -93,22 +100,71 @@
           <h4>Câu trả lời gợi ý tốt hơn</h4><blockquote class="interview-better">${esc(item.improvedAnswer)}</blockquote><h4>Câu luyện tiếp</h4><p>${esc(item.followUp)}</p>
           ${item.uncertainties.length ? `<h4>Cần đối chiếu thêm</h4>${listHtml(item.uncertainties)}` : ''}
           ${validIds.has(question.id) ? `<button type="button" class="interview-link" data-interview-review="${esc(question.id)}">${state.saved.includes(question.id) ? 'Đã lưu để ôn lại' : 'Lưu câu này để ôn lại'}</button>` : ''}</div></details>`];
-      }).join('')}<p class="interview-small">Nhận xét do ChatGPT tạo từ câu trả lời trong phiên. Web tính điểm theo trọng số và lưu báo cáo trên trình duyệt này.</p></section>`;
+      }).join('')}<p class="interview-small">Nhận xét do AI tạo, có thể sai. Đối chiếu với tài liệu trong bài, nhất là khi dùng model nhỏ và bản dịch. Web tính điểm theo trọng số và lưu báo cáo trên trình duyệt này.</p></section>`;
   }
   function renderActive() {
     const record = current();
     if (!record) { renderHistory(); return; }
     const session = record.session;
+    let index = cursors.get(session.id);
+    if (index === undefined) { index = session.questions.findIndex(q => !record.report?.results.some(item => item.questionId === q.id)); if (index < 0) index = 0; cursors.set(session.id, index); }
+    const question = session.questions[index];
+    const conversation = (discussions.get(session.id) || []).filter(item => item.questionId === question.id);
     content.innerHTML = `<p class="interview-kicker">${esc(session.topic)} · ${esc(session.level)} · ${session.questions.length} câu</p><h3>${esc(session.title)}</h3>
-      <ol class="interview-steps"><li>Sao chép đề và mở ChatGPT.</li><li>Dán đề vào chat. Trả lời từng câu; ChatGPT nhận xét rồi hỏi tiếp.</li><li>Cuối phiên, nói “xuất báo cáo” và dán khối kết quả về đây.</li></ol>
-      <div class="interview-buttons"><button type="button" class="interview-primary" data-interview-action="copy-open">Sao chép đề & mở ChatGPT</button><button type="button" data-interview-action="copy">Sao chép lại đề</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Mở ChatGPT</a></div>
-      <p class="interview-small">ChatGPT sử dụng tài khoản bạn đang đăng nhập tại chatgpt.com. Đăng nhập Sites không tự gửi token hay gọi AI. Lịch sử dưới đây lưu tối đa 10 phiên trên trình duyệt, chưa đồng bộ giữa thiết bị.</p>
-      <p class="interview-small" id="interview-agent-hint" ${agentReady ? '' : 'hidden'}>Trình duyệt hỗ trợ công cụ web: bạn có thể yêu cầu ChatGPT đọc phiên và gửi kết quả trực tiếp về trang này.</p>
-      <details class="interview-prompt"><summary>Xem đề / sao chép thủ công</summary><label for="interview-prompt-text">Chọn toàn bộ nội dung dưới đây rồi sao chép</label><textarea id="interview-prompt-text" readonly rows="8"></textarea></details>
-      <details class="interview-import" ${record.report ? '' : 'open'}><summary>Đưa đánh giá từ ChatGPT về web</summary><form id="interview-import"><label for="interview-report-input">Dán toàn bộ khối JSON sau khi ChatGPT xuất báo cáo</label><textarea id="interview-report-input" required rows="7" maxlength="150000" placeholder='{"schemaVersion":1,"sessionId":"…","level":"…","results":[…]}' spellcheck="false"></textarea><button type="submit" class="interview-primary">Hiển thị & lưu đánh giá</button></form></details>
+      <details class="ai-connection" ${aiReady ? '' : 'open'}><summary>Nguồn AI · ${aiReady ? 'Đã kết nối' : 'Cần kết nối'}</summary><label for="ai-provider">Sử dụng AI</label><select id="ai-provider"><option value="chrome" ${aiProvider === 'chrome' ? 'selected' : ''}>AI Chrome · chạy trên máy</option><option value="gemini" ${aiProvider === 'gemini' ? 'selected' : ''}>Gemini · tài khoản Google qua cầu nối</option></select>
+      <div id="ai-chrome-info" ${aiProvider === 'chrome' ? '' : 'hidden'}><p>Không cần API key. Dùng Chrome máy tính hỗ trợ Gemini Nano; lần đầu Chrome có thể tải model. Tiếng Việt được dịch trên máy trước và sau khi AI xử lý.</p><p id="ai-browser-check" role="status"></p></div>
+      <div id="ai-gemini-info" ${aiProvider === 'gemini' ? '' : 'hidden'}><p>Cài một lần trên máy: Node.js 22+, sau đó <code>npm install -g @google/gemini-cli</code>. Chạy <code>gemini</code> và chọn <strong>Sign in with Google</strong>.</p><p><a href="downloads/gemini-bridge.cjs" download>Tải cầu nối Gemini</a>, chạy <code>node gemini-bridge.cjs</code>, giữ cửa sổ đó mở rồi bấm link kết nối được in ra. Trình duyệt có thể hỏi quyền truy cập mạng cục bộ.</p><label for="ai-bridge-token">Hoặc dán mã kết nối của cầu nối</label><input id="ai-bridge-token" type="password" autocomplete="off" spellcheck="false" placeholder="Mã kết nối cục bộ, không phải mật khẩu Google"><p class="interview-small">Dùng tài khoản đã đăng nhập Gemini CLI trên máy này. Chỉ đăng nhập gemini.google.com ở tab khác chưa đủ. Câu trả lời sẽ được gửi tới Google; hạn mức phụ thuộc tài khoản.</p></div>
+      <button type="button" class="interview-primary" data-ai-connect>${aiReady ? 'Kết nối lại' : 'Khởi động / kết nối AI'}</button></details>
+      <section class="ai-practice" aria-labelledby="ai-current-question"><div class="ai-question-nav"><span>Câu ${index + 1}/${session.questions.length}</span><button type="button" data-ai-move="-1" ${index === 0 ? 'disabled' : ''}>Trước</button><button type="button" data-ai-move="1" ${index === session.questions.length - 1 ? 'disabled' : ''}>Tiếp</button></div><h4 id="ai-current-question">${esc(question.title)}</h4><p class="sources">Đối chiếu: ${(question.sources || []).map(source => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a>`).join(' · ')}</p>
+      <div id="ai-conversation" class="ai-conversation" aria-label="Trao đổi với AI">${conversation.map(item => `<div class="ai-message ${item.role === 'user' ? 'ai-user' : 'ai-assistant'}"><strong>${item.role === 'user' ? 'Bạn' : 'AI'}</strong><p>${esc(item.text)}</p></div>`).join('')}</div>
+      <form id="ai-answer-form"><label for="ai-answer">Câu trả lời hoặc điều bạn muốn phản biện</label><textarea id="ai-answer" required maxlength="10000" rows="5" placeholder="Trả lời như khi phỏng vấn. Bạn có thể hỏi lại hoặc phản biện nhận xét của AI…"></textarea><div class="interview-buttons"><button type="submit" name="intent" value="grade" class="interview-primary" ${aiReady ? '' : 'disabled'}>Gửi trả lời & chấm</button><button type="submit" name="intent" value="debate" ${aiReady ? '' : 'disabled'}>Tranh luận / hỏi thêm</button><button type="button" data-ai-stop disabled>Dừng</button></div></form>
+      <p class="interview-small">Chấm theo 4 tiêu chí bên dưới. Tranh luận không ghi đè điểm câu trả lời trước. Báo cáo lưu trên trình duyệt; trao đổi trong khung chat giữ trong lần mở trang này.</p></section>
       ${renderReport(record)}<div class="interview-footer"><span>Mã phiên: ${esc(session.id)}</span><button type="button" class="interview-link" data-interview-action="history">Lịch sử</button><button type="button" class="interview-link" data-interview-new="${esc(session.catalogKey)}">Luyện phiên mới</button></div>`;
-    content.querySelector('#interview-prompt-text').value = core.buildPrompt(session);
     show();
+    if (aiProvider === 'chrome' && !aiReady) checkBrowser();
+  }
+  async function checkBrowser() {
+    const target = content.querySelector('#ai-browser-check');
+    if (!target) return;
+    try { const value = await InterviewAI.availability(); if (target.isConnected) target.textContent = value === 'available' ? 'AI và bộ dịch đã sẵn sàng trên máy.' : value === 'downloadable' ? 'Máy hỗ trợ; bấm khởi động để tải hoặc mở model.' : 'Máy / trình duyệt này chưa hỗ trợ AI Chrome. Có thể chọn Gemini qua cầu nối.'; }
+    catch { if (target.isConnected) target.textContent = 'Chưa kiểm tra được AI Chrome. Có thể thử khởi động hoặc chọn Gemini.'; }
+  }
+  function busy(value) {
+    aiBusy = value;
+    content.querySelectorAll('button, select, input, textarea').forEach(element => { if (value) { element.dataset.wasDisabled = element.disabled ? '1' : '0'; element.disabled = true; } else { element.disabled = element.dataset.wasDisabled === '1'; delete element.dataset.wasDisabled; } });
+    const stop = content.querySelector('[data-ai-stop]'); if (stop) stop.disabled = !value || !aiController;
+  }
+  async function connectAI() {
+    const token = content.querySelector('#ai-bridge-token')?.value;
+    busy(true); setStatus('Đang kết nối AI… Lần đầu tải model có thể mất vài phút.');
+    try {
+      if (aiProvider === 'chrome') await InterviewAI.connectLocal(message => setStatus(message));
+      else await InterviewAI.connectBridge(token);
+      aiReady = true; busy(false); renderActive(); setStatus(aiProvider === 'chrome' ? 'AI Chrome đã sẵn sàng. Nhập câu trả lời để bắt đầu.' : 'Đã kết nối cầu nối Gemini. Nhập câu trả lời để bắt đầu.');
+    } catch (error) { busy(false); setStatus(error.message, true); }
+  }
+  async function answerWithAI(mode) {
+    if (!aiReady || aiBusy) return;
+    const record = current(), sessionId = record.session.id;
+    const question = record.session.questions[cursors.get(sessionId) || 0];
+    const input = content.querySelector('#ai-answer'), answer = input.value.trim();
+    if (!answer) return;
+    const history = discussions.get(sessionId) || [];
+    const controller = new AbortController(); aiController = controller;
+    busy(true); setStatus(mode === 'grade' ? 'AI đang đọc và đánh giá câu trả lời…' : 'AI đang phản hồi lập luận của bạn…');
+    try {
+      const response = await InterviewAI.run({ provider: aiProvider, question, level: record.session.level, answer, mode, history: history.filter(item => item.questionId === question.id), signal: controller.signal });
+      controller.signal.throwIfAborted();
+      if (response.result) {
+        const incoming = core.validateReport({ schemaVersion: 1, sessionId, level: record.session.level, results: [response.result] }, record.session);
+        const merged = new Map((record.report?.results || []).map(item => [item.questionId, item])); merged.set(question.id, incoming.results[0]);
+        record.report = { ...incoming, results: record.session.questions.flatMap(q => merged.has(q.id) ? [merged.get(q.id)] : []) };
+        save();
+      }
+      discussions.set(sessionId, [...history, { questionId: question.id, role: 'user', text: answer }, { questionId: question.id, role: 'assistant', text: response.reply }].slice(-40));
+      busy(false); if (activeId === sessionId && dialog.open) { renderActive(); setStatus(storageAvailable ? 'AI đã trả lời. Bạn có thể phản biện hoặc chuyển câu tiếp.' : 'AI đã trả lời; trình duyệt chưa cho lưu báo cáo.', !storageAvailable); }
+    } catch (error) { busy(false); setStatus(error.name === 'AbortError' ? 'Đã dừng. Câu trả lời đang nhập vẫn được giữ.' : error.message, error.name !== 'AbortError'); }
+    finally { if (aiController === controller) aiController = null; }
   }
   function renderHistory() {
     content.innerHTML = `<h3>Lịch sử phỏng vấn</h3><p class="interview-small">Lưu riêng trên trình duyệt này, tối đa 10 phiên gần nhất.</p>${sessions.length ? `<ol class="interview-history">${sessions.map(record => `<li><button type="button" data-interview-session="${esc(record.session.id)}"><strong>${esc(record.session.title)}</strong><span>${esc(record.session.topic)} · ${esc(record.session.level)} · ${esc(new Date(record.session.createdAt).toLocaleString('vi-VN'))}</span><span>${record.report ? `${core.summarize(record.report, record.session).score}/100 · ${record.report.results.length}/${record.session.questions.length} câu đã chấm` : 'Đã tạo đề · Chưa có đánh giá'}</span></button></li>`).join('')}</ol>` : '<p>Chưa có phiên. Mở một chủ đề hoặc case dự án rồi chọn “Phỏng vấn mục này”.</p>'}`;
@@ -152,6 +208,7 @@
   dialog.addEventListener('submit', event => {
     event.preventDefault();
     try {
+      if (event.target.id === 'ai-answer-form') { answerWithAI(event.submitter?.value === 'debate' ? 'debate' : 'grade'); return; }
       if (event.target.id === 'interview-setup') create(event.target.dataset.entry, event.target.elements.level.value, Number(event.target.elements.count.value));
       if (event.target.id === 'interview-import') applyReport(content.querySelector('#interview-report-input').value);
     } catch (error) { setStatus(error.message, true); }
@@ -159,6 +216,10 @@
   dialog.addEventListener('click', async event => {
     const button = event.target.closest('button'); if (!button) return;
     try {
+      if (button.hasAttribute('data-ai-stop')) { aiController?.abort(); return; }
+      if (aiBusy) return;
+      if (button.hasAttribute('data-ai-connect')) { await connectAI(); return; }
+      if (button.dataset.aiMove) { const record = current(); cursors.set(record.session.id, Math.max(0, Math.min(record.session.questions.length - 1, (cursors.get(record.session.id) || 0) + Number(button.dataset.aiMove)))); renderActive(); return; }
       if (button.dataset.interviewAction === 'history') renderHistory();
       if (button.dataset.interviewAction === 'copy-open') await copyPrompt(true);
       if (button.dataset.interviewAction === 'copy') await copyPrompt(false);
@@ -171,6 +232,8 @@
       }
     } catch (error) { setStatus(error.message, true); }
   });
+  dialog.addEventListener('change', event => { if (event.target.id === 'ai-provider') { aiProvider = event.target.value; aiReady = false; renderActive(); } });
+  window.addEventListener('pagehide', () => { aiController?.abort(); InterviewAI.destroy(); }, { once: true });
   const registry = document.modelContext;
   if (typeof registry?.registerTool === 'function') {
     const lifecycle = new AbortController();

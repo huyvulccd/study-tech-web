@@ -32,3 +32,13 @@ Lý do: Sites sign-in cấp identity/access; ChatGPT plan usage cần quyền in
 - Đã có nhập/gộp report, lịch sử tối đa 10 phiên, lưu câu yếu vào danh sách ôn; mọi nội dung feedback được escape.
 - Test core đã qua: điểm trọng số, phiên/câu/level sai, quote không có thật, score ngoài giới hạn, report từng phần và chọn câu.
 - Test DOM đã qua: tạo đề/copy/fallback, import/merge, hiển thị nhận xét, lịch sử/reload/cap, storage lỗi, XSS và mocked WebMCP. Chưa có browser hỗ trợ để xác minh lời gọi WebMCP thật; copy/paste là luồng chính hoạt động độc lập.
+# Cập nhật: GitHub Pages và Google AI trực tiếp
+
+Người dùng đổi yêu cầu sang GitHub Pages, đồng ý repo public `study-tech-web` chỉ chứa website và đồng ý hai cách AI: Chrome trên máy hoặc tài khoản Google. Không tiếp tục hướng OpenAI API hay thêm tính năng quản lý học tập.
+
+- UI hỏi / trả lời / chấm / debate trực tiếp trong dialog theo từng chủ đề, dùng bốn tiêu chí cũ. Debate không ghi đè điểm; người học chuyển câu chủ động.
+- Chrome Prompt API hiện dùng tiếng Anh; dịch Việt–Anh–Việt bằng Translator chạy trên máy. Kiểm tra capability, tải model qua thao tác rõ ràng, hiển thị lỗi thật.
+- Google account qua Gemini CLI chính thức + bridge loopback, không dùng cookie của tab Gemini. Cần người học cài CLI và đăng nhập Google một lần trên từng máy. Không tuyên bố chỉ mở web là có Gemini account API.
+- Repo nguồn private; bộ phát hành public chỉ chứa allowlist file trình duyệt và bridge tải về. Không tự công khai Git history hoặc tài liệu nháp.
+- QA: test nội dung và rubric cũ; test adapter và localhost boundary; jsdom UI có fixture; regression các môn. CLI 0.65.0 đã kiểm tra entrypoint / flags bằng `--help`, không gọi model.
+- Cần kiểm tra trên thiết bị thật: model Nano, dịch Việt, Chrome local-network permission và inference bằng Google account. Môi trường hiện không có browser QA hoặc phiên Google CLI đã đăng nhập.
