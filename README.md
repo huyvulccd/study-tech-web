@@ -73,6 +73,8 @@ Hosting hiện chuyển sang GitHub Pages tại `https://huyvulccd.github.io/stu
 
 Chạy `powershell -NoProfile -File scripts/deploy-github-pages.ps1` để build và xuất bản bằng kết nối GitHub đã lưu trong Git Credential Manager. Script chỉ đưa các file allowlist trong `dist/` sang repo public, không đưa `.openai`, tests, tài liệu nội bộ hoặc Git của repo nguồn. Sau khi push, GitHub tự build Pages; kiểm tra trạng thái Pages/HTTP trước khi báo deploy xong. Các đường dẫn asset tương đối hỗ trợ project subpath.
 
+Workflow `.github/workflows/static.yml` của repo private kiểm tra nội dung / AI logic và lưu artifact `dist/`, không cố deploy Pages từ repo private. GitHub đã xác nhận build Pages của repo public và workflow kiểm tra nguồn đều thành công; URL và các asset chính trả HTTP 200.
+
 `.openai/hosting.json` chỉ giữ tham chiếu Site cũ; script deploy mới không gọi Sites. Quyền chia sẻ Site cũ đã được thu hồi, chỉ owner còn truy cập; xóa vĩnh viễn cần thực hiện trong giao diện Sites.
 
 Tiến độ học lưu theo origin trình duyệt. Khi chuyển từ file local sang URL host hoặc đổi thiết bị, dữ liệu localStorage cũ không tự chuyển theo.
