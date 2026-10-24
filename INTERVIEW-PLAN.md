@@ -8,4 +8,4 @@ Người dùng đã hủy hướng tích hợp AI/debate trực tiếp trong web
 - Clipboard bị chặn: hiện văn bản đã chọn để sao chép thủ công.
 - Gỡ script AI, Gemini bridge, chat/chấm/lịch sử và WebMCP. Không gọi AI hoặc tải model trong luồng này.
 - GitHub Pages giữ URL cũ. Build/deploy bỏ asset AI/bridge cũ khỏi bản phát hành hiện tại; repo nguồn vẫn private.
-- Kiểm tra nội dung, prompt, sao chép 103 bài/20 case (có Spring/Java Core/Keycloak), mức học, nhãn dự án, fallback và không gọi mạng; giữ bộ lọc/tìm kiếm/lưu ôn cũ.
+- Kiểm tra nội dung, prompt, sao chép 127 bài/23 case (có Web & API/Spring/Java Core/Keycloak), mức học, nhãn dự án, fallback và không gọi mạng; giữ bộ lọc/tìm kiếm/lưu ôn cũ.

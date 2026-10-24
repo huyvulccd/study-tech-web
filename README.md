@@ -11,15 +11,18 @@ HTML, CSS và JavaScript thuần. Mở `index.html` trực tiếp, không cần 
 | Database | 13 | 39 | 3 | 9 |
 | Java Core | 20 | 60 | 3 | 9 |
 | Spring | 22 | 66 | 3 | 9 |
+| Web & API | 24 | 72 | 3 | 9 |
 | Keycloak | 13 | 39 | 2 | 6 |
 | Design pattern | 10 | 30 | 3 | 9 |
-| Tổng | 103 | 303 | 20 | 69 |
+| Tổng | 127 | 375 | 23 | 78 |
 
 Java Core đã có đủ các nhóm OOP, Collections, concurrency, Java 8+/Stream/Optional và memory/GC; bổ sung generics, equality, exception/resource để giải thích cơ chế liền mạch. GC là bài cuối để học sau. Design pattern tập trung DB/Kafka/Redis, chưa thêm GoF. Keycloak đi từ OAuth2/OIDC → mô hình realm/client/user/role → token/quyền → Spring Security; hai case Keycloak và ba case Java là đề xuất, chưa xác nhận chi tiết triển khai.
 
 Spring là môn riêng, gồm IoC/DI, bean, AOP/proxy, transaction, MVC, Boot, Data JPA/Hibernate và SOLID (DIP có bài riêng). Có bảng đủ 7 propagation và 5 isolation. Ba case Spring là đề xuất dựa trên bối cảnh booking/member/loyalty, không xác nhận annotation/mapping/config production.
 
-Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 248 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
+Web & API là môn riêng: HTTP/REST, methods/status/headers nối với Controller, binding, DTO, validation, lỗi và response trong Spring MVC. Có nested/container/groups/method validation, business invariant, pagination, idempotency, cache/preconditions, quyền, CORS/CSRF, timeout, file và job API, OpenAPI/testing. Ba case booking/member/CSV là đề xuất, chưa xác nhận contract production.
+
+Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 303 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
 
 Câu hỏi có nhãn lý thuyết hoặc xử lý tình huống, đáp án ngắn, nền tảng có giải thích, ý Middle cần nêu, khung nói và câu hỏi thêm Middle+. Không yêu cầu học mọi tuning nội bộ ở mức Middle. Nguồn chính thức nằm cạnh từng phần; MySQL 8.4/InnoDB là bối cảnh học rõ ràng, không xác nhận phiên bản production.
 
@@ -37,14 +40,15 @@ localStorage chưa đồng bộ qua thiết bị; cách lưu khi mở file trự
 
 - `content/study-content.js`: chuẩn hóa dữ liệu qua `studyConcept`, `studyQuestion`, `defineStudySubject`; không sinh nội dung tự động.
 - `content/kafka.js`, `content/kafka-lessons.js`, `content/kafka-project.js`: nội dung Kafka đã có.
-- `content/redis.js`, `content/database.js`, `content/java.js`, `content/spring.js`, `content/keycloak.js`, `content/patterns.js`: mỗi file khai báo chapter gồm `lesson` và `questions`. Group ID được thêm prefix để không trùng giữa môn.
-- `content/redis-project.js`, `content/database-project.js`, `content/java-project.js`, `content/spring-project.js`, `content/keycloak-project.js`, `content/patterns-project.js`: case dự án tương ứng.
+- `content/redis.js`, `content/database.js`, `content/java.js`, `content/spring.js`, `content/web-api.js`, `content/keycloak.js`, `content/patterns.js`: mỗi file khai báo chapter gồm `lesson` và `questions`. Group ID được thêm prefix để không trùng giữa môn.
+- `content/redis-project.js`, `content/database-project.js`, `content/java-project.js`, `content/spring-project.js`, `content/web-api-project.js`, `content/keycloak-project.js`, `content/patterns-project.js`: case dự án tương ứng.
 - `app.js`: danh sách môn và registry dùng chung. `notes.js`: render, tìm kiếm, bộ lọc và tiến độ.
 - `index.html`: thứ tự nạp script bằng `defer`. `styles.css`: giao diện responsive, bảng lựa chọn và phần dự án.
 - `CONTENT-PLAN.md`: phạm vi, tiêu chí tự duyệt và tiến độ. `CONTENT-REVIEW.md`: ghi nhận rà nội dung.
 - `KEYCLOAK-CONTENT-PLAN.md`: dàn bài, tiêu chí và rà nội dung Keycloak theo gợi ý người học.
 - `JAVA-CONTENT-PLAN.md`: dàn bài Java Core, các nhận định cần điều kiện và tự duyệt.
 - `SPRING-CONTENT-PLAN.md`: dàn bài Spring, các nhận định cần sửa điều kiện, ví dụ và kiểm chứng.
+- `WEB-API-CONTENT-PLAN.md`: lộ trình HTTP/REST nối Controller/Validation, phạm vi và tự duyệt.
 
 Để thêm môn, khai báo subject, thêm vào `studySubjects`, nạp script trước `app.js`. Mỗi lesson có `overview`, `problem`, `solution`, `concepts`, `workflow`, `tradeoffs`, `sources`; có thể thêm `example` và `comparison`. Concept có định nghĩa, lý do, quy tắc, ví dụ và câu nói phỏng vấn. Question có ID duy nhất, loại, đáp án/ngữ cảnh, ý Middle, hỏi sâu, khung nói và nguồn. Không dùng lại ID giữa môn hoặc case.
 
@@ -61,6 +65,8 @@ Keycloak: access/ID/refresh token khác mục đích; decode JWT khác validate;
 Java: phân biệt slot reference và object khi nói locality; HashMap treeify có điều kiện capacity; ConcurrentHashMap hiện đại khác Segment cũ và không tự atomic cả chuỗi lệnh. volatile theo JMM không phải cam kết đọc RAM vật lý; atomic field không thay transaction. Fixed pool có queue không giới hạn, virtual threads vẫn cần ngân sách downstream. Stream/parallel phải đo theo workload; unmodifiable khác immutable sâu. Primitive/reference không tự quyết định vùng nhớ; heap leak khác resource leak. Nền tảng Java 8+, API mới có ghi phiên bản, nội bộ minh họa theo OpenJDK 21.
 
 Spring: scope không tự đổi do direct injection; self-invocation bỏ advice riêng nhưng không xóa transaction ngoài. Filter có thể là Spring bean và Interceptor không thay security chain. Service là boundary thường hợp lý, không là luật cấm Controller. Propagation/isolation/rollback phụ thuộc context/manager; async không tự truyền transaction cha. save/flush/commit khác nhau, ID generation có thể làm SQL sớm; EAGER không bắt buộc JOIN, LAZY không tự hết N+1; DIP khác IoC và DI. Mô hình học imperative Servlet/JPA proxy, không áp nguyên trạng cho reactive/weaving.
+
+Web & API: REST không đồng nghĩa JSON/CRUD; idempotent nói intended effects, không hứa response giống nhau. Valid không là NotNull; nhóm constraint, cascade và đường thực thi phải rõ. MVC 6.1+ built-in method validation khác AOP Validated; parse/argument/method/business errors không gộp thành một exception. InitBinder không tự bảo vệ Jackson body. Advice không bắt mọi security/filter error; CORS không là authorization/CSRF. ETag/If-Match cần atomic version write; timeout/202/async không tự rollback hoặc bảo đảm job bền. Ví dụ theo Java 17+/Spring 6.1+, không áp nguyên trạng cho WebFlux.
 
 ## Sao chép mục học và prompt debate
 
@@ -84,8 +90,8 @@ Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thi�
 
 ## Kiểm tra
 
-- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 103 bài/303 câu hỏi/20 case, đủ bảng propagation/isolation.
+- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 127 bài/375 câu hỏi/23 case, đủ bảng propagation/isolation.
 - `node tests/verify-debate.cjs`: prompt, level, chỉ dẫn hỏi liên tục và không có tích hợp AI/network trong script được nạp.
-- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 103 bài và 20 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng; Spring/Java/Keycloak có tìm kiếm/bộ lọc/tiến độ và lý thuyết trước câu hỏi.
+- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 127 bài và 23 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng; Web & API/Spring/Java/Keycloak có tìm kiếm/bộ lọc/tiến độ và lý thuyết trước câu hỏi.
 
 Đã kiểm tra regression bộ lọc, tìm kiếm và lưu/khôi phục dữ liệu ôn tập bằng jsdom. Chưa kiểm tra trực quan trong trình duyệt thật của môi trường này.

@@ -81,7 +81,35 @@ async function main() {
     d.querySelector('[data-topic="Spring"]').click(); assert.equal(d.querySelectorAll('.note').length, 1);
     onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
     d.querySelector('[data-topic="all"]').click();
-    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 123);
+    d.querySelector('[data-topic="Web & API"]').click();
+    assert.equal(d.querySelectorAll('[data-group]').length, 24); assert.equal(d.querySelectorAll('.note').length, 72);
+    for (const lesson of d.querySelectorAll('[data-group]')) {
+      assert.equal(lesson.open, false);
+      assert.ok(lesson.querySelector('.topic-theory').compareDocumentPosition(lesson.querySelector('.topic-practice')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+      for (const source of lesson.querySelectorAll('.sources a')) assert.ok(source.textContent.trim() && source.textContent !== 'undefined');
+    }
+    assert.equal(d.querySelectorAll('[data-project-topic="Web & API"]').length, 3);
+    assert.equal(d.querySelectorAll('[data-project-topic="Web & API"] .project-status.actual').length, 0);
+    d.querySelector('[data-kind="theory"]').click(); assert.equal(d.querySelectorAll('.note').length, 48); assert.equal(d.querySelector('#project-section').hidden, true);
+    d.querySelector('[data-kind="scenario"]').click(); assert.equal(d.querySelectorAll('.note').length, 24);
+    d.querySelector('[data-kind="all"]').click();
+    search.value = 'UnexpectedTypeException'; search.dispatchEvent(new w.Event('input'));
+    assert.equal(d.querySelectorAll('[data-group]').length, 1); assert.equal(d.querySelector('[data-group]').dataset.group, 'webapi-field-validation');
+    search.value = ''; search.dispatchEvent(new w.Event('input'));
+    d.querySelector('[data-debate-copy="lesson:webapi-nested-groups"]').click(); await new Promise(resolve => setImmediate(resolve));
+    assert.match(copied, /List<@NotBlank String>/); assert.match(copied, /Default/);
+    assert.ok(!copied.includes('MIN_TREEIFY_CAPACITY')); assert.ok(!copied.includes('Keycloak'));
+    const webDone = d.querySelector('[data-done]'); const webId = webDone.dataset.done;
+    webDone.checked = true; webDone.dispatchEvent(new w.Event('change', { bubbles: true })); d.querySelector('[data-save]').click();
+    onlySaved.checked = true; onlySaved.dispatchEvent(new w.Event('change')); assert.equal(d.querySelectorAll('.note').length, 1);
+    d.querySelector('[data-topic="Spring"]').click(); assert.equal(d.querySelectorAll('.note').length, 1);
+    d.querySelector('[data-topic="Web & API"]').click(); assert.equal(d.querySelectorAll('.note').length, 1);
+    assert.ok(d.querySelector('[data-done]').checked);
+    const latestProgress = JSON.parse(w.localStorage.getItem('devprep-template'));
+    assert.ok(latestProgress.done.includes(savedId)); assert.ok(latestProgress.done.includes(webId));
+    onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
+    d.querySelector('[data-topic="all"]').click();
+    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 150);
     for (const button of buttons) {
       button.click(); await new Promise(resolve => setImmediate(resolve));
       assert.ok(copied.length > 1500); assert.ok(!copied.includes('undefined')); assert.match(copied, /Không giới hạn số câu/); assert.ok(!dialog.open);
@@ -100,7 +128,7 @@ async function main() {
     fail = true; first.click(); await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true); const input = d.querySelector('#debate-prompt'); assert.ok(input.readOnly); assert.ok(input.value.includes(group)); assert.equal(input.selectionStart, 0); assert.equal(input.selectionEnd, input.value.length);
     d.querySelector('[data-debate-close]').click(); assert.equal(dialog.open, false); assert.equal(network, 0);
-    console.log('PASS: Spring/Java/Keycloak theory-before-questions, filters/search/progress, GC last and scoped prompts; all 103 lessons + 20 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
+    console.log('PASS: Web & API/Spring/Java/Keycloak theory-before-questions, filters/search/progress, GC last and scoped prompts; all 127 lessons + 23 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
   } finally { dom.window.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
