@@ -11,10 +11,10 @@ HTML, CSS và JavaScript thuần. Mở `index.html` trực tiếp, không cần 
 | Database | 13 | 39 | 3 | 9 |
 | Java Core | 20 | 60 | 3 | 9 |
 | Spring | 22 | 66 | 3 | 9 |
-| Web & API | 24 | 72 | 3 | 9 |
+| Web & API | 36 | 108 | 3 | 9 |
 | Keycloak | 13 | 39 | 2 | 6 |
 | Design pattern | 10 | 30 | 3 | 9 |
-| Tổng | 127 | 375 | 23 | 78 |
+| Tổng | 139 | 411 | 23 | 78 |
 
 Java Core đã có đủ các nhóm OOP, Collections, concurrency, Java 8+/Stream/Optional và memory/GC; bổ sung generics, equality, exception/resource để giải thích cơ chế liền mạch. GC là bài cuối để học sau. Design pattern tập trung DB/Kafka/Redis, chưa thêm GoF. Keycloak đi từ OAuth2/OIDC → mô hình realm/client/user/role → token/quyền → Spring Security; hai case Keycloak và ba case Java là đề xuất, chưa xác nhận chi tiết triển khai.
 
@@ -22,13 +22,16 @@ Spring là môn riêng, gồm IoC/DI, bean, AOP/proxy, transaction, MVC, Boot, D
 
 Web & API là môn riêng: HTTP/REST, methods/status/headers nối với Controller, binding, DTO, validation, lỗi và response trong Spring MVC. Có nested/container/groups/method validation, business invariant, pagination, idempotency, cache/preconditions, quyền, CORS/CSRF, timeout, file và job API, OpenAPI/testing. Ba case booking/member/CSV là đề xuất, chưa xác nhận contract production.
 
-Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 303 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
+Riêng Web & API có thêm lộ trình Fresher: 12 bài / 24 khái niệm / 36 câu (24 lý thuyết, 12 tình huống); phần Middle/Middle+ vẫn là 24 bài / 72 câu. Fresher học định nghĩa, lý do, quy tắc và endpoint cơ bản; đáp án dùng mục “Fresher cần nêu”, phần tự kiểm tra và prompt Fresher. Chưa yêu cầu thiết kế phân tán/tuning.
+
+Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 327 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
 
 Câu hỏi có nhãn lý thuyết hoặc xử lý tình huống, đáp án ngắn, nền tảng có giải thích, ý Middle cần nêu, khung nói và câu hỏi thêm Middle+. Không yêu cầu học mọi tuning nội bộ ở mức Middle. Nguồn chính thức nằm cạnh từng phần; MySQL 8.4/InnoDB là bối cảnh học rõ ràng, không xác nhận phiên bản production.
 
 ## Tương tác
 
 - Chọn môn, lọc loại câu hỏi và câu đã lưu. “Tất cả” gộp các môn có nội dung, ghi rõ môn ở từng chủ đề.
+- Chỉ khi chọn Web & API mới có bộ lọc với ba lựa chọn: “Tất cả mức”, “Fresher”, “Middle / Middle+”. Mức đã chọn được giữ khi quay lại môn này nhưng không áp vào môn khác/Tất cả môn. Fresher ẩn case dự án Middle; số đếm, khung ôn và bộ lọc khác phối hợp theo mức.
 - Tìm trong lý thuyết, quy tắc, ví dụ, đáp án, câu hỏi sâu, bảng lựa chọn và case dự án.
 - Đánh dấu đã ôn hoặc lưu câu hỏi kiến thức bằng localStorage `devprep-template`. ID Kafka cũ được giữ; thêm môn không xóa tiến độ cũ hợp lệ.
 - Case dự án có 4 phần: người dùng → bài toán → tổng quan → chi tiết kỹ thuật thu gọn; thêm khung nói và hỏi đáp riêng.
@@ -42,6 +45,7 @@ localStorage chưa đồng bộ qua thiết bị; cách lưu khi mở file trự
 - `content/kafka.js`, `content/kafka-lessons.js`, `content/kafka-project.js`: nội dung Kafka đã có.
 - `content/redis.js`, `content/database.js`, `content/java.js`, `content/spring.js`, `content/web-api.js`, `content/keycloak.js`, `content/patterns.js`: mỗi file khai báo chapter gồm `lesson` và `questions`. Group ID được thêm prefix để không trùng giữa môn.
 - `content/redis-project.js`, `content/database-project.js`, `content/java-project.js`, `content/spring-project.js`, `content/web-api-project.js`, `content/keycloak-project.js`, `content/patterns-project.js`: case dự án tương ứng.
+- `content/web-api-fresher.js`: nội dung Fresher riêng, dùng ID webapi-fresher để giữ tiến độ tách khỏi bài Middle; app registry gộp cùng môn Web & API.
 - `app.js`: danh sách môn và registry dùng chung. `notes.js`: render, tìm kiếm, bộ lọc và tiến độ.
 - `index.html`: thứ tự nạp script bằng `defer`. `styles.css`: giao diện responsive, bảng lựa chọn và phần dự án.
 - `CONTENT-PLAN.md`: phạm vi, tiêu chí tự duyệt và tiến độ. `CONTENT-REVIEW.md`: ghi nhận rà nội dung.
@@ -49,6 +53,7 @@ localStorage chưa đồng bộ qua thiết bị; cách lưu khi mở file trự
 - `JAVA-CONTENT-PLAN.md`: dàn bài Java Core, các nhận định cần điều kiện và tự duyệt.
 - `SPRING-CONTENT-PLAN.md`: dàn bài Spring, các nhận định cần sửa điều kiện, ví dụ và kiểm chứng.
 - `WEB-API-CONTENT-PLAN.md`: lộ trình HTTP/REST nối Controller/Validation, phạm vi và tự duyệt.
+- `WEB-API-FRESHER-PLAN.md`: phạm vi Fresher, bộ lọc riêng môn và kiểm chứng.
 
 Để thêm môn, khai báo subject, thêm vào `studySubjects`, nạp script trước `app.js`. Mỗi lesson có `overview`, `problem`, `solution`, `concepts`, `workflow`, `tradeoffs`, `sources`; có thể thêm `example` và `comparison`. Concept có định nghĩa, lý do, quy tắc, ví dụ và câu nói phỏng vấn. Question có ID duy nhất, loại, đáp án/ngữ cảnh, ý Middle, hỏi sâu, khung nói và nguồn. Không dùng lại ID giữa môn hoặc case.
 
@@ -72,6 +77,8 @@ Web & API: REST không đồng nghĩa JSON/CRUD; idempotent nói intended effect
 
 Ở mỗi bài lý thuyết và case dự án có nút **Copy mục + prompt debate**, kèm lựa chọn Middle/Middle+. Bấm một lần để sao chép mục đang chọn cùng prompt, rồi dán vào công cụ AI bất kỳ. Website không tích hợp hoặc gọi AI, không yêu cầu tài khoản AI, API key, Gemini CLI hay tải model.
 
+Bài Fresher Web & API có mức debate Fresher, scope và chỉ dẫn tương ứng, không dùng rubric/đáp án “Middle cần nêu”. Các bài/case còn lại giữ Middle/Middle+.
+
 Bản sao gồm lý thuyết, lý do tồn tại, quy tắc, ví dụ, giới hạn, câu hỏi/đáp án tham chiếu và nguồn. Case dự án giữ bối cảnh, kỹ thuật và phân biệt đã triển khai với phương án đề xuất. Không gộp nội dung của những mục khác.
 
 Prompt yêu cầu trao đổi bằng tiếng Việt, hỏi một câu rồi chờ trả lời, phản biện dựa trên cơ chế/điều kiện và tự hỏi thêm đến khi người học muốn dừng. Câu hỏi có sẵn chỉ là gợi ý, không giới hạn số câu. Khi được yêu cầu chấm hoặc kết thúc: đúng bản chất 40%, đủ ý 25%, lập luận 20%, rõ/gọn 15%; nêu phần cần cải thiện và câu trả lời tốt hơn. Không cần JSON hay đưa kết quả về website.
@@ -90,8 +97,8 @@ Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thi�
 
 ## Kiểm tra
 
-- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 127 bài/375 câu hỏi/23 case, đủ bảng propagation/isolation.
+- `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 139 bài/411 câu hỏi/23 case, đủ bảng propagation/isolation; Fresher chỉ thuộc Web & API.
 - `node tests/verify-debate.cjs`: prompt, level, chỉ dẫn hỏi liên tục và không có tích hợp AI/network trong script được nạp.
-- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 127 bài và 23 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng; Web & API/Spring/Java/Keycloak có tìm kiếm/bộ lọc/tiến độ và lý thuyết trước câu hỏi.
+- `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 139 bài và 23 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng; lọc Fresher riêng Web & API kết hợp loại/search/saved, scope/copy/hướng dẫn/tiến độ và không rò điều kiện sang môn khác. Giữ hồi quy Spring/Java/Keycloak.
 
 Đã kiểm tra regression bộ lọc, tìm kiếm và lưu/khôi phục dữ liệu ôn tập bằng jsdom. Chưa kiểm tra trực quan trong trình duyệt thật của môi trường này.

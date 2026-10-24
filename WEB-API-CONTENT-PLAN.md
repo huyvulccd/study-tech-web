@@ -1,5 +1,7 @@
 # Web & API — HTTP/REST và triển khai Controller/Validation cùng một môn
 
+Bổ sung sau: lộ trình Fresher có 12 bài/36 câu riêng và bộ lọc theo môn, xem WEB-API-FRESHER-PLAN.md. Các số liệu/commit bên dưới ghi nhận lần phát hành 24 bài Middle/Middle+ ban đầu.
+
 Yêu cầu ngày 24/10/2026: tạo riêng Web & API, tích hợp phần Controller, binding, validation và xử lý lỗi. Giữ Java Core/Spring hiện có và ID tiến độ cũ; Web & API học liền từ hợp đồng HTTP tới triển khai MVC.
 
 ## Dàn bài

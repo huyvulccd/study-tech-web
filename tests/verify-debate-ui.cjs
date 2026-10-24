@@ -16,6 +16,8 @@ async function main() {
     w.fetch = () => { network++; throw new Error('No network expected'); };
     const dialog = d.querySelector('#debate-dialog'); dialog.showModal = function () { this.open = true; }; dialog.close = function () { this.open = false; };
     for (const match of html.matchAll(/<script src="([^"]+)" defer><\/script>/g)) new vm.Script(fs.readFileSync(path.join(root, match[1]), 'utf8'), { filename: match[1] }).runInContext(dom.getInternalVMContext());
+    const levelFilters = d.querySelector('#web-api-level-filters');
+    assert.equal(levelFilters.hidden, true);
     d.querySelector('[data-topic="Keycloak"]').click();
     assert.equal(d.querySelectorAll('[data-group]').length, 13);
     assert.equal(d.querySelectorAll('.note').length, 39);
@@ -82,7 +84,8 @@ async function main() {
     onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
     d.querySelector('[data-topic="all"]').click();
     d.querySelector('[data-topic="Web & API"]').click();
-    assert.equal(d.querySelectorAll('[data-group]').length, 24); assert.equal(d.querySelectorAll('.note').length, 72);
+    assert.equal(levelFilters.hidden, false);
+    assert.equal(d.querySelectorAll('[data-group]').length, 36); assert.equal(d.querySelectorAll('.note').length, 108);
     for (const lesson of d.querySelectorAll('[data-group]')) {
       assert.equal(lesson.open, false);
       assert.ok(lesson.querySelector('.topic-theory').compareDocumentPosition(lesson.querySelector('.topic-practice')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -90,9 +93,11 @@ async function main() {
     }
     assert.equal(d.querySelectorAll('[data-project-topic="Web & API"]').length, 3);
     assert.equal(d.querySelectorAll('[data-project-topic="Web & API"] .project-status.actual').length, 0);
-    d.querySelector('[data-kind="theory"]').click(); assert.equal(d.querySelectorAll('.note').length, 48); assert.equal(d.querySelector('#project-section').hidden, true);
-    d.querySelector('[data-kind="scenario"]').click(); assert.equal(d.querySelectorAll('.note').length, 24);
+    d.querySelector('[data-kind="theory"]').click(); assert.equal(d.querySelectorAll('.note').length, 72); assert.equal(d.querySelector('#project-section').hidden, true);
+    d.querySelector('[data-kind="scenario"]').click(); assert.equal(d.querySelectorAll('.note').length, 36);
     d.querySelector('[data-kind="all"]').click();
+    d.querySelector('[data-webapi-level="middle"]').click();
+    assert.equal(d.querySelectorAll('[data-group]').length, 24); assert.equal(d.querySelectorAll('.note').length, 72);
     search.value = 'UnexpectedTypeException'; search.dispatchEvent(new w.Event('input'));
     assert.equal(d.querySelectorAll('[data-group]').length, 1); assert.equal(d.querySelector('[data-group]').dataset.group, 'webapi-field-validation');
     search.value = ''; search.dispatchEvent(new w.Event('input'));
@@ -108,8 +113,60 @@ async function main() {
     const latestProgress = JSON.parse(w.localStorage.getItem('devprep-template'));
     assert.ok(latestProgress.done.includes(savedId)); assert.ok(latestProgress.done.includes(webId));
     onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change'));
+    d.querySelector('[data-webapi-level="fresher"]').click();
+    assert.equal(d.querySelectorAll('[data-group]').length, 12); assert.equal(d.querySelectorAll('.note').length, 36);
+    assert.equal(d.querySelector('#question-total').textContent, '12 chủ đề · 36 câu hỏi');
+    assert.match(d.querySelector('#results-status').textContent, /36\/36/);
+    assert.equal(d.querySelector('[data-webapi-level="fresher"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(d.querySelector('[data-webapi-level="middle"]').getAttribute('aria-pressed'), 'false');
+    assert.equal(d.querySelector('#project-section').hidden, true);
+    assert.match(d.querySelector('#study-guide').textContent, /Fresher cần định nghĩa đúng/);
+    assert.ok(!d.querySelector('#study-guide').textContent.includes('Middle cần'));
+    for (const lesson of d.querySelectorAll('[data-group]')) {
+      assert.equal(lesson.dataset.level, 'Fresher');
+      assert.equal(lesson.querySelector('.lesson-level').textContent, 'Fresher');
+      assert.deepEqual([...lesson.querySelector('[data-debate-level]').options].map(option => option.value), ['Fresher']);
+    }
+    for (const note of d.querySelectorAll('.note')) {
+      assert.match(note.querySelector('.note-meta').textContent, /Web & API \/ Fresher/);
+      assert.match(note.querySelector('.answer-levels').textContent, /Fresher cần nêu/);
+      assert.match(note.querySelector('.follow-up summary').textContent, /Tự kiểm tra/);
+      assert.ok(!note.querySelector('.answer-levels').textContent.includes('Middle cần nêu'));
+    }
+    d.querySelector('[data-kind="theory"]').click(); assert.equal(d.querySelectorAll('.note').length, 24);
+    d.querySelector('[data-kind="scenario"]').click(); assert.equal(d.querySelectorAll('.note').length, 12); assert.equal(d.querySelector('#project-section').hidden, true);
+    search.value = 'includeOwner'; search.dispatchEvent(new w.Event('input'));
+    assert.equal(d.querySelectorAll('.note').length, 1); assert.equal(d.querySelector('[data-group]').dataset.group, 'webapi-fresher-parameters');
+    d.querySelector('[data-debate-copy="lesson:webapi-fresher-parameters"]').click(); await new Promise(resolve => setImmediate(resolve));
+    assert.match(copied, /MỨC MỤC TIÊU: Fresher/); assert.match(copied, /Fresher: hiểu request\/response/); assert.match(copied, /includeOwner/);
+    assert.ok(!copied.includes('Middle cần')); assert.ok(!copied.includes('webapi-idempotency'));
+    search.value = 'HandlerMethodValidationException'; search.dispatchEvent(new w.Event('input')); assert.equal(d.querySelectorAll('.note').length, 0);
+    search.value = ''; search.dispatchEvent(new w.Event('input')); d.querySelector('[data-kind="all"]').click();
+    const freshDone = d.querySelector('[data-done]'); const freshId = freshDone.dataset.done;
+    freshDone.checked = true; freshDone.dispatchEvent(new w.Event('change', { bubbles: true })); d.querySelector('[data-save]').click();
+    onlySaved.checked = true; onlySaved.dispatchEvent(new w.Event('change')); assert.equal(d.querySelectorAll('.note').length, 1);
+    d.querySelector('[data-webapi-level="middle"]').click(); assert.equal(d.querySelectorAll('.note').length, 1); assert.equal(d.querySelector('[data-done]').dataset.done, webId);
+    d.querySelector('[data-webapi-level="all"]').click(); assert.equal(d.querySelectorAll('.note').length, 2);
+    d.querySelector('[data-webapi-level="fresher"]').click(); assert.equal(d.querySelectorAll('.note').length, 1); assert.equal(d.querySelector('[data-done]').dataset.done, freshId);
+    d.querySelector('[data-topic="Spring"]').click(); assert.equal(levelFilters.hidden, true); assert.equal(d.querySelectorAll('.note').length, 1);
+    onlySaved.checked = false; onlySaved.dispatchEvent(new w.Event('change')); assert.equal(d.querySelectorAll('.note').length, 66);
+    assert.ok(!d.querySelector('#study-guide').textContent.includes('Fresher'));
+    d.querySelector('[data-webapi-level="middle"]').click(); assert.equal(d.querySelectorAll('.note').length, 66);
+    d.querySelector('[data-topic="Kafka"]').click(); assert.equal(levelFilters.hidden, true); assert.equal(d.querySelectorAll('.note').length, 30);
+    assert.ok(![...d.querySelectorAll('[data-debate-level] option')].some(option => option.value === 'Fresher'));
+    d.querySelector('[data-topic="all"]').click(); assert.equal(levelFilters.hidden, true); assert.equal(d.querySelectorAll('.note').length, 411);
+    d.querySelector('[data-topic="Web & API"]').click(); assert.equal(levelFilters.hidden, false); assert.equal(d.querySelectorAll('.note').length, 36);
+    assert.equal(d.querySelector('[data-webapi-level="fresher"]').getAttribute('aria-pressed'), 'true');
+    const savedProgress = JSON.parse(w.localStorage.getItem('devprep-template'));
+    for (const id of [savedId, webId, freshId]) { assert.ok(savedProgress.done.includes(id)); assert.ok(savedProgress.saved.includes(id)); }
+    fail = true; d.querySelector('[data-debate-copy^="lesson:webapi-fresher-"]').click(); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(dialog.open, true); assert.match(d.querySelector('#debate-prompt').value, /MỨC MỤC TIÊU: Fresher/);
+    d.querySelector('[data-debate-close]').click(); fail = false;
+    d.querySelector('[data-webapi-level="middle"]').click(); assert.equal(d.querySelectorAll('.note').length, 72); assert.equal(d.querySelector('#project-section').hidden, false);
+    assert.match(d.querySelector('#study-guide').textContent, /Middle cần/);
+    d.querySelector('[data-webapi-level="all"]').click(); assert.equal(d.querySelectorAll('.note').length, 108);
     d.querySelector('[data-topic="all"]').click();
-    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 150);
+    const buttons = [...d.querySelectorAll('[data-debate-copy]')]; assert.equal(buttons.length, 162);
     for (const button of buttons) {
       button.click(); await new Promise(resolve => setImmediate(resolve));
       assert.ok(copied.length > 1500); assert.ok(!copied.includes('undefined')); assert.match(copied, /Không giới hạn số câu/); assert.ok(!dialog.open);
@@ -128,7 +185,7 @@ async function main() {
     fail = true; first.click(); await new Promise(resolve => setImmediate(resolve));
     assert.equal(dialog.open, true); const input = d.querySelector('#debate-prompt'); assert.ok(input.readOnly); assert.ok(input.value.includes(group)); assert.equal(input.selectionStart, 0); assert.equal(input.selectionEnd, input.value.length);
     d.querySelector('[data-debate-close]').click(); assert.equal(dialog.open, false); assert.equal(network, 0);
-    console.log('PASS: Web & API/Spring/Java/Keycloak theory-before-questions, filters/search/progress, GC last and scoped prompts; all 127 lessons + 23 cases copy with references, selected scope/level, actual/proposal distinction, inline confirmation, manual clipboard fallback and zero network calls.');
+    console.log('PASS: Web & API-only Fresher filter, 12 lessons/36 questions, combined kind/search/saved filters, counts/guide/labels/project visibility, level retention without leaking to other subjects, progress and Fresher copy/fallback; all 139 lessons + 23 cases copy, existing subjects and zero network calls.');
   } finally { dom.window.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
