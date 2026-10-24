@@ -1,0 +1,205 @@
+[
+  {
+    "topic": "Database",
+    "id": "database-sql",
+    "title": "Giữ member chưa có booking confirmed",
+    "code": "SELECT m.id, COUNT(r.id) AS confirmed_count\nFROM member m\nLEFT JOIN reservation r\n  ON r.member_id = m.id AND r.status = 'CONFIRMED'\nGROUP BY m.id;",
+    "explanation": "Tên bảng và trạng thái là minh họa. Đưa r.status vào WHERE sẽ loại member không có hàng khớp; COUNT(r.id) trả 0 cho member đó."
+  },
+  {
+    "topic": "Database",
+    "id": "database-locking",
+    "title": "Optimistic update minh họa",
+    "code": "UPDATE member\nSET display_name = ?, version = version + 1\nWHERE id = ? AND version = ?;\n-- Kiểm tra affected rows: 1 là đã cập nhật; 0 cần xử lý conflict/không tồn tại.",
+    "explanation": "Không phải câu SQL production. Không được bỏ điều kiện version rồi thử ghi lại vì sẽ làm mất mục đích phát hiện conflict."
+  },
+  {
+    "topic": "Database",
+    "id": "database-query-plan",
+    "title": "Khoảng ngày khi cột thật là DATETIME",
+    "code": "WHERE created_at >= '2026-10-01 00:00:00'\n  AND created_at <  '2026-10-02 00:00:00'\n-- Thay vì mặc định bọc DATE(created_at) ở WHERE.",
+    "explanation": "Chỉ áp dụng sau khi thống nhất timezone và kiểu cột. Không lấy ví dụ DATETIME áp thẳng vào cột VARCHAR chưa chuẩn hóa."
+  },
+  {
+    "topic": "Database",
+    "id": "database-pagination",
+    "title": "Keyset theo thời gian và ID giảm dần",
+    "code": "WHERE (created_at < :lastTime)\n   OR (created_at = :lastTime AND id < :lastId)\nORDER BY created_at DESC, id DESC\nLIMIT :pageSize;",
+    "explanation": "Kết hợp các filter khác bằng ngoặc đúng. Cursor chứa cả timestamp và ID; dùng index/plan phù hợp và không mặc định thao tác này là snapshot."
+  },
+  {
+    "topic": "Java",
+    "id": "java-values-equality",
+    "title": "Cùng object nhưng biến tham số là bản sao",
+    "code": "static void change(List<String> names) {\n  names.add(\"B\");\n  names = new ArrayList<>();\n  names.add(\"C\");\n}\nList<String> names = new ArrayList<>(List.of(\"A\")); // List.of: Java 9+\nchange(names);\nSystem.out.println(names); // [A, B]",
+    "explanation": "add B tác động object dùng chung. Gán names mới trong method không thay names của caller; list chứa C chỉ thuộc biến cục bộ đó."
+  },
+  {
+    "topic": "Java",
+    "id": "java-executors",
+    "title": "Pool có giới hạn — số minh họa, không phải cấu hình khuyến nghị",
+    "code": "ThreadPoolExecutor pool = new ThreadPoolExecutor(\n    4, 8, 30, TimeUnit.SECONDS,\n    new ArrayBlockingQueue<>(100),\n    new ThreadPoolExecutor.AbortPolicy());\ntry {\n  Future<Integer> result = pool.submit(() -> 21 * 2);\n  System.out.println(result.get(1, TimeUnit.SECONDS));\n} finally {\n  pool.shutdown();\n}",
+    "explanation": "4/8/100 và một giây chỉ minh họa API. Cần xử lý RejectedExecutionException, lỗi task, interrupt và shutdown/await theo lifecycle thật. Trong ứng dụng, pool thường là dependency có lifecycle dùng chung, không tạo lại ở từng request; shutdown không tự đợi mọi task xong."
+  },
+  {
+    "topic": "Java",
+    "id": "java-exceptions-resources",
+    "title": "Đọc file có đóng reader — không tải cả file vào List",
+    "code": "try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {\n  String line;\n  while ((line = reader.readLine()) != null) {\n    // Parse một record theo format thực tế và xử lý với bộ đệm có giới hạn.\n    // CSV có quoting/newline cần parser phù hợp, không split(\",\") tùy tiện.\n  }\n}",
+    "explanation": "path là Path được caller kiểm soát. Reader được đóng cả khi parsing ném exception. Đọc từng dòng minh họa quản lý resource; không khẳng định một dòng luôn là một CSV record nếu format cho phép newline trong quoted field."
+  },
+  {
+    "topic": "Java",
+    "id": "java-streams",
+    "title": "Pipeline số không dùng counter bên ngoài — Java 8+",
+    "code": "long total = Arrays.asList(10L, 20L, -5L).stream()\n    .filter(amount -> amount > 0)\n    .mapToLong(Long::longValue)\n    .sum();\nSystem.out.println(total); // 30",
+    "explanation": "filter là intermediate, sum là terminal. Ví dụ dùng đơn vị số nguyên phù hợp dữ liệu; không dùng double mặc định cho tiền. Stream từ collection như này không cần close riêng; stream gắn I/O có lifecycle khác."
+  },
+  {
+    "topic": "Java",
+    "id": "java-optional",
+    "title": "Fallback eager khác lazy — Java 8+",
+    "code": "Optional<String> value = Optional.of(\"cached\");\nAtomicInteger loads = new AtomicInteger();\nString first = value.orElse(\"db-\" + loads.incrementAndGet());\nString second = value.orElseGet(() -> \"db-\" + loads.incrementAndGet());\nSystem.out.println(first + \"/\" + second + \"/\" + loads.get()); // cached/cached/1",
+    "explanation": "Đối số của orElse đã được tính trước khi gọi method. Supplier của orElseGet không chạy vì đã có value; biến loads chỉ để quan sát ví dụ, không là khuyến nghị side effect trong pipeline."
+  },
+  {
+    "topic": "Spring",
+    "id": "spring-ioc-di",
+    "title": "Constructor injection không cần biết container trong business code",
+    "code": "interface PricePolicy { long price(long base); }\nclass BookingService {\n  private final PricePolicy policy;\n  BookingService(PricePolicy policy) { this.policy = policy; }\n  long quote(long base) { return policy.price(base); }\n}\n// Test thuần Java: new BookingService(base -> base).quote(100) == 100\n// Đăng ký BookingService/PricePolicy bằng @Bean hoặc component scan khi dùng Spring.",
+    "explanation": "Dependency được cấp từ bên ngoài. Đoạn này minh họa DI; container registration nằm ở cấu hình, không tự có chỉ vì viết constructor."
+  },
+  {
+    "topic": "Spring",
+    "id": "spring-bean-scopes",
+    "title": "Direct injection khác provider — dùng component scan",
+    "code": "@Component\n@Scope(\"prototype\")\nclass ExportJob {}\n@Service\nclass ExportService {\n  private final ObjectProvider<ExportJob> jobs;\n  ExportService(ObjectProvider<ExportJob> jobs) { this.jobs = jobs; }\n  ExportJob newJob() { return jobs.getObject(); }\n}\n// Cần scan hai component trên; nếu dùng @Bean, đặt scope tại factory method.\n// newJob hai lần trả instance khác nếu ExportJob thực sự là prototype.",
+    "explanation": "ObjectProvider là org.springframework.beans.factory.ObjectProvider. Nếu chỉ inject ExportJob trực tiếp một lần trong constructor của singleton rồi dùng lại, singleton giữ cùng reference; scope prototype vẫn không đổi."
+  },
+  {
+    "topic": "Spring",
+    "id": "spring-self-invocation",
+    "title": "Kiểm tra trực tiếp context transaction — cần bean và transaction manager",
+    "code": "class TxProbe {\n  public boolean viaThis() { return inside(); }\n  @Transactional\n  public boolean inside() {\n    return TransactionSynchronizationManager.isActualTransactionActive();\n  }\n}\n// ctx.getBean(TxProbe.class).inside() → true khi proxy/manager được cấu hình.\n// ctx.getBean(TxProbe.class).viaThis() → false nếu caller chưa có transaction.\n// Caller đã có transaction thì self-call có thể vẫn thấy true.",
+    "explanation": "Transactional là annotation Spring; TransactionSynchronizationManager thuộc Spring transaction support. Đoạn này minh họa đường gọi/context, không phải full application. AspectJ weaving hoặc cấu hình khác nằm ngoài giả định proxy mode."
+  },
+  {
+    "topic": "Spring",
+    "id": "spring-fetching-n-plus-one",
+    "title": "Repository fetch theo use case — tên entity/field minh họa",
+    "code": "@EntityGraph(attributePaths = \"member\")\n@Query(\"select r from Reservation r where r.id = :id\")\nOptional<Reservation> findDetail(@Param(\"id\") Long id);\n\n// Hoặc JPQL rõ ý định cho association cần dùng:\n// select r from Reservation r join fetch r.member where r.id = :id\n// Inner join loại parent không có member; dùng left join fetch nếu contract cần giữ nó.",
+    "explanation": "Cần entity mapping thực, repository và provider. Graph nêu association cần, còn số SQL/cost phải đo. Đây là detail theo ID/to-one, không là mẫu áp thẳng cho Pageable + mọi collection."
+  },
+  {
+    "topic": "Spring",
+    "id": "spring-dip-ioc-di",
+    "title": "Port theo nhu cầu nghiệp vụ — ví dụ thuần Java",
+    "code": "interface PaymentPort { boolean authorize(long amount); }\nclass ReservationPolicy {\n  private final PaymentPort payments;\n  ReservationPolicy(PaymentPort payments) { this.payments = payments; }\n  boolean authorizePayment(long amount) {\n    return amount >= 0 && payments.authorize(amount);\n  }\n}\n// Test: new ReservationPolicy(amount -> true).authorizePayment(100) == true\n// Production adapter HTTP implements PaymentPort, cấu hình Spring ghép hai bên.",
+    "explanation": "Contract boolean/long được giản lược để minh họa hướng phụ thuộc; authorize là thao tác có thể tạo side effect, không phải kiểm tra thuần chỉ đọc. Payment thật cần currency, idempotency, kết quả không rõ và error contract. DIP không tự giải transaction giữa DB với payment."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-fresher-parameters",
+    "title": "Một endpoint đọc path và query",
+    "code": "@RestController\n@RequestMapping(\"/fresher/vehicles\")\nclass FresherVehicleController {\n  @GetMapping(\"/{id}\")\n  FresherVehicleView get(\n      @PathVariable(\"id\") Long id,\n      @RequestParam(name = \"includeOwner\", defaultValue = \"false\") boolean includeOwner) {\n    return new FresherVehicleView(id, includeOwner);\n  }\n}\nrecord FresherVehicleView(Long id, boolean includeOwner) {}",
+    "explanation": "Gọi /fresher/vehicles/7?includeOwner=true để thấy binding. Ví dụ chỉ phản chiếu input, không tải xe hoặc quyết định quyền; app thật cần use case kiểm tra resource/quyền."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-fresher-constraints",
+    "title": "DTO tạo booking — constraints đầu vào",
+    "code": "record FresherBookingRequest(\n    @NotNull @Positive Long vehicleId,\n    @Size(max = 200) String note\n) {}",
+    "explanation": "Long giữ được null để NotNull kiểm tra; note được null vì Size không làm nó bắt buộc. Chưa xác minh xe tồn tại/quyền/khả dụng; DTO chỉ được validate khi provider/hạ tầng thực sự chạy."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-fresher-response-service",
+    "title": "Nối RequestBody, Valid và ResponseEntity",
+    "code": "@RestController\n@RequestMapping(\"/fresher/bookings\")\nclass FresherBookingController {\n  private final FresherBookingUseCase service;\n  FresherBookingController(FresherBookingUseCase service) {\n    this.service = service;\n  }\n  @PostMapping(consumes = \"application/json\", produces = \"application/json\")\n  ResponseEntity<FresherBookingView> create(\n      @Valid @RequestBody FresherBookingRequest request) {\n    FresherBookingView result = service.create(request);\n    return ResponseEntity.created(URI.create(\"/fresher/bookings/\" + result.id()))\n        .body(result);\n  }\n}\ninterface FresherBookingUseCase {\n  FresherBookingView create(FresherBookingRequest request);\n}\nrecord FresherBookingView(Long id, String status) {}",
+    "explanation": "Dùng DTO ở bài constraints, imports tương ứng của Spring/jakarta và java.net.URI. Cần đăng ký bean implementation của use case cùng MVC/converter/provider. Đây là skeleton học HTTP, chưa có DB, quyền hay xử lý cạnh tranh production."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-controller-routing",
+    "title": "Routing và JSON response — Java 17+/Spring MVC",
+    "code": "@RestController\n@RequestMapping(\"/vehicles\")\nclass VehicleController {\n  @GetMapping(path = \"/{id}\", produces = \"application/json\")\n  VehicleView get(@PathVariable(\"id\") Long id) {\n    return new VehicleView(id, \"AVAILABLE\");\n  }\n}\nrecord VehicleView(Long id, String status) {}",
+    "explanation": "Ví dụ cố định status chỉ để kiểm tra routing/binding/serialization; API thật lấy dữ liệu và kiểm tra quyền qua service. Cần controller registration và JSON converter, không phải chạy tự do chỉ nhờ annotation."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-request-body-dto",
+    "title": "Request DTO — record cần Java 17+, jakarta.validation",
+    "code": "record CreateBookingRequest(\n    @NotNull @Positive Long vehicleId,\n    @Size(max = 200) String note\n) {}\n// Dùng @Valid @RequestBody CreateBookingRequest ở handler phù hợp.\n// vehicleId bắt buộc dương; note được null, nếu có thì tối đa 200 ký tự.",
+    "explanation": "Constraints cần validation provider/hạ tầng MVC. DTO không chứng minh xe tồn tại/khả dụng hay caller có quyền; service và nguồn dữ liệu kiểm tra phần đó."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-nested-groups",
+    "title": "Kiểm tra object con và từng phần tử",
+    "code": "record Contact(@NotBlank String city) {}\nrecord MemberRequest(\n    @NotNull @Valid Contact contact,\n    @NotEmpty @Size(max = 20) List<@NotBlank String> tags\n) {}",
+    "explanation": "Khi MemberRequest được validate: contact null bị NotNull; city blank bị cascade; tags rỗng/null và phần tử blank bị kiểm tra riêng. Đây là constraints Default, chưa dùng groups."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-method-validation",
+    "title": "Scalar parameter — Spring MVC 6.1+ built-in",
+    "code": "@RestController\n@RequestMapping(\"/limits\")\nclass LimitController {\n  @GetMapping\n  int limit(@RequestParam(\"size\") @Min(1) @Max(100) int size) {\n    return size;\n  }\n}",
+    "explanation": "Không đặt class-level Validated trong ví dụ này; cần validation provider và MVC infrastructure. size=0 vi phạm constraint; size=x lỗi conversion trước đó. Test thực tế theo phiên bản/config đang dùng."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-error-contract",
+    "title": "Advice đơn giản — minh họa một đường DTO validation",
+    "code": "@RestControllerAdvice\nclass ApiErrors {\n  @ExceptionHandler(MethodArgumentNotValidException.class)\n  ProblemDetail invalidBody(MethodArgumentNotValidException error) {\n    ProblemDetail problem = ProblemDetail.forStatusAndDetail(\n        HttpStatus.BAD_REQUEST, \"Request có field không hợp lệ\");\n    problem.setProperty(\"code\", \"INPUT_INVALID\");\n    return problem;\n  }\n}",
+    "explanation": "Không extends ResponseEntityExceptionHandler trong ví dụ này. Chưa xử lý mọi parse/method/security/business error và chưa thêm field errors; không trả raw rejected values. Cần bổ sung contract theo ứng dụng."
+  },
+  {
+    "topic": "Web & API",
+    "id": "webapi-responses",
+    "title": "Tạo resource — nối DTO validation với HTTP response",
+    "code": "@RestController\n@RequestMapping(\"/bookings\")\nclass BookingController {\n  private final BookingUseCase service;\n  BookingController(BookingUseCase service) { this.service = service; }\n\n  @PostMapping(consumes = \"application/json\", produces = \"application/json\")\n  ResponseEntity<BookingView> create(\n      @Valid @RequestBody CreateBookingRequest input) {\n    BookingView created = service.create(input);\n    return ResponseEntity.created(URI.create(\"/bookings/\" + created.id()))\n        .body(created);\n  }\n}\ninterface BookingUseCase {\n  BookingView create(CreateBookingRequest input);\n}\nrecord BookingView(Long id, Long vehicleId, String status) {}",
+    "explanation": "Dùng CreateBookingRequest ở bài RequestBody. Đây là skeleton HTTP, chưa triển khai authentication, persistence, business conflict hay idempotency; không xem ví dụ là endpoint production hoàn chỉnh."
+  },
+  {
+    "topic": "Kafka",
+    "id": "kafka-topic-partition-offset",
+    "title": "Message mà order-service gửi và các ứng dụng nhận",
+    "code": "Producer: order-service\nTopic:    order-events\nKey:      DH-1001\nValue:\n{\n  \"eventId\": \"evt-001\",\n  \"type\": \"OrderCreated\",\n  \"orderId\": \"DH-1001\"\n}\n\nVị trí Kafka gán (giả sử): partition 1, offset 58\n\nConsumer group inventory    -> giữ hàng\nConsumer group notification -> gửi email",
+    "explanation": "Đây là một record được hai ứng dụng đọc độc lập qua hai group khác nhau. Tên topic và key do ứng dụng gửi chỉ định; offset do Kafka gán. Các ứng dụng nhận tự thực hiện giữ hàng hoặc gửi email, rồi quản lý tiến độ của group mình. Partition và offset cụ thể chỉ là giả định minh họa, không phải kết quả tính sẵn từ key."
+  },
+  {
+    "topic": "Kafka",
+    "id": "kafka-acks",
+    "title": "Ví dụ: RF=3, minISR=2, acks=all; giả sử không bật ELR",
+    "code": "Replica đồng bộ (ISR)         Kết quả ghi all\nbroker-1, broker-2, broker-3   Chờ cả 3\nbroker-1, broker-2             Chờ 2\nbroker-1                       Từ chối vì thiếu ISR",
+    "explanation": "Xét một partition của order-events với leader và các replica còn lại hoạt động bình thường, cluster đã cập nhật ISR. minISR là ngưỡng tối thiểu để ghi, không phải số xác nhận cố định mà acks=all chờ."
+  },
+  {
+    "topic": "Kafka",
+    "id": "kafka-consumer-group",
+    "title": "Ví dụ: Inventory chạy 8 instance, topic có 6 partition",
+    "code": "Topic order-events: partition 0 đến 5\n\nGroup inventory\n  inventory-1 -> partition 0\n  inventory-2 -> partition 1\n  inventory-3 -> partition 2\n  inventory-4 -> partition 3\n  inventory-5 -> partition 4\n  inventory-6 -> partition 5\n  inventory-7, inventory-8 -> chưa có partition\n\nGroup notification (độc lập)\n  notification-1 -> có thể đọc cả 6 partition",
+    "explanation": "Với giả định 6 partition của câu hỏi, đây là một assignment hợp lệ. Thêm instance Inventory không tạo thêm partition. Notification dùng group khác nên vẫn đọc toàn luồng và tự lưu tiến độ gửi email, không lấy mất phần việc của Inventory."
+  },
+  {
+    "topic": "Kafka",
+    "id": "kafka-offset-commit",
+    "title": "Ví dụ: cửa sổ đọc lại khi commit sau xử lý",
+    "code": "Group inventory, topic order-events, partition 1\n\nĐọc OrderCreated, offset 58\n  -> giữ hàng thành công trong DB\n  -> ứng dụng dừng trước khi commit\n\nMốc đã lưu vẫn là 58\nChạy lại -> đọc lại cùng OrderCreated\nChống trùng thành công -> commit 59",
+    "explanation": "Giả sử mốc đã commit trước đó là 58 và auto-commit đã tắt. Nếu Inventory không chống trùng theo eventId, nó có thể giữ thêm hàng cho cùng đơn DH-1001 dù Kafka đang khôi phục đúng tiến độ đã lưu."
+  },
+  {
+    "topic": "Keycloak",
+    "id": "keycloak-jwt-validation",
+    "title": "Payload minh họa — chỉ đọc để hiểu, chưa phải token đã xác minh",
+    "code": "{\n  \"iss\": \"https://auth.example.com/realms/car\",\n  \"sub\": \"member-123\",\n  \"aud\": [\"reservation-service\"],\n  \"exp\": 1793000000,\n  \"resource_access\": {\n    \"reservation-service\": { \"roles\": [\"RESERVATION_READ\"] }\n  }\n}",
+    "explanation": "iss là realm phát; sub là định danh minh họa; aud nêu API đích. RESERVATION_READ là quyền chức năng, chưa chứng minh member-123 sở hữu mọi booking. exp chỉ minh họa kiểu dữ liệu, không phải token dùng thử còn hạn."
+  },
+  {
+    "topic": "Keycloak",
+    "id": "keycloak-spring-security",
+    "title": "Minh họa một API đọc — YAML và các đoạn Java, lược imports",
+    "code": "# application.yml — cần bản Spring Boot hỗ trợ audiences\nspring:\n  security:\n    oauth2:\n      resourceserver:\n        jwt:\n          issuer-uri: https://auth.example.com/realms/car\n          audiences: reservation-service\n\n// Java: converter chỉ lấy một quyền của API này.\n@Bean\nJwtAuthenticationConverter keycloakAuthorities() {\n  var converter = new JwtAuthenticationConverter();\n  converter.setJwtGrantedAuthoritiesConverter(jwt -> {\n    Map<String, Object> resources = jwt.getClaimAsMap(\"resource_access\");\n    if (resources == null\n        || !(resources.get(\"reservation-service\") instanceof Map<?, ?> api)\n        || !(api.get(\"roles\") instanceof Collection<?> roles)) {\n      return List.of();\n    }\n    return roles.stream()\n        .filter(\"RESERVATION_READ\"::equals)\n        .map(role -> (GrantedAuthority) new SimpleGrantedAuthority(\"RESERVATION_READ\"))\n        .toList();\n  });\n  return converter;\n}\n\n@Bean\nSecurityFilterChain api(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {\n  return http\n      .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n      .csrf(csrf -> csrf.disable())\n      .authorizeHttpRequests(a -> a\n          .requestMatchers(HttpMethod.GET, \"/reservations/**\").hasAuthority(\"RESERVATION_READ\")\n          .anyRequest().denyAll())\n      .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))\n      .build();\n}",
+    "explanation": "Cần dependency Resource Server/JWT, issuer truy cập được và token có audience đúng. Converter minh họa chỉ ánh xạ RESERVATION_READ, không giữ thêm SCOPE_ authorities; khi cần phải gộp rõ ràng. Chỉ tắt CSRF ở API này khi xác thực hoàn toàn bằng Bearer header do client chủ động gửi, không dùng cookie/credentials tự gửi bởi browser. Cấu hình session stateless tự nó chưa chứng minh không cần CSRF. Endpoint còn phải kiểm tra ownership trong service; đây không phải ứng dụng hoàn chỉnh hoặc cấu hình cho mọi kiến trúc."
+  }
+]

@@ -1,0 +1,2130 @@
+{
+  "checkedAt": "2026-10-24T10:41:23.283Z",
+  "count": 188,
+  "results": [
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/create-table.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "schema"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "dbSchema"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/create-table.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/join.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "join"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/join.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/working-with-null.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "nulls"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/working-with-null.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-autocommit-commit-rollback.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "tx"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "dbTx"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-autocommit-commit-rollback.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "isolation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "mvcc"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "locks"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "dbLocks"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks-handling.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "deadlock"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks-handling.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "index"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "clustered"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/explain.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "plan"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/explain.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/optimization.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "optimization"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/optimization.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/limit-optimization.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "pagination"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/limit-optimization.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/insert-optimization.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "bulk"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/insert-optimization.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/replication.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "replication"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/replication.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "partition"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "ddl"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "implicit"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/backup-and-recovery.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "backup"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/backup-and-recovery.html"
+    },
+    {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/security.html",
+      "usedBy": [
+        {
+          "topic": "Database",
+          "id": "security"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://dev.mysql.com/doc/refman/8.4/en/security.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "classes"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "interfaces"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "object"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "expressions"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "strings"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "builder"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuffer.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "buffer"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuffer.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/generics/wildcardGuidelines.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "generics"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/tutorial/java/generics/wildcardGuidelines.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/tutorial/java/generics/erasure.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "erasure"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/tutorial/java/generics/erasure.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/doc-files/coll-overview.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "collections"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/doc-files/coll-overview.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "collectionUtils"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "arraylist"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "linkedlist"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "arrays"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "hashmap"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+    },
+    {
+      "url": "https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/HashMap.java",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "hashmapCode"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/HashMap.java"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "treemap"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "treeset"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "hashset"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "concurrentMap"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+    },
+    {
+      "url": "https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/concurrent/ConcurrentHashMap.java",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "concurrentCode"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/concurrent/ConcurrentHashMap.java"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "thread"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "tasks"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "future"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "lock"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "jmm"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "atomic"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "pool"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "executors"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "virtual"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "threadlocal"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "exceptions"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "resources"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "stream"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "streamApi"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "collectors"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ForkJoinPool.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "forkjoin"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ForkJoinPool.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "optional"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
+    },
+    {
+      "url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "jvm"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "g1"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "diagnostics"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html"
+    },
+    {
+      "url": "https://github.com/openjdk/jmh",
+      "usedBy": [
+        {
+          "topic": "Java",
+          "id": "jmh"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://github.com/openjdk/jmh"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "di"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "scan"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/java/basic-concepts.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "config"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/java/basic-concepts.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "qualifiers"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "scopes"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-method-injection.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "lookup"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-method-injection.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "lifecycle"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/aop/proxying.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "proxy"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/aop/proxying.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/aop/introduction-defn.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "aop"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/aop/introduction-defn.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "tx"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "propagation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Propagation.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "propagationApi"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Propagation.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Isolation.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "isolation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Isolation.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "rollback"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/integration/scheduling.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "async"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/integration/scheduling.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "cache"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "events"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "mvc"
+        },
+        {
+          "topic": "Web & API",
+          "id": "mvc"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "controller"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "interceptor"
+        },
+        {
+          "topic": "Web & API",
+          "id": "interception"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-security/reference/servlet/architecture.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "filters"
+        },
+        {
+          "topic": "Web & API",
+          "id": "security"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-security/reference/servlet/architecture.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "boot"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "autoconfig"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "conditions"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "persist"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-data/jpa/docs/current/api/org/springframework/data/jpa/repository/JpaRepository.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "repository"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-data/jpa/docs/current/api/org/springframework/data/jpa/repository/JpaRepository.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "queries"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "jpaTx"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html"
+    },
+    {
+      "url": "https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "jpa"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html"
+    },
+    {
+      "url": "https://docs.hibernate.org/orm/6.6/userguide/html_single/",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "hibernate"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.hibernate.org/orm/6.6/userguide/html_single/"
+    },
+    {
+      "url": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "srp"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"
+    },
+    {
+      "url": "https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "ocp"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html"
+    },
+    {
+      "url": "https://blog.cleancoder.com/uncle-bob/2016/01/04/ALittleArchitecture.html",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "dip"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://blog.cleancoder.com/uncle-bob/2016/01/04/ALittleArchitecture.html"
+    },
+    {
+      "url": "https://ycpcs.github.io/cs320-spring2017/lectures/lecture06/Principles_and_Patterns.pdf",
+      "usedBy": [
+        {
+          "topic": "Spring",
+          "id": "solid"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://ycpcs.github.io/cs320-spring2017/lectures/lecture06/Principles_and_Patterns.pdf"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "http"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc9110.html"
+    },
+    {
+      "url": "https://roy.gbiv.com/pubs/dissertation/rest_arch_style.htm",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "rest"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://roy.gbiv.com/pubs/dissertation/rest_arch_style.htm"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5789.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "patch"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc5789.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7396.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "mergePatch"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc7396.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "json"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc8259.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "caching"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc9111.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "problem"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc9457.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "mapping"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "arguments"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "param"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "body"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/modelattrib-method-args.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "model"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/modelattrib-method-args.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-initbinder.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "binder"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-initbinder.html"
+    },
+    {
+      "url": "https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "validation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "mvcValidation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "methodValidation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "errors"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "advice"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "response"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "cors"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "csrf"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "authorization"
+        },
+        {
+          "topic": "Keycloak",
+          "id": "methods"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html"
+    },
+    {
+      "url": "https://fetch.spec.whatwg.org/#http-cors-protocol",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "fetch"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://fetch.spec.whatwg.org/"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6265.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "cookies"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc6265.html"
+    },
+    {
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "idempotency"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "url": "https://google.aip.dev/158",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "paging"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://google.aip.dev/158"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "limits"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc6585.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/multipart-forms.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "multipart"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/multipart-forms.html"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "uploads"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6266.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "disposition"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc6266.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "async"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html"
+    },
+    {
+      "url": "https://spec.openapis.org/oas/v3.1.1.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "openapi"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://spec.openapis.org/oas/v3.1.1.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-framework/reference/testing/mockmvc.html",
+      "usedBy": [
+        {
+          "topic": "Web & API",
+          "id": "testing"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-framework/reference/testing/mockmvc.html"
+    },
+    {
+      "url": "https://kafka.apache.org/41/getting-started/introduction/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "intro"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/getting-started/introduction/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/ProducerRecord.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "producerRecord"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/ProducerRecord.html"
+    },
+    {
+      "url": "https://kafka.apache.org/41/design/design/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "design"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "kafkaDesign"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/design/design/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/configuration/producer-configs/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "producer"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/configuration/producer-configs/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "producerApi"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html"
+    },
+    {
+      "url": "https://kafka.apache.org/41/configuration/consumer-configs/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "consumer"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/configuration/consumer-configs/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "consumerApi"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "kafkaConsumer"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"
+    },
+    {
+      "url": "https://kafka.apache.org/41/configuration/topic-configs/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "topic"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/configuration/topic-configs/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/operations/basic-kafka-operations/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "operations"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/operations/basic-kafka-operations/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/operations/monitoring/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "monitoring"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/operations/monitoring/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/operations/consumer-rebalance-protocol/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "rebalance"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/operations/consumer-rebalance-protocol/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/getting-started/zk2kraft/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "kraft"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/getting-started/zk2kraft/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/security/security-overview/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "security"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/security/security-overview/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/kafka-connect/overview/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "connect"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/kafka-connect/overview/"
+    },
+    {
+      "url": "https://kafka.apache.org/41/streams/core-concepts/",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "streams"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://kafka.apache.org/41/streams/core-concepts/"
+    },
+    {
+      "url": "https://avro.apache.org/docs/1.12.0/specification/#schema-resolution",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "avro"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://avro.apache.org/docs/1.12.0/specification/"
+    },
+    {
+      "url": "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "outbox"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "cdc"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-kafka/reference/retrytopic.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "retry"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-kafka/reference/retrytopic.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-kafka/reference/retrytopic/how-the-pattern-works.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "retryPattern"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "kafkaRetry"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-kafka/reference/retrytopic/how-the-pattern-works.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages/message-listener-container.html",
+      "usedBy": [
+        {
+          "topic": "Kafka",
+          "id": "ack"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages/message-listener-container.html"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/data-types/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "types"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/data-types/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/commands/expire/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "expire"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "redisExpire"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/commands/expire/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/commands/set/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "set"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/commands/set/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/using-commands/transactions/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "transactions"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/using-commands/transactions/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/programmability/eval-intro/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "lua"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "redisLua"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "locks"
+        },
+        {
+          "topic": "Design pattern",
+          "id": "redisLocks"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/commands/incr/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "incr"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/commands/incr/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "eviction"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/reference/eviction/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "persistence"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/replication/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "replication"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/operate/oss_and_stack/management/replication/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "sentinel"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "cluster"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "security"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/using-commands/pipelining/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "pipeline"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/using-commands/pipelining/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "latency"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/commands/scan/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "scan"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/commands/scan/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/develop/pubsub/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "pubsub"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/develop/pubsub/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/commands/xreadgroup/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "stream"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/commands/xreadgroup/"
+    },
+    {
+      "url": "https://redis.io/docs/latest/commands/xack/",
+      "usedBy": [
+        {
+          "topic": "Redis",
+          "id": "ack"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://redis.io/docs/latest/commands/xack/"
+    },
+    {
+      "url": "https://www.keycloak.org/docs/latest/server_admin/index.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "admin"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.keycloak.org/docs/latest/server_admin/index.html"
+    },
+    {
+      "url": "https://www.keycloak.org/securing-apps/oidc-layers",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "endpoints"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.keycloak.org/securing-apps/oidc-layers"
+    },
+    {
+      "url": "https://www.keycloak.org/securing-apps/javascript-adapter",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "browser"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.keycloak.org/securing-apps/javascript-adapter"
+    },
+    {
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "oidc"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://openid.net/specs/openid-connect-core-1_0.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6749.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "oauth"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc6749.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7636.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "pkce"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc7636.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "jwt"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc7519.html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9700.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "bcp"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.rfc-editor.org/rfc/rfc9700.html"
+    },
+    {
+      "url": "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "spring"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html"
+    },
+    {
+      "url": "https://openid.net/specs/openid-connect-rpinitiated-1_0.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "logout"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://openid.net/specs/openid-connect-rpinitiated-1_0.html"
+    },
+    {
+      "url": "https://www.keycloak.org/docs/latest/upgrading/index.html",
+      "usedBy": [
+        {
+          "topic": "Keycloak",
+          "id": "migration"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://www.keycloak.org/docs/latest/upgrading/index.html"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "outbox"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    },
+    {
+      "url": "https://microservices.io/patterns/communication-style/idempotent-consumer.html",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "inbox"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://microservices.io/patterns/communication-style/idempotent-consumer.html"
+    },
+    {
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "idempotent"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "retry"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "breaker"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "saga"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "compensation"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "cache"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs",
+      "usedBy": [
+        {
+          "topic": "Design pattern",
+          "id": "cqrs"
+        }
+      ],
+      "status": 200,
+      "resolved": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"
+    }
+  ]
+}

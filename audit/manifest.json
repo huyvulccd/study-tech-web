@@ -1,0 +1,5021 @@
+{
+  "baseline": "901705740922ae06aa38041902f5eaeadcae2178",
+  "scripts": [
+    "content/study-content.js",
+    "content/kafka.js",
+    "content/kafka-lessons.js",
+    "content/kafka-project.js",
+    "content/redis.js",
+    "content/redis-project.js",
+    "content/database.js",
+    "content/database-project.js",
+    "content/patterns.js",
+    "content/patterns-project.js",
+    "content/keycloak.js",
+    "content/keycloak-project.js",
+    "content/java.js",
+    "content/java-project.js",
+    "content/spring.js",
+    "content/spring-project.js",
+    "content/web-api.js",
+    "content/web-api-project.js",
+    "content/web-api-fresher.js",
+    "app.js",
+    "notes.js",
+    "debate.js"
+  ],
+  "subjects": [
+    {
+      "topic": "Database",
+      "lessons": [
+        {
+          "id": "database-model",
+          "title": "Mô hình quan hệ, khóa & constraint",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Primary key, unique và foreign key",
+            "Chuẩn hóa và kiểu dữ liệu"
+          ],
+          "questions": [
+            "database-keys",
+            "database-normalization",
+            "database-duplicate-points"
+          ]
+        },
+        {
+          "id": "database-sql",
+          "title": "JOIN, NULL, tổng hợp & truy vấn đúng",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "INNER JOIN và LEFT JOIN",
+            "NULL và tổng hợp"
+          ],
+          "questions": [
+            "database-left-join",
+            "database-null-count",
+            "database-report-wrong"
+          ]
+        },
+        {
+          "id": "database-transaction",
+          "title": "Transaction, ACID & ranh giới commit",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "ACID trong local transaction",
+            "Commit, rollback và autocommit"
+          ],
+          "questions": [
+            "database-acid",
+            "database-tx-boundary",
+            "database-commit-timeout"
+          ]
+        },
+        {
+          "id": "database-isolation",
+          "title": "Isolation, MVCC & snapshot read",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Read Committed và Repeatable Read",
+            "Consistent read, locking read và MVCC"
+          ],
+          "questions": [
+            "database-isolation-level",
+            "database-mvcc",
+            "database-rr-doublebooking"
+          ]
+        },
+        {
+          "id": "database-locking",
+          "title": "Pessimistic lock, optimistic lock & deadlock",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Locking read và optimistic version",
+            "Deadlock và lock timeout"
+          ],
+          "questions": [
+            "database-lock-choice",
+            "database-deadlock",
+            "database-lock-pool"
+          ]
+        },
+        {
+          "id": "database-index",
+          "title": "B-tree index, composite & covering index",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Clustered và secondary index trong InnoDB",
+            "Composite index và leftmost prefix"
+          ],
+          "questions": [
+            "database-index-why",
+            "database-composite",
+            "database-index-still-slow"
+          ]
+        },
+        {
+          "id": "database-query-plan",
+          "title": "EXPLAIN, query chậm & cách đo tối ưu",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Estimated và actual plan",
+            "Điều kiện tận dụng index và benchmark"
+          ],
+          "questions": [
+            "database-explain",
+            "database-sargable",
+            "database-four-minutes"
+          ]
+        },
+        {
+          "id": "database-pagination",
+          "title": "Pagination, keyset & N+1 query",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Offset và keyset",
+            "N+1 và lấy dữ liệu liên quan"
+          ],
+          "questions": [
+            "database-keyset",
+            "database-nplusone",
+            "database-page-missing"
+          ]
+        },
+        {
+          "id": "database-batch-pool",
+          "title": "Bulk write, chunk, connection pool & retry",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Batch size khác transaction size",
+            "Pool và bounded concurrency"
+          ],
+          "questions": [
+            "database-bulk-size",
+            "database-pool-size",
+            "database-csv-params"
+          ]
+        },
+        {
+          "id": "database-replication",
+          "title": "Replication, read replica & consistency",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Replica lag và read-your-writes",
+            "Failover, độ bền và backup"
+          ],
+          "questions": [
+            "database-read-replica",
+            "database-replica-backup",
+            "database-missing-new-booking"
+          ]
+        },
+        {
+          "id": "database-partition-shard",
+          "title": "Partitioning, sharding & chọn thời điểm scale",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Partition và pruning",
+            "Shard key và giao dịch liên shard"
+          ],
+          "questions": [
+            "database-partition-shard",
+            "database-shard-key",
+            "database-partition-no-gain"
+          ]
+        },
+        {
+          "id": "database-migration",
+          "title": "Schema migration & triển khai không gián đoạn",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Expand–migrate–contract",
+            "Online DDL và metadata lock"
+          ],
+          "questions": [
+            "database-expand-contract",
+            "database-online-ddl",
+            "database-date-migration"
+          ]
+        },
+        {
+          "id": "database-operations",
+          "title": "Backup, bảo mật & giám sát ở mức backend",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "RPO, RTO và restore",
+            "Parameterized query và quan sát DB"
+          ],
+          "questions": [
+            "database-backup-goal",
+            "database-sql-injection",
+            "database-timeout-triage"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "database-keys",
+          "group": "database-model",
+          "title": "Primary key, unique và foreign key khác nhau?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-normalization",
+          "group": "database-model",
+          "title": "Chuẩn hóa là gì? Khi nào phi chuẩn hóa?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-duplicate-points",
+          "group": "database-model",
+          "title": "Hai consumer cùng thấy chưa cấp điểm rồi cùng INSERT?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-left-join",
+          "group": "database-sql",
+          "title": "LEFT JOIN khác INNER JOIN? Lọc ở ON và WHERE khác gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-null-count",
+          "group": "database-sql",
+          "title": "NULL khác rỗng? COUNT(*) và COUNT(cột) khác gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-report-wrong",
+          "group": "database-sql",
+          "title": "Tổng doanh thu tăng sau khi JOIN thêm coupon?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-acid",
+          "group": "database-transaction",
+          "title": "ACID là gì? Consistency có nghĩa DB tự bảo vệ mọi rule?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-tx-boundary",
+          "group": "database-transaction",
+          "title": "Vì sao transaction nên ngắn? Ngắn có phải chỉ một SQL?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-commit-timeout",
+          "group": "database-transaction",
+          "title": "Client timeout lúc COMMIT, có tạo booking lại không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-isolation-level",
+          "group": "database-isolation",
+          "title": "Read Committed khác Repeatable Read trong InnoDB?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-mvcc",
+          "group": "database-isolation",
+          "title": "MVCC là gì? Có MVCC thì còn lock không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-rr-doublebooking",
+          "group": "database-isolation",
+          "title": "Đã dùng Repeatable Read vẫn có hai request cùng đặt xe?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-lock-choice",
+          "group": "database-locking",
+          "title": "Chọn pessimistic hay optimistic locking?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-deadlock",
+          "group": "database-locking",
+          "title": "Deadlock khác timeout? Xử lý retry thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-lock-pool",
+          "group": "database-locking",
+          "title": "Một xe hot làm API của xe khác cũng timeout?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-index-why",
+          "group": "database-index",
+          "title": "Index là gì? Vì sao không tạo cho mọi cột?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-composite",
+          "group": "database-index",
+          "title": "Index (a,b,c) dùng thế nào? Sau range còn tác dụng không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-index-still-slow",
+          "group": "database-index",
+          "title": "EXPLAIN có key mà query vẫn chậm?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-explain",
+          "group": "database-query-plan",
+          "title": "EXPLAIN và EXPLAIN ANALYZE khác nhau?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-sargable",
+          "group": "database-query-plan",
+          "title": "Vì sao function hoặc cast trên cột có thể làm query chậm?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-four-minutes",
+          "group": "database-query-plan",
+          "title": "Query từ 4 phút xuống 0,5 giây, chứng minh do tối ưu thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-keyset",
+          "group": "database-pagination",
+          "title": "Offset khác keyset? Khi nào chọn mỗi cách?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-nplusone",
+          "group": "database-pagination",
+          "title": "N+1 là gì và sửa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-page-missing",
+          "group": "database-pagination",
+          "title": "User lướt danh sách booking thấy lặp hoặc mất hàng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-bulk-size",
+          "group": "database-batch-pool",
+          "title": "Chọn chunk/batch size theo gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-pool-size",
+          "group": "database-batch-pool",
+          "title": "Tăng pool có làm DB nhanh hơn?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-csv-params",
+          "group": "database-batch-pool",
+          "title": "CSV hơn 10.000 dòng lỗi giới hạn tham số DB?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-read-replica",
+          "group": "database-replication",
+          "title": "Read replica giải quyết gì và tạo rủi ro gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-replica-backup",
+          "group": "database-replication",
+          "title": "Có replica rồi có cần backup?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-missing-new-booking",
+          "group": "database-replication",
+          "title": "POST booking thành công nhưng GET ngay sau trả không thấy?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-partition-shard",
+          "group": "database-partition-shard",
+          "title": "Partition khác sharding và replication thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-shard-key",
+          "group": "database-partition-shard",
+          "title": "Chọn shard key cần xem gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-partition-no-gain",
+          "group": "database-partition-shard",
+          "title": "Partition theo tháng rồi query member vẫn chậm?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-expand-contract",
+          "group": "database-migration",
+          "title": "Expand–contract là gì? Vì sao cần khi deploy?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-online-ddl",
+          "group": "database-migration",
+          "title": "Online DDL có nghĩa không lock và rollback được?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-date-migration",
+          "group": "database-migration",
+          "title": "Muốn đổi cột ngày VARCHAR sang kiểu ngày để tối ưu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-backup-goal",
+          "group": "database-operations",
+          "title": "RPO/RTO là gì? Backend cần biết đến đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-sql-injection",
+          "group": "database-operations",
+          "title": "Prepared statement ngăn SQL injection đến đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "database-timeout-triage",
+          "group": "database-operations",
+          "title": "API timeout nhưng DB CPU thấp, bắt đầu ở đâu?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "database-booking",
+          "status": "actual",
+          "title": "Chống double booking bằng lock ngắn và logical hold",
+          "questions": [
+            "Commit transaction đầu rồi lấy gì ngăn request khác?",
+            "Hold hết hạn nhưng request cũ chạy xong thì sao?",
+            "Chạy nhiều instance có tác dụng không?"
+          ]
+        },
+        {
+          "id": "database-member-search",
+          "status": "actual",
+          "title": "Tìm kiếm member: khoảng 4 phút xuống 0,5 giây",
+          "questions": [
+            "Vì sao không thêm Redis?",
+            "Có index mà vì sao vẫn chậm?",
+            "Số đo nào cần giữ để đi phỏng vấn?"
+          ]
+        },
+        {
+          "id": "database-csv",
+          "status": "actual",
+          "title": "CSV lớn: chia batch và tránh giới hạn tham số",
+          "questions": [
+            "Có nên một transaction cho cả file?",
+            "Retry cả file có bị trùng không?",
+            "Tăng pool có chữa lỗi quá nhiều tham số không?"
+          ]
+        }
+      ],
+      "sources": {
+        "schema": "https://dev.mysql.com/doc/refman/8.4/en/create-table.html",
+        "join": "https://dev.mysql.com/doc/refman/8.4/en/join.html",
+        "nulls": "https://dev.mysql.com/doc/refman/8.4/en/working-with-null.html",
+        "tx": "https://dev.mysql.com/doc/refman/8.4/en/innodb-autocommit-commit-rollback.html",
+        "isolation": "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html",
+        "mvcc": "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html",
+        "locks": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html",
+        "deadlock": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks-handling.html",
+        "index": "https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html",
+        "clustered": "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html",
+        "plan": "https://dev.mysql.com/doc/refman/8.4/en/explain.html",
+        "optimization": "https://dev.mysql.com/doc/refman/8.4/en/optimization.html",
+        "pagination": "https://dev.mysql.com/doc/refman/8.4/en/limit-optimization.html",
+        "bulk": "https://dev.mysql.com/doc/refman/8.4/en/insert-optimization.html",
+        "replication": "https://dev.mysql.com/doc/refman/8.4/en/replication.html",
+        "partition": "https://dev.mysql.com/doc/refman/8.4/en/partitioning-limitations.html",
+        "ddl": "https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html",
+        "implicit": "https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html",
+        "backup": "https://dev.mysql.com/doc/refman/8.4/en/backup-and-recovery.html",
+        "security": "https://dev.mysql.com/doc/refman/8.4/en/security.html"
+      }
+    },
+    {
+      "topic": "Java",
+      "lessons": [
+        {
+          "id": "java-oop",
+          "title": "OOP: đóng gói, đa hình, abstract class & interface",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Đóng gói và đa hình",
+            "Abstract class và interface",
+            "Composition thay cho kế thừa tùy tiện"
+          ],
+          "questions": [
+            "java-abstract-interface",
+            "java-polymorphism",
+            "java-base-service"
+          ]
+        },
+        {
+          "id": "java-values-equality",
+          "title": "Reference, truyền tham số & equals/hashCode",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Pass-by-value, == và final reference",
+            "Hợp đồng equals và hashCode"
+          ],
+          "questions": [
+            "java-pass-by-value",
+            "java-equals-hashcode",
+            "java-mutated-key"
+          ]
+        },
+        {
+          "id": "java-strings",
+          "title": "String, string pool & xây chuỗi hiệu quả",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Immutability và string pool",
+            "StringBuilder và StringBuffer",
+            "Chi phí concat và xử lý dữ liệu lớn"
+          ],
+          "questions": [
+            "java-string-pool",
+            "java-builders",
+            "java-large-csv-string"
+          ]
+        },
+        {
+          "id": "java-generics",
+          "title": "Generics, wildcard & type erasure",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Invariance và PECS",
+            "Type erasure và raw type"
+          ],
+          "questions": [
+            "java-generics-invariance",
+            "java-type-erasure",
+            "java-raw-list-cast"
+          ]
+        },
+        {
+          "id": "java-collections-contracts",
+          "title": "List, Set, Map, iterator & tính sửa được",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "List, Set và Map",
+            "Iterator và fail-fast",
+            "Unmodifiable, immutable và backed view"
+          ],
+          "questions": [
+            "java-list-set-map",
+            "java-unmodifiable",
+            "java-remove-iteration"
+          ]
+        },
+        {
+          "id": "java-array-lists",
+          "title": "Array, ArrayList, LinkedList & cache locality",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Array và ArrayList",
+            "LinkedList và Deque"
+          ],
+          "questions": [
+            "java-array-list-choice",
+            "java-locality",
+            "java-linkedlist-slow"
+          ]
+        },
+        {
+          "id": "java-hashmap",
+          "title": "HashMap: hashing, collision, resize & treeify",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Hashing, bucket và collision",
+            "Capacity, load factor và resize",
+            "Treeify và Red-Black Tree trong OpenJDK"
+          ],
+          "questions": [
+            "java-hashmap-put",
+            "java-hashmap-treeify",
+            "java-hashmap-slow"
+          ]
+        },
+        {
+          "id": "java-sorted-sets",
+          "title": "HashSet, TreeSet, TreeMap & quy tắc so sánh",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "HashSet và TreeSet",
+            "Comparable và Comparator",
+            "TreeMap và truy vấn theo key"
+          ],
+          "questions": [
+            "java-hashset-treeset",
+            "java-treemap-comparator",
+            "java-treeset-lost-booking"
+          ]
+        },
+        {
+          "id": "java-concurrent-map",
+          "title": "ConcurrentHashMap, Hashtable & synchronizedMap",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Khóa chung và phối hợp theo bin",
+            "Atomic operation khác chuỗi thao tác"
+          ],
+          "questions": [
+            "java-concurrent-map-choice",
+            "java-map-atomic",
+            "java-map-booking-lock"
+          ]
+        },
+        {
+          "id": "java-threads-tasks",
+          "title": "Thread, Runnable, Callable & Future",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Concurrency, parallelism và Thread",
+            "Runnable và Callable",
+            "Future và quan sát thất bại"
+          ],
+          "questions": [
+            "java-thread-runnable-callable",
+            "java-future-result",
+            "java-task-hidden-error"
+          ]
+        },
+        {
+          "id": "java-locks",
+          "title": "synchronized, ReentrantLock & deadlock",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Monitor, reentrant và vùng bảo vệ",
+            "tryLock, fairness và tránh deadlock"
+          ],
+          "questions": [
+            "java-sync-lock",
+            "java-deadlock",
+            "java-lock-not-working"
+          ]
+        },
+        {
+          "id": "java-volatile-atomic",
+          "title": "Visibility, volatile, happens-before & atomic update",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "volatile và happens-before",
+            "Read-modify-write và AtomicInteger"
+          ],
+          "questions": [
+            "java-volatile",
+            "java-atomic-counter",
+            "java-volatile-lost-count"
+          ]
+        },
+        {
+          "id": "java-executors",
+          "title": "Thread pool, bounded queue & kiểm soát tải",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Fixed và cached pool",
+            "Bounded queue, rejection và backpressure",
+            "Virtual threads — Java 21"
+          ],
+          "questions": [
+            "java-fixed-cached",
+            "java-virtual-threads",
+            "java-pool-overload"
+          ]
+        },
+        {
+          "id": "java-cancellation-context",
+          "title": "Timeout, interrupt, ThreadLocal & dọn executor",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Interrupt và cooperative cancellation",
+            "ThreadLocal và lifecycle của worker"
+          ],
+          "questions": [
+            "java-cancel-interrupt",
+            "java-threadlocal-cleanup",
+            "java-late-task-update"
+          ]
+        },
+        {
+          "id": "java-exceptions-resources",
+          "title": "Exception, try-with-resources & connection",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Checked, unchecked và error contract",
+            "AutoCloseable và quyền sở hữu resource"
+          ],
+          "questions": [
+            "java-exception-types",
+            "java-try-resources",
+            "java-connection-exhausted"
+          ]
+        },
+        {
+          "id": "java-streams",
+          "title": "Lambda, Stream pipeline & Collectors",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Lambda và functional interface",
+            "Lazy pipeline, map/flatMap và terminal",
+            "Collectors, reduction và boxing"
+          ],
+          "questions": [
+            "java-stream-lazy",
+            "java-stream-collectors",
+            "java-stream-tomap-duplicate"
+          ]
+        },
+        {
+          "id": "java-parallel-streams",
+          "title": "Parallel Stream & đo hiệu năng đúng workload",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Split, independent work và combine",
+            "Common pool, blocking và benchmark"
+          ],
+          "questions": [
+            "java-parallel-when",
+            "java-stream-loop-performance",
+            "java-parallel-http"
+          ]
+        },
+        {
+          "id": "java-optional",
+          "title": "Optional & hợp đồng kết quả không tồn tại",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Present/empty, map và flatMap",
+            "orElse, orElseGet và phạm vi dùng"
+          ],
+          "questions": [
+            "java-optional-purpose",
+            "java-optional-orelse",
+            "java-optional-cache-load"
+          ]
+        },
+        {
+          "id": "java-memory",
+          "title": "Stack, heap & memory leak khác resource leak",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Stack frame, heap và object lifetime",
+            "Heap leak, resource leak và OOM"
+          ],
+          "questions": [
+            "java-stack-heap",
+            "java-leak-with-gc",
+            "java-static-cache-growth"
+          ]
+        },
+        {
+          "id": "java-gc",
+          "title": "GC, young/old & chẩn đoán bộ nhớ — học sau cùng",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "GC roots, young và promotion",
+            "Pause, throughput và bằng chứng chẩn đoán"
+          ],
+          "questions": [
+            "java-gc-generations",
+            "java-gc-reachability",
+            "java-gc-spike"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "java-abstract-interface",
+          "group": "java-oop",
+          "title": "Abstract class khác interface và chọn khi nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-polymorphism",
+          "group": "java-oop",
+          "title": "Đóng gói và đa hình giúp gì trong backend?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-base-service",
+          "group": "java-oop",
+          "title": "BaseService ngày càng chứa DB, gửi mail và tính giá. Refactor thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-pass-by-value",
+          "group": "java-values-equality",
+          "title": "Java truyền object theo giá trị hay tham chiếu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-equals-hashcode",
+          "group": "java-values-equality",
+          "title": "Vì sao override equals thường phải override hashCode?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-mutated-key",
+          "group": "java-values-equality",
+          "title": "Put key vào HashMap rồi sửa field, get không thấy dù map vẫn có phần tử. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-string-pool",
+          "group": "java-strings",
+          "title": "String immutable và string pool là gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-builders",
+          "group": "java-strings",
+          "title": "String, StringBuilder và StringBuffer chọn thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-large-csv-string",
+          "group": "java-strings",
+          "title": "Xuất CSV dùng StringBuilder mà vẫn OOM. Vì sao và sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-generics-invariance",
+          "group": "java-generics",
+          "title": "Vì sao List<Integer> không gán được cho List<Number>?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-type-erasure",
+          "group": "java-generics",
+          "title": "Type erasure là gì và giới hạn nào cần nhớ?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-raw-list-cast",
+          "group": "java-generics",
+          "title": "Code dùng raw List chạy được, sau đó ClassCastException ở chỗ khác. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-list-set-map",
+          "group": "java-collections-contracts",
+          "title": "List khác Set và Map thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-unmodifiable",
+          "group": "java-collections-contracts",
+          "title": "Unmodifiable list có phải immutable và snapshot không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-remove-iteration",
+          "group": "java-collections-contracts",
+          "title": "Một thread duyệt list rồi remove mà vẫn ConcurrentModificationException. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-array-list-choice",
+          "group": "java-array-lists",
+          "title": "Array, ArrayList và LinkedList khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-locality",
+          "group": "java-array-lists",
+          "title": "ArrayList có lợi về cache locality nghĩa là gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-linkedlist-slow",
+          "group": "java-array-lists",
+          "title": "Đổi sang LinkedList vì xóa nhiều nhưng batch chậm hẳn. Điều tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-hashmap-put",
+          "group": "java-hashmap",
+          "title": "HashMap put/get hoạt động thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-hashmap-treeify",
+          "group": "java-hashmap",
+          "title": "HashMap cứ có 8 collision là chuyển sang cây phải không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-hashmap-slow",
+          "group": "java-hashmap",
+          "title": "Map lookup chậm dù đã dùng HashMap. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-hashset-treeset",
+          "group": "java-sorted-sets",
+          "title": "HashSet và TreeSet khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-treemap-comparator",
+          "group": "java-sorted-sets",
+          "title": "Khi nào chọn TreeMap thay HashMap?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-treeset-lost-booking",
+          "group": "java-sorted-sets",
+          "title": "TreeSet mất booking khi hai booking cùng startTime. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-concurrent-map-choice",
+          "group": "java-concurrent-map",
+          "title": "ConcurrentHashMap khác Hashtable và synchronizedMap thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-map-atomic",
+          "group": "java-concurrent-map",
+          "title": "Vì sao map thread-safe mà get rồi put vẫn race?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-map-booking-lock",
+          "group": "java-concurrent-map",
+          "title": "Dùng ConcurrentHashMap giữ cờ xe đang đặt. Hai instance vẫn double booking. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-thread-runnable-callable",
+          "group": "java-threads-tasks",
+          "title": "Thread, Runnable và Callable khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-future-result",
+          "group": "java-threads-tasks",
+          "title": "Future.get, isDone và cancel nói lên điều gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-task-hidden-error",
+          "group": "java-threads-tasks",
+          "title": "Submit task xong báo thành công nhưng dữ liệu chưa được cập nhật. Điều tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-sync-lock",
+          "group": "java-locks",
+          "title": "synchronized khác ReentrantLock và chọn khi nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-deadlock",
+          "group": "java-locks",
+          "title": "Deadlock là gì và tryLock có loại được không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-lock-not-working",
+          "group": "java-locks",
+          "title": "Hai request vào method synchronized vẫn cập nhật sai. Tìm gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-volatile",
+          "group": "java-volatile-atomic",
+          "title": "volatile bảo đảm gì và không bảo đảm gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-atomic-counter",
+          "group": "java-volatile-atomic",
+          "title": "AtomicInteger khác volatile int và lock thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-volatile-lost-count",
+          "group": "java-volatile-atomic",
+          "title": "Có 10.000 lượt tăng nhưng volatile counter chỉ đạt 8.000. Sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-fixed-cached",
+          "group": "java-executors",
+          "title": "FixedThreadPool và CachedThreadPool có rủi ro gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-virtual-threads",
+          "group": "java-executors",
+          "title": "Có virtual threads thì còn cần giới hạn task đồng thời không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-pool-overload",
+          "group": "java-executors",
+          "title": "API chậm, queue tăng nhưng CPU thấp. Có nên tăng số thread?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-cancel-interrupt",
+          "group": "java-cancellation-context",
+          "title": "Future.cancel(true) có chắc dừng task ngay không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-threadlocal-cleanup",
+          "group": "java-cancellation-context",
+          "title": "ThreadLocal trong thread pool cần lưu ý gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-late-task-update",
+          "group": "java-cancellation-context",
+          "title": "Request timeout nhưng một phút sau vẫn thấy tác vụ cập nhật. Sửa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-exception-types",
+          "group": "java-exceptions-resources",
+          "title": "Checked và unchecked exception khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-try-resources",
+          "group": "java-exceptions-resources",
+          "title": "Try-with-resources giúp gì và GC có thay nó không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-connection-exhausted",
+          "group": "java-exceptions-resources",
+          "title": "Request chờ connection nhưng heap chưa cao. Có phải không leak?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-stream-lazy",
+          "group": "java-streams",
+          "title": "Stream là gì? Lazy và terminal nghĩa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-stream-collectors",
+          "group": "java-streams",
+          "title": "collect, reduce và primitive stream dùng để làm gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-stream-tomap-duplicate",
+          "group": "java-streams",
+          "title": "Collectors.toMap báo duplicate key khi import file. Sửa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-parallel-when",
+          "group": "java-parallel-streams",
+          "title": "Khi nào nên cân nhắc parallelStream?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-stream-loop-performance",
+          "group": "java-parallel-streams",
+          "title": "Stream có luôn chậm hơn for một chút không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-parallel-http",
+          "group": "java-parallel-streams",
+          "title": "parallelStream gọi API cho từng member làm hệ thống chậm. Sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-optional-purpose",
+          "group": "java-optional",
+          "title": "Optional giải quyết vấn đề gì? Có thay mọi null được không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-optional-orelse",
+          "group": "java-optional",
+          "title": "orElse và orElseGet khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-optional-cache-load",
+          "group": "java-optional",
+          "title": "Đã cache hit mà DB vẫn bị query sau khi dùng Optional. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-stack-heap",
+          "group": "java-memory",
+          "title": "Stack và heap khác nhau? Primitive luôn ở stack đúng không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-leak-with-gc",
+          "group": "java-memory",
+          "title": "Java có GC vì sao vẫn memory leak/OOM?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-static-cache-growth",
+          "group": "java-memory",
+          "title": "Sau mỗi kỳ batch heap không về mức cũ. Điều tra và sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-gc-generations",
+          "group": "java-gc",
+          "title": "Young, Eden, Survivor và Old là gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-gc-reachability",
+          "group": "java-gc",
+          "title": "GC xác định rác thế nào? Method xong có dọn ngay không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "java-gc-spike",
+          "group": "java-gc",
+          "title": "GC tăng, p99 tăng sau khi thêm cache. Có nên đổi collector trước?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "java-project-csv",
+          "status": "proposal",
+          "title": "CSV theo lô: collection, duplicate & giới hạn RAM",
+          "questions": [
+            "Dùng HashSet của chunk có ngăn duplicate ở mọi chunk không?",
+            "Đổi for sang stream là đủ giảm RAM chưa?",
+            "Vì sao không dùng split dấu phẩy cho nhanh?"
+          ]
+        },
+        {
+          "id": "java-project-batch-concurrency",
+          "status": "proposal",
+          "title": "Batch loyalty: concurrency có giới hạn & lỗi task",
+          "questions": [
+            "AtomicInteger có thay bảng theo dõi member đã cấp điểm không?",
+            "Listener submit task rồi ack ngay để Kafka đỡ lag có ổn không?",
+            "CPU thấp và queue dài thì tăng max thread chứ?"
+          ]
+        },
+        {
+          "id": "java-project-context-resource",
+          "status": "proposal",
+          "title": "Worker tái sử dụng: context, session & resource",
+          "questions": [
+            "Vì sao test hai request khác user phải dùng lại cùng worker?",
+            "Heap ổn có nghĩa resource lifecycle đúng chưa?",
+            "Có truyền toàn request object cho task để khỏi thiếu dữ liệu không?"
+          ]
+        }
+      ],
+      "sources": {
+        "classes": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html",
+        "interfaces": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html",
+        "object": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html",
+        "expressions": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+        "strings": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html",
+        "builder": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html",
+        "buffer": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuffer.html",
+        "generics": "https://docs.oracle.com/javase/tutorial/java/generics/wildcardGuidelines.html",
+        "erasure": "https://docs.oracle.com/javase/tutorial/java/generics/erasure.html",
+        "collections": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/doc-files/coll-overview.html",
+        "collectionUtils": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html",
+        "arraylist": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html",
+        "linkedlist": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html",
+        "arrays": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html",
+        "hashmap": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html",
+        "hashmapCode": "https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/HashMap.java",
+        "treemap": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html",
+        "treeset": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html",
+        "hashset": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html",
+        "concurrentMap": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html",
+        "concurrentCode": "https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/java/util/concurrent/ConcurrentHashMap.java",
+        "thread": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html",
+        "tasks": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html",
+        "future": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html",
+        "lock": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html",
+        "jmm": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html",
+        "atomic": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html",
+        "pool": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html",
+        "executors": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html",
+        "virtual": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html",
+        "threadlocal": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html",
+        "exceptions": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html",
+        "resources": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html",
+        "stream": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html",
+        "streamApi": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+        "collectors": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html",
+        "forkjoin": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ForkJoinPool.html",
+        "optional": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html",
+        "jvm": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+        "g1": "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html",
+        "diagnostics": "https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html",
+        "jmh": "https://github.com/openjdk/jmh"
+      }
+    },
+    {
+      "topic": "Spring",
+      "lessons": [
+        {
+          "id": "spring-ioc-di",
+          "title": "IoC Container, DI & constructor injection",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "IoC, container, bean và DI",
+            "Constructor, setter và field injection"
+          ],
+          "questions": [
+            "spring-ioc-di",
+            "spring-constructor-injection",
+            "spring-circular-dependency"
+          ]
+        },
+        {
+          "id": "spring-bean-wiring",
+          "title": "Đăng ký bean, @Bean, component scan & chọn dependency",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Component scan và @Bean",
+            "@Qualifier, @Primary và nhiều candidates"
+          ],
+          "questions": [
+            "spring-component-bean",
+            "spring-qualifier-primary",
+            "spring-missing-bean"
+          ]
+        },
+        {
+          "id": "spring-bean-scopes",
+          "title": "Singleton, prototype & lấy instance theo từng lần dùng",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Scope khác thread safety và vòng đời nghiệp vụ",
+            "Provider và @Lookup"
+          ],
+          "questions": [
+            "spring-singleton-prototype",
+            "spring-provider-lookup",
+            "spring-shared-request-state"
+          ]
+        },
+        {
+          "id": "spring-bean-lifecycle",
+          "title": "Vòng đời bean, init/destroy & post-processing",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Khởi tạo, sử dụng và hủy",
+            "BeanPostProcessor và proxy readiness"
+          ],
+          "questions": [
+            "spring-lifecycle-order",
+            "spring-postprocessor-proxy",
+            "spring-init-transaction"
+          ]
+        },
+        {
+          "id": "spring-aop-proxy",
+          "title": "AOP, advice, pointcut & JDK/CGLIB proxy",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Proxy, target và chuỗi interceptor",
+            "JDK dynamic proxy và subclass proxy"
+          ],
+          "questions": [
+            "spring-aop-proxy",
+            "spring-proxy-types",
+            "spring-annotation-no-effect"
+          ]
+        },
+        {
+          "id": "spring-self-invocation",
+          "title": "Self-invocation: vì sao this.B() bỏ qua advice?",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Bỏ advice khác không có mọi context",
+            "Chọn lại ranh giới thay vì tự gọi proxy khó hiểu"
+          ],
+          "questions": [
+            "spring-self-call",
+            "spring-self-fix",
+            "spring-self-requires-new"
+          ]
+        },
+        {
+          "id": "spring-transaction-boundary",
+          "title": "Transaction ở Service & tránh giữ DB qua API chậm",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Service boundary và unit of work",
+            "Connection/lock lifetime và external side effect"
+          ],
+          "questions": [
+            "spring-tx-service",
+            "spring-tx-http",
+            "spring-tx-pool-timeout"
+          ]
+        },
+        {
+          "id": "spring-propagation",
+          "title": "Propagation: đủ 7 giá trị & transaction thật",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "REQUIRED, SUPPORTS, MANDATORY và ràng buộc context",
+            "REQUIRES_NEW, NOT_SUPPORTED và NEVER",
+            "NESTED và savepoint"
+          ],
+          "questions": [
+            "spring-propagation-values",
+            "spring-new-nested",
+            "spring-new-pool-starvation"
+          ]
+        },
+        {
+          "id": "spring-isolation-readonly",
+          "title": "Isolation: đủ 5 giá trị, readOnly & giới hạn",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "DEFAULT và các mức SQL",
+            "readOnly và thuộc tính khi join"
+          ],
+          "questions": [
+            "spring-isolation-values",
+            "spring-readonly",
+            "spring-repeatable-booking"
+          ]
+        },
+        {
+          "id": "spring-rollback",
+          "title": "rollbackFor, checked exception & rollback-only",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Rollback rules và exception đi qua interceptor",
+            "Rollback-only và UnexpectedRollbackException"
+          ],
+          "questions": [
+            "spring-rollbackfor",
+            "spring-rollbackonly",
+            "spring-checked-committed"
+          ]
+        },
+        {
+          "id": "spring-async",
+          "title": "@Async: proxy, executor, lỗi & transaction context",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Async proxy và executor",
+            "Kết quả, lỗi và context ở worker"
+          ],
+          "questions": [
+            "spring-async-how",
+            "spring-async-errors",
+            "spring-async-still-blocks"
+          ]
+        },
+        {
+          "id": "spring-cache",
+          "title": "@Cacheable, cache key & transaction commit",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Proxy, key và provider",
+            "Invalidation sau commit và giới hạn atomicity"
+          ],
+          "questions": [
+            "spring-cacheable",
+            "spring-cache-transaction",
+            "spring-cache-stale"
+          ]
+        },
+        {
+          "id": "spring-mvc-request",
+          "title": "Request qua DispatcherServlet, Controller & response",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "DispatcherServlet, HandlerMapping và HandlerAdapter",
+            "Binding, validation, message conversion và exception"
+          ],
+          "questions": [
+            "spring-mvc-flow",
+            "spring-mvc-errors",
+            "spring-controller-not-hit"
+          ]
+        },
+        {
+          "id": "spring-filters-interceptors",
+          "title": "Filter, Interceptor & đúng ranh giới Spring Security",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Filter và bean trong Servlet chain",
+            "HandlerInterceptor và giới hạn security"
+          ],
+          "questions": [
+            "spring-filter-interceptor",
+            "spring-interceptor-security",
+            "spring-preflight-blocked"
+          ]
+        },
+        {
+          "id": "spring-boot-application",
+          "title": "@SpringBootApplication, cấu hình & phạm vi scan",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Ba nhóm khả năng của @SpringBootApplication",
+            "Component scan khác entity/repository scanning"
+          ],
+          "questions": [
+            "spring-boot-annotation",
+            "spring-scan-boundaries",
+            "spring-boot-not-managed"
+          ]
+        },
+        {
+          "id": "spring-auto-configuration",
+          "title": "Auto-configuration, @Conditional & back-off",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Điều kiện class, bean và property",
+            "Back-off, overrides và chẩn đoán"
+          ],
+          "questions": [
+            "spring-autoconfig-how",
+            "spring-autoconfig-backoff",
+            "spring-jpa-starter-fails"
+          ]
+        },
+        {
+          "id": "spring-entity-lifecycle",
+          "title": "Entity lifecycle, persistence context & dirty checking",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Bốn trạng thái entity",
+            "Persistence context, first-level cache và dirty checking",
+            "persist, merge và instance trả về"
+          ],
+          "questions": [
+            "spring-entity-states",
+            "spring-dirty-merge",
+            "spring-detached-no-update"
+          ]
+        },
+        {
+          "id": "spring-fetching-n-plus-one",
+          "title": "LAZY/EAGER, N+1, EntityGraph & JOIN FETCH",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "LAZY/EAGER và thời điểm truy cập",
+            "N+1 và fetch plan theo query",
+            "Collection fetch, pagination và nhân hàng"
+          ],
+          "questions": [
+            "spring-lazy-eager",
+            "spring-nplusone-fix",
+            "spring-fetch-page"
+          ]
+        },
+        {
+          "id": "spring-save-flush",
+          "title": "save, saveAndFlush, sinh ID & flush khác commit",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "save và nhận diện new entity",
+            "flush, saveAndFlush và commit",
+            "ID generation và write-behind"
+          ],
+          "questions": [
+            "spring-save-saveandflush",
+            "spring-flush-id",
+            "spring-flush-rollback"
+          ]
+        },
+        {
+          "id": "spring-jpa-batch-bulk",
+          "title": "saveAll, batch, flush/clear & bulk update",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Chunk, JDBC batch và flush/clear",
+            "Bulk operation, context stale và optimistic version"
+          ],
+          "questions": [
+            "spring-saveall-batch",
+            "spring-bulk-version",
+            "spring-bulk-stale"
+          ]
+        },
+        {
+          "id": "spring-solid",
+          "title": "SOLID: S, O, L, I — quy tắc, hợp đồng & khi dùng",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "S — Single Responsibility Principle",
+            "O — Open-Closed Principle",
+            "L — Liskov Substitution Principle",
+            "I — Interface Segregation Principle"
+          ],
+          "questions": [
+            "spring-solid-letters",
+            "spring-lsp-isp",
+            "spring-solid-overdesign"
+          ]
+        },
+        {
+          "id": "spring-dip-ioc-di",
+          "title": "DIP: hướng phụ thuộc khác IoC và DI",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "High-level policy, abstraction và adapter",
+            "DIP khác IoC và DI"
+          ],
+          "questions": [
+            "spring-dip-definition",
+            "spring-dip-vs-di",
+            "spring-di-sdk-coupling"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "spring-ioc-di",
+          "group": "spring-ioc-di",
+          "title": "IoC và DI khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-constructor-injection",
+          "group": "spring-ioc-di",
+          "title": "Vì sao ưu tiên constructor injection hơn field injection?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-circular-dependency",
+          "group": "spring-ioc-di",
+          "title": "Service A cần B, B lại cần A, constructor injection không khởi tạo được. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-component-bean",
+          "group": "spring-bean-wiring",
+          "title": "@Component/@Service và @Bean khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-qualifier-primary",
+          "group": "spring-bean-wiring",
+          "title": "@Qualifier khác @Primary ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-missing-bean",
+          "group": "spring-bean-wiring",
+          "title": "Có @Service nhưng app báo không tìm thấy bean. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-singleton-prototype",
+          "group": "spring-bean-scopes",
+          "title": "Singleton và prototype khác nhau? Inject prototype vào singleton có đổi scope không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-provider-lookup",
+          "group": "spring-bean-scopes",
+          "title": "Lấy prototype mới trong singleton bằng cách nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-shared-request-state",
+          "group": "spring-bean-scopes",
+          "title": "Hai request bị lẫn member khi service lưu member hiện tại trong field. Sửa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-lifecycle-order",
+          "group": "spring-bean-lifecycle",
+          "title": "Vòng đời bean cần nắm những bước nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-postprocessor-proxy",
+          "group": "spring-bean-lifecycle",
+          "title": "BeanPostProcessor liên quan gì đến proxy?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-init-transaction",
+          "group": "spring-bean-lifecycle",
+          "title": "@PostConstruct gọi this.loadData() có @Transactional nhưng transaction không mở. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-aop-proxy",
+          "group": "spring-aop-proxy",
+          "title": "Spring AOP hoạt động thế nào và annotation nằm ở đâu trong luồng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-proxy-types",
+          "group": "spring-aop-proxy",
+          "title": "JDK proxy khác CGLIB proxy thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-annotation-no-effect",
+          "group": "spring-aop-proxy",
+          "title": "@Cacheable/@Async/@Transactional có annotation nhưng hành vi không đổi. Kiểm tra gì trước?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-self-call",
+          "group": "spring-self-invocation",
+          "title": "Vì sao A gọi this.B có @Transactional mà không mở transaction?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-self-fix",
+          "group": "spring-self-invocation",
+          "title": "Sửa self-invocation bằng những cách nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-self-requires-new",
+          "group": "spring-self-invocation",
+          "title": "Audit B REQUIRES_NEW trong cùng class vẫn rollback theo A. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-tx-service",
+          "group": "spring-transaction-boundary",
+          "title": "Đặt @Transactional ở Controller, Service hay Repository?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-tx-http",
+          "group": "spring-transaction-boundary",
+          "title": "Vì sao thường tránh gọi third-party chậm trong transaction DB?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-tx-pool-timeout",
+          "group": "spring-transaction-boundary",
+          "title": "Payment API chậm làm nhiều request timeout lấy DB connection. Điều tra và sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-propagation-values",
+          "group": "spring-propagation",
+          "title": "Propagation là gì? Nhớ đủ các giá trị theo nhóm thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-new-nested",
+          "group": "spring-propagation",
+          "title": "REQUIRES_NEW khác NESTED ở điểm nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-new-pool-starvation",
+          "group": "spring-propagation",
+          "title": "Thêm REQUIRES_NEW cho audit rồi các request kẹt pool. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-isolation-values",
+          "group": "spring-isolation-readonly",
+          "title": "Các giá trị isolation của @Transactional có ý nghĩa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-readonly",
+          "group": "spring-isolation-readonly",
+          "title": "readOnly=true có cấm mọi ghi và tự dùng replica không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-repeatable-booking",
+          "group": "spring-isolation-readonly",
+          "title": "Đã dùng REPEATABLE_READ mà hai request vẫn cùng đặt một xe. Sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-rollbackfor",
+          "group": "spring-rollback",
+          "title": "Mặc định lỗi nào rollback và rollbackFor dùng khi nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-rollbackonly",
+          "group": "spring-rollback",
+          "title": "Catch exception rồi tại sao vẫn UnexpectedRollbackException?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-checked-committed",
+          "group": "spring-rollback",
+          "title": "Ghi DB rồi ném checked exception, dữ liệu vẫn tồn tại. Điều tra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-async-how",
+          "group": "spring-async",
+          "title": "@Async hoạt động thế nào và điều kiện gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-async-errors",
+          "group": "spring-async",
+          "title": "@Async nhận lỗi và transaction từ caller thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-async-still-blocks",
+          "group": "spring-async",
+          "title": "Gắn @Async mà API vẫn chờ lâu và log cùng thread. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-cacheable",
+          "group": "spring-cache",
+          "title": "@Cacheable khác @CachePut/@CacheEvict và cần gì để chạy?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-cache-transaction",
+          "group": "spring-cache",
+          "title": "@Transactional cộng @CacheEvict có tự atomic DB-cache không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-cache-stale",
+          "group": "spring-cache",
+          "title": "Cập nhật DB xong nhưng cache vẫn trả dữ liệu cũ. Điều tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-mvc-flow",
+          "group": "spring-mvc-request",
+          "title": "Mô tả vòng đời request Spring MVC.",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-mvc-errors",
+          "group": "spring-mvc-request",
+          "title": "@ControllerAdvice có bắt mọi exception của web app không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-controller-not-hit",
+          "group": "spring-mvc-request",
+          "title": "Client nhận lỗi nhưng breakpoint Controller không vào. Điều tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-filter-interceptor",
+          "group": "spring-filters-interceptors",
+          "title": "Filter khác Interceptor ở đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-interceptor-security",
+          "group": "spring-filters-interceptors",
+          "title": "Có nên chỉ dùng HandlerInterceptor làm authorization layer?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-preflight-blocked",
+          "group": "spring-filters-interceptors",
+          "title": "API gọi bằng công cụ được nhưng browser preflight bị chặn. Điều tra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-boot-annotation",
+          "group": "spring-boot-application",
+          "title": "@SpringBootApplication gồm những khả năng gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-scan-boundaries",
+          "group": "spring-boot-application",
+          "title": "Component scan có tự bao mọi entity/repository không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-boot-not-managed",
+          "group": "spring-boot-application",
+          "title": "Service đã có bean nhưng repository báo entity not managed. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-autoconfig-how",
+          "group": "spring-auto-configuration",
+          "title": "Auto-configuration hoạt động qua những điều kiện nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-autoconfig-backoff",
+          "group": "spring-auto-configuration",
+          "title": "Khai báo bean riêng thì Boot luôn ghi đè nó không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-jpa-starter-fails",
+          "group": "spring-auto-configuration",
+          "title": "Thêm starter-data-jpa nhưng startup lỗi DataSource. Điều tra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-entity-states",
+          "group": "spring-entity-lifecycle",
+          "title": "Transient, managed, detached và removed khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-dirty-merge",
+          "group": "spring-entity-lifecycle",
+          "title": "Dirty checking là gì và merge trả về gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-detached-no-update",
+          "group": "spring-entity-lifecycle",
+          "title": "Đọc member ở method trước, sửa field ở method sau nhưng DB không đổi. Điều tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-lazy-eager",
+          "group": "spring-fetching-n-plus-one",
+          "title": "LAZY khác EAGER và EAGER có bảo đảm JOIN không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-nplusone-fix",
+          "group": "spring-fetching-n-plus-one",
+          "title": "N+1 là gì và xử lý bằng gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-fetch-page",
+          "group": "spring-fetching-n-plus-one",
+          "title": "JOIN FETCH collections làm hết N+1 nhưng page chậm/sai số lượng. Sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-save-saveandflush",
+          "group": "spring-save-flush",
+          "title": "save khác saveAndFlush thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-flush-id",
+          "group": "spring-save-flush",
+          "title": "Cần ID có bắt buộc saveAndFlush và ID có nghĩa đã commit không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-flush-rollback",
+          "group": "spring-save-flush",
+          "title": "Đã thấy INSERT sau saveAndFlush nhưng sau lỗi không có row. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-saveall-batch",
+          "group": "spring-jpa-batch-bulk",
+          "title": "saveAll có phải luôn là một batch SQL không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-bulk-version",
+          "group": "spring-jpa-batch-bulk",
+          "title": "Bulk JPQL khác sửa managed entity và @Version thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-bulk-stale",
+          "group": "spring-jpa-batch-bulk",
+          "title": "Bulk update thành công nhưng entity đang cầm vẫn có giá trị cũ. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-solid-letters",
+          "group": "spring-solid",
+          "title": "SOLID là gì? S/O/L/I cần trả lời đến mức nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-lsp-isp",
+          "group": "spring-solid",
+          "title": "LSP và ISP khác nhau thế nào trong ví dụ adapter?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-solid-overdesign",
+          "group": "spring-solid",
+          "title": "Muốn thêm một quy tắc giá mà phải sửa nhiều controller/service. Refactor thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-dip-definition",
+          "group": "spring-dip-ioc-di",
+          "title": "Dependency Inversion Principle là gì và áp dụng thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-dip-vs-di",
+          "group": "spring-dip-ioc-di",
+          "title": "DIP, IoC và DI khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "spring-di-sdk-coupling",
+          "group": "spring-dip-ioc-di",
+          "title": "Service đã constructor injection nhưng đổi vendor vẫn sửa nhiều business code. Thiếu gì?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "spring-project-booking",
+          "status": "proposal",
+          "title": "Booking: coordinator ngoài transaction và hai ranh giới ghi ngắn",
+          "questions": [
+            "Tách T1/T2 thành hai method @Transactional đã đủ chưa?",
+            "T1 commit rồi có mất lock bảo vệ xe không?",
+            "Dùng NOT_SUPPORTED bọc HTTP luôn trả connection ngoài chưa?"
+          ]
+        },
+        {
+          "id": "spring-project-member-query",
+          "status": "proposal",
+          "title": "Tìm member: DTO/fetch plan, pagination & persistence lifecycle",
+          "questions": [
+            "Bật EAGER mọi association có hết N+1 không?",
+            "Một JOIN FETCH collection với Pageable luôn tối ưu hơn hai bước không?",
+            "Trả entity trực tiếp ra API có phải bị cấm không?"
+          ]
+        },
+        {
+          "id": "spring-project-loyalty-outbox",
+          "status": "proposal",
+          "title": "Loyalty/outbox: commit, event & side effect sau DB",
+          "questions": [
+            "Cho outbox REQUIRES_NEW để chắc chắn luôn ghi có an toàn không?",
+            "AFTER_COMMIT listener gửi Kafka có thay outbox không?",
+            "saveAndFlush xong rồi ack workload luôn được chưa?"
+          ]
+        }
+      ],
+      "sources": {
+        "di": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html",
+        "scan": "https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html",
+        "config": "https://docs.spring.io/spring-framework/reference/core/beans/java/basic-concepts.html",
+        "qualifiers": "https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html",
+        "scopes": "https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html",
+        "lookup": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-method-injection.html",
+        "lifecycle": "https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html",
+        "proxy": "https://docs.spring.io/spring-framework/reference/core/aop/proxying.html",
+        "aop": "https://docs.spring.io/spring-framework/reference/core/aop/introduction-defn.html",
+        "tx": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html",
+        "propagation": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html",
+        "propagationApi": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Propagation.html",
+        "isolation": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Isolation.html",
+        "rollback": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html",
+        "async": "https://docs.spring.io/spring-framework/reference/integration/scheduling.html",
+        "cache": "https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html",
+        "events": "https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html",
+        "mvc": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html",
+        "controller": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html",
+        "interceptor": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html",
+        "filters": "https://docs.spring.io/spring-security/reference/servlet/architecture.html",
+        "boot": "https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html",
+        "autoconfig": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html",
+        "conditions": "https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html",
+        "persist": "https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html",
+        "repository": "https://docs.spring.io/spring-data/jpa/docs/current/api/org/springframework/data/jpa/repository/JpaRepository.html",
+        "queries": "https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html",
+        "jpaTx": "https://docs.spring.io/spring-data/jpa/reference/jpa/transactions.html",
+        "jpa": "https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html",
+        "hibernate": "https://docs.hibernate.org/orm/6.6/userguide/html_single/",
+        "srp": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html",
+        "ocp": "https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html",
+        "dip": "https://blog.cleancoder.com/uncle-bob/2016/01/04/ALittleArchitecture.html",
+        "solid": "https://ycpcs.github.io/cs320-spring2017/lectures/lecture06/Principles_and_Patterns.pdf"
+      }
+    },
+    {
+      "topic": "Web & API",
+      "lessons": [
+        {
+          "id": "webapi-fresher-http",
+          "title": "API, client/server & HTTP request/response",
+          "level": "Fresher",
+          "concepts": [
+            "Client, server và endpoint",
+            "Request và response"
+          ],
+          "questions": [
+            "webapi-fresher-api-definition",
+            "webapi-fresher-request-response",
+            "webapi-fresher-no-response"
+          ]
+        },
+        {
+          "id": "webapi-fresher-rest-methods",
+          "title": "REST cơ bản & chọn GET, POST, PUT, PATCH, DELETE",
+          "level": "Fresher",
+          "concepts": [
+            "Resource và stateless",
+            "Method, safe và idempotent ở mức cơ bản"
+          ],
+          "questions": [
+            "webapi-fresher-rest",
+            "webapi-fresher-methods",
+            "webapi-fresher-get-delete"
+          ]
+        },
+        {
+          "id": "webapi-fresher-status-json",
+          "title": "Status code, Content-Type, Accept & JSON",
+          "level": "Fresher",
+          "concepts": [
+            "Status thường dùng",
+            "Media type và JSON"
+          ],
+          "questions": [
+            "webapi-fresher-status",
+            "webapi-fresher-media",
+            "webapi-fresher-415"
+          ]
+        },
+        {
+          "id": "webapi-fresher-controller",
+          "title": "Controller, RestController & đường đi của request",
+          "level": "Fresher",
+          "concepts": [
+            "Controller và mapping annotations",
+            "Filter, dispatcher và controller"
+          ],
+          "questions": [
+            "webapi-fresher-restcontroller",
+            "webapi-fresher-mapping",
+            "webapi-fresher-view-error"
+          ]
+        },
+        {
+          "id": "webapi-fresher-parameters",
+          "title": "Lấy dữ liệu từ path, query, header & form",
+          "level": "Fresher",
+          "concepts": [
+            "Path và query/form",
+            "Conversion, missing và default"
+          ],
+          "questions": [
+            "webapi-fresher-path-query",
+            "webapi-fresher-default-conversion",
+            "webapi-fresher-wrong-source"
+          ]
+        },
+        {
+          "id": "webapi-fresher-dto-body",
+          "title": "RequestBody, DTO & JSON vào/ra",
+          "level": "Fresher",
+          "concepts": [
+            "Deserialize và serialize",
+            "DTO đầu vào và đầu ra"
+          ],
+          "questions": [
+            "webapi-fresher-requestbody",
+            "webapi-fresher-dto",
+            "webapi-fresher-extra-role"
+          ]
+        },
+        {
+          "id": "webapi-fresher-constraints",
+          "title": "NotNull, NotBlank, NotEmpty, Size & kiểm tra giá trị",
+          "level": "Fresher",
+          "concepts": [
+            "Null, empty và blank",
+            "Độ dài, range và format"
+          ],
+          "questions": [
+            "webapi-fresher-notblank",
+            "webapi-fresher-size-range",
+            "webapi-fresher-blank-name"
+          ]
+        },
+        {
+          "id": "webapi-fresher-valid",
+          "title": "Kích hoạt validation & kiểm tra object con",
+          "level": "Fresher",
+          "concepts": [
+            "Mô tả khác thực thi validation",
+            "Nested object và cascade"
+          ],
+          "questions": [
+            "webapi-fresher-valid",
+            "webapi-fresher-nested",
+            "webapi-fresher-validation-not-running"
+          ]
+        },
+        {
+          "id": "webapi-fresher-errors",
+          "title": "ExceptionHandler, ControllerAdvice & lỗi API dễ hiểu",
+          "level": "Fresher",
+          "concepts": [
+            "Xử lý tại chỗ và advice dùng chung",
+            "Error response và thông tin an toàn"
+          ],
+          "questions": [
+            "webapi-fresher-advice",
+            "webapi-fresher-error-schema",
+            "webapi-fresher-invalid-500"
+          ]
+        },
+        {
+          "id": "webapi-fresher-response-service",
+          "title": "ResponseEntity, response DTO & gọi Service",
+          "level": "Fresher",
+          "concepts": [
+            "ResponseEntity và kết quả HTTP",
+            "Boundary Controller và Service"
+          ],
+          "questions": [
+            "webapi-fresher-responseentity",
+            "webapi-fresher-service",
+            "webapi-fresher-204-body"
+          ]
+        },
+        {
+          "id": "webapi-fresher-auth-cors",
+          "title": "Đăng nhập, kiểm tra quyền & CORS cơ bản",
+          "level": "Fresher",
+          "concepts": [
+            "Xác thực khác quyền resource",
+            "Origin và CORS"
+          ],
+          "questions": [
+            "webapi-fresher-auth",
+            "webapi-fresher-cors",
+            "webapi-fresher-booking-ownership"
+          ]
+        },
+        {
+          "id": "webapi-fresher-api-testing",
+          "title": "Gọi, debug & kiểm tra endpoint cơ bản",
+          "level": "Fresher",
+          "concepts": [
+            "Contract và test cases",
+            "Chọn cách kiểm tra và debug"
+          ],
+          "questions": [
+            "webapi-fresher-test-cases",
+            "webapi-fresher-mockmvc",
+            "webapi-fresher-breakpoint"
+          ]
+        },
+        {
+          "id": "webapi-http",
+          "title": "HTTP request/response, HTTPS & stateless",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Request, response và representation",
+            "HTTPS, phiên bản HTTP và stateless"
+          ],
+          "questions": [
+            "webapi-http-parts",
+            "webapi-https-stateless",
+            "webapi-timeout-outcome"
+          ]
+        },
+        {
+          "id": "webapi-rest-resources",
+          "title": "REST, resource, representation & thiết kế URL",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Resource khác bảng DB và representation",
+            "Uniform interface, stateless và hypermedia"
+          ],
+          "questions": [
+            "webapi-rest-definition",
+            "webapi-resource-uri",
+            "webapi-get-cancel"
+          ]
+        },
+        {
+          "id": "webapi-methods",
+          "title": "GET/POST/PUT/PATCH/DELETE, safe & idempotent",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Safe và idempotent",
+            "PUT, PATCH và media type thay đổi"
+          ],
+          "questions": [
+            "webapi-safe-idempotent",
+            "webapi-put-patch",
+            "webapi-patch-null"
+          ]
+        },
+        {
+          "id": "webapi-status-codes",
+          "title": "Status code: thành công, lỗi input, quyền & conflict",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Kết quả và header đi cùng status",
+            "400/401/403/404/409/412/415/422"
+          ],
+          "questions": [
+            "webapi-success-status",
+            "webapi-client-errors",
+            "webapi-all-200"
+          ]
+        },
+        {
+          "id": "webapi-headers-json",
+          "title": "Content-Type, Accept, headers & JSON contract",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Content negotiation và metadata",
+            "JSON type, thời gian và độ chính xác"
+          ],
+          "questions": [
+            "webapi-content-accept",
+            "webapi-json-contract",
+            "webapi-long-id-changed"
+          ]
+        },
+        {
+          "id": "webapi-controller-routing",
+          "title": "@Controller, @RestController & request mapping",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Controller và ResponseBody",
+            "Mapping conditions và route ambiguity",
+            "DispatcherServlet, Filter và Interceptor"
+          ],
+          "questions": [
+            "webapi-restcontroller",
+            "webapi-request-mapping",
+            "webapi-string-view"
+          ]
+        },
+        {
+          "id": "webapi-parameters",
+          "title": "PathVariable, RequestParam, RequestHeader & CookieValue",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Path variables và query/form parameters",
+            "Headers và cookies không tự đáng tin",
+            "Type conversion, absence và range"
+          ],
+          "questions": [
+            "webapi-bind-sources",
+            "webapi-conversion-validation",
+            "webapi-query-not-number"
+          ]
+        },
+        {
+          "id": "webapi-request-body-dto",
+          "title": "@RequestBody, DTO, Jackson & dữ liệu được phép sửa",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Body converter và request DTO",
+            "Serialization, presence và response DTO"
+          ],
+          "questions": [
+            "webapi-requestbody-dto",
+            "webapi-body-defaults",
+            "webapi-entity-overposting"
+          ]
+        },
+        {
+          "id": "webapi-model-binding",
+          "title": "@ModelAttribute, form/query & @InitBinder",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "ModelAttribute và data binding",
+            "InitBinder và mass assignment"
+          ],
+          "questions": [
+            "webapi-modelattribute",
+            "webapi-initbinder",
+            "webapi-form-overposting"
+          ]
+        },
+        {
+          "id": "webapi-field-validation",
+          "title": "Bean Validation: constraint nào kiểm tra điều gì?",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Bắt buộc, rỗng và khoảng trắng",
+            "Range và định dạng không là bằng chứng nghiệp vụ"
+          ],
+          "questions": [
+            "webapi-null-empty-blank",
+            "webapi-format-not-business",
+            "webapi-email-null"
+          ]
+        },
+        {
+          "id": "webapi-nested-groups",
+          "title": "@Valid, @Validated, nested data & validation groups",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Cascade và nested null",
+            "Container và container elements",
+            "Groups là tập constraint được chọn"
+          ],
+          "questions": [
+            "webapi-valid-validated",
+            "webapi-groups",
+            "webapi-nested-skipped"
+          ]
+        },
+        {
+          "id": "webapi-method-validation",
+          "title": "MVC method validation & các đường phát sinh lỗi",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Argument validation và method validation",
+            "Class-level Validated và proxy"
+          ],
+          "questions": [
+            "webapi-validation-exceptions",
+            "webapi-controller-validated",
+            "webapi-query-500"
+          ]
+        },
+        {
+          "id": "webapi-business-validation",
+          "title": "Cross-field validation, business rules & race condition",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Cross-field constraint và custom validator",
+            "Business invariant và tính đồng thời"
+          ],
+          "questions": [
+            "webapi-cross-field",
+            "webapi-validation-race",
+            "webapi-double-booking"
+          ]
+        },
+        {
+          "id": "webapi-error-contract",
+          "title": "BindingResult, RestControllerAdvice & ProblemDetail",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "BindingResult và exception handlers",
+            "ProblemDetail và mã lỗi ứng dụng"
+          ],
+          "questions": [
+            "webapi-advice-scope",
+            "webapi-problem-detail",
+            "webapi-errors-all-200"
+          ]
+        },
+        {
+          "id": "webapi-responses",
+          "title": "ResponseEntity, ResponseStatus & response lifecycle",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Điều khiển status, headers và body",
+            "Committed response và trách nhiệm controller"
+          ],
+          "questions": [
+            "webapi-responseentity",
+            "webapi-response-committed",
+            "webapi-created-but-empty"
+          ]
+        },
+        {
+          "id": "webapi-pagination",
+          "title": "Filter, sort, pagination & cursor",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Query contract và giới hạn tài nguyên",
+            "Offset và cursor với thứ tự ổn định"
+          ],
+          "questions": [
+            "webapi-list-contract",
+            "webapi-offset-cursor",
+            "webapi-pages-duplicates"
+          ]
+        },
+        {
+          "id": "webapi-idempotency",
+          "title": "Idempotency key, retry & kết quả chưa rõ",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Cùng ý định và cùng payload",
+            "Atomic claim, kết quả và phục hồi",
+            "Replay response và retry policy"
+          ],
+          "questions": [
+            "webapi-idempotency-key",
+            "webapi-idempotency-atomicity",
+            "webapi-post-timeout"
+          ]
+        },
+        {
+          "id": "webapi-http-cache-preconditions",
+          "title": "HTTP cache, ETag & chống mất cập nhật với If-Match",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Cache-Control và biến thể response",
+            "ETag và conditional GET",
+            "If-Match và atomic version check"
+          ],
+          "questions": [
+            "webapi-cache-control",
+            "webapi-etag-conditions",
+            "webapi-lost-update"
+          ]
+        },
+        {
+          "id": "webapi-authorization",
+          "title": "Authentication, authorization & quyền trên từng resource",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Authentication và authorization là hai câu hỏi",
+            "Object, tenant và field-level access"
+          ],
+          "questions": [
+            "webapi-authn-authz",
+            "webapi-object-permission",
+            "webapi-id-tampering"
+          ]
+        },
+        {
+          "id": "webapi-browser-security",
+          "title": "CORS, CSRF & cookie trong browser",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "CORS và preflight",
+            "CSRF và credential tự gửi",
+            "Secure, HttpOnly và SameSite"
+          ],
+          "questions": [
+            "webapi-cors",
+            "webapi-csrf-cookies",
+            "webapi-browser-only-failure"
+          ]
+        },
+        {
+          "id": "webapi-timeouts-rate-limits",
+          "title": "Timeout, deadline, retry & rate limiting",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Budget và retry có giới hạn",
+            "Rate, concurrency và phản hồi quá tải"
+          ],
+          "questions": [
+            "webapi-timeout-retry",
+            "webapi-rate-concurrency",
+            "webapi-retry-storm"
+          ]
+        },
+        {
+          "id": "webapi-files",
+          "title": "Multipart upload, download & streaming",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Multipart binding và file input",
+            "Download contract và stream lifecycle"
+          ],
+          "questions": [
+            "webapi-multipart",
+            "webapi-file-response",
+            "webapi-upload-memory"
+          ]
+        },
+        {
+          "id": "webapi-async-jobs",
+          "title": "202 Accepted, job resource & công việc dài",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Async HTTP khác durable work",
+            "Job API, polling và cancellation"
+          ],
+          "questions": [
+            "webapi-202-job",
+            "webapi-job-cancel",
+            "webapi-job-lost-restart"
+          ]
+        },
+        {
+          "id": "webapi-contracts-testing",
+          "title": "OpenAPI, thay đổi contract & kiểm thử API",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Contract và compatibility",
+            "OpenAPI là mô tả, không tự enforcement",
+            "Test theo ranh giới có thể lỗi"
+          ],
+          "questions": [
+            "webapi-breaking-contract",
+            "webapi-openapi-tests",
+            "webapi-direct-test-missed"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "webapi-fresher-api-definition",
+          "group": "webapi-fresher-http",
+          "title": "API là gì? Client có bắt buộc là frontend không?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-request-response",
+          "group": "webapi-fresher-http",
+          "title": "Một lần gọi HTTP cần xem những phần nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-no-response",
+          "group": "webapi-fresher-http",
+          "title": "Bấm tạo booking bị timeout. Có chắc booking chưa tạo không?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-rest",
+          "group": "webapi-fresher-rest-methods",
+          "title": "REST là gì? Resource có phải bảng DB không?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-methods",
+          "group": "webapi-fresher-rest-methods",
+          "title": "GET, POST, PUT, PATCH, DELETE dùng khi nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-get-delete",
+          "group": "webapi-fresher-rest-methods",
+          "title": "Endpoint GET /bookings/42/cancel thực hiện hủy. Có nên giữ không?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-status",
+          "group": "webapi-fresher-status-json",
+          "title": "Phân biệt 200, 201, 204, 400, 401, 403, 404 và 500.",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-media",
+          "group": "webapi-fresher-status-json",
+          "title": "Content-Type khác Accept ở đâu?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-415",
+          "group": "webapi-fresher-status-json",
+          "title": "POST bị 415 dù body nhìn giống JSON. Rà gì trước?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-restcontroller",
+          "group": "webapi-fresher-controller",
+          "title": "RestController khác Controller thế nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-mapping",
+          "group": "webapi-fresher-controller",
+          "title": "RequestMapping và GetMapping/PostMapping dùng làm gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-view-error",
+          "group": "webapi-fresher-controller",
+          "title": "API return \"ok\" lại báo không tìm thấy view. Sửa sao?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-path-query",
+          "group": "webapi-fresher-parameters",
+          "title": "PathVariable khác RequestParam thế nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-default-conversion",
+          "group": "webapi-fresher-parameters",
+          "title": "required, defaultValue và type cần chú ý gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-wrong-source",
+          "group": "webapi-fresher-parameters",
+          "title": "Gửi {\"size\":20} nhưng RequestParam báo thiếu size. Vì sao?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-requestbody",
+          "group": "webapi-fresher-dto-body",
+          "title": "RequestBody thực hiện việc gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-dto",
+          "group": "webapi-fresher-dto-body",
+          "title": "Vì sao không luôn nhận/trả entity trực tiếp?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-extra-role",
+          "group": "webapi-fresher-dto-body",
+          "title": "Client thêm role=ADMIN vào JSON profile rồi role đổi thật. Sửa sao?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-notblank",
+          "group": "webapi-fresher-constraints",
+          "title": "NotNull, NotEmpty và NotBlank khác nhau thế nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-size-range",
+          "group": "webapi-fresher-constraints",
+          "title": "Size, Positive và Email có làm field bắt buộc không?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-blank-name",
+          "group": "webapi-fresher-constraints",
+          "title": "Tên toàn khoảng trắng vẫn qua NotNull. Vì sao và sửa gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-valid",
+          "group": "webapi-fresher-valid",
+          "title": "Valid dùng để làm gì? Có giống NotNull không?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-nested",
+          "group": "webapi-fresher-valid",
+          "title": "Parent đã được validate thì mọi field trong child tự được kiểm tra chưa?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-validation-not-running",
+          "group": "webapi-fresher-valid",
+          "title": "DTO có constraints nhưng JSON sai vẫn vào service. Kiểm tra gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-advice",
+          "group": "webapi-fresher-errors",
+          "title": "RestControllerAdvice và ExceptionHandler dùng làm gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-error-schema",
+          "group": "webapi-fresher-errors",
+          "title": "Response lỗi nên có gì và không nên lộ gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-invalid-500",
+          "group": "webapi-fresher-errors",
+          "title": "Gửi ID sai kiểu lại nhận 500 cùng stack trace. Sửa thế nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-responseentity",
+          "group": "webapi-fresher-response-service",
+          "title": "ResponseEntity dùng để làm gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-service",
+          "group": "webapi-fresher-response-service",
+          "title": "Controller và Service nên chia trách nhiệm ra sao?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-204-body",
+          "group": "webapi-fresher-response-service",
+          "title": "API tạo booking trả 204 nên frontend không lấy được ID. Làm gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-auth",
+          "group": "webapi-fresher-auth-cors",
+          "title": "Authentication và authorization khác nhau thế nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-cors",
+          "group": "webapi-fresher-auth-cors",
+          "title": "CORS là gì và vì sao Postman được nhưng browser không được?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-booking-ownership",
+          "group": "webapi-fresher-auth-cors",
+          "title": "Đổi booking ID là xem được dữ liệu người khác. Sửa gì?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-test-cases",
+          "group": "webapi-fresher-api-testing",
+          "title": "Một API cơ bản nên kiểm tra những trường hợp nào?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-mockmvc",
+          "group": "webapi-fresher-api-testing",
+          "title": "Vì sao cần request-level test thay chỉ gọi controller method?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-fresher-breakpoint",
+          "group": "webapi-fresher-api-testing",
+          "title": "Frontend báo lỗi nhưng breakpoint controller không chạy. Debug từ đâu?",
+          "level": "Fresher"
+        },
+        {
+          "id": "webapi-http-parts",
+          "group": "webapi-http",
+          "title": "Một HTTP request và response có những phần nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-https-stateless",
+          "group": "webapi-http",
+          "title": "HTTPS và stateless giải quyết vấn đề gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-timeout-outcome",
+          "group": "webapi-http",
+          "title": "Client timeout lúc tạo booking thì chắc booking chưa tạo chưa?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-rest-definition",
+          "group": "webapi-rest-resources",
+          "title": "REST là gì? Có phải cứ HTTP + JSON là REST không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-resource-uri",
+          "group": "webapi-rest-resources",
+          "title": "Resource và URL nên thiết kế theo bảng DB hay nghiệp vụ?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-get-cancel",
+          "group": "webapi-rest-resources",
+          "title": "GET /bookings/42/cancel dùng hủy booking vì frontend dễ gọi. Có vấn đề gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-safe-idempotent",
+          "group": "webapi-methods",
+          "title": "Safe khác idempotent thế nào? Response khác có mất idempotency không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-put-patch",
+          "group": "webapi-methods",
+          "title": "PUT khác PATCH và field thiếu/null phải hiểu thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-patch-null",
+          "group": "webapi-methods",
+          "title": "PATCH profile thiếu phone nhưng backend xóa phone. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-success-status",
+          "group": "webapi-status-codes",
+          "title": "200, 201, 202 và 204 khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-client-errors",
+          "group": "webapi-status-codes",
+          "title": "Phân biệt 400, 401, 403, 409, 412 và 415.",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-all-200",
+          "group": "webapi-status-codes",
+          "title": "API trả 200 kèm success=false cho mọi lỗi. Vấn đề và sửa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-content-accept",
+          "group": "webapi-headers-json",
+          "title": "Content-Type khác Accept thế nào? 415 khác 406?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-json-contract",
+          "group": "webapi-headers-json",
+          "title": "JSON parse được rồi còn rủi ro kiểu dữ liệu gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-long-id-changed",
+          "group": "webapi-headers-json",
+          "title": "ID đúng trên server nhưng browser gửi lại lệch chữ số. Điều tra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-restcontroller",
+          "group": "webapi-controller-routing",
+          "title": "@RestController khác @Controller thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-request-mapping",
+          "group": "webapi-controller-routing",
+          "title": "@RequestMapping dùng những gì để chọn method?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-string-view",
+          "group": "webapi-controller-routing",
+          "title": "API return \"ok\" mà Spring báo không tìm thấy template. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-bind-sources",
+          "group": "webapi-parameters",
+          "title": "PathVariable, RequestParam, RequestBody khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-conversion-validation",
+          "group": "webapi-parameters",
+          "title": "Type conversion khác validation và header identity được tin chưa?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-query-not-number",
+          "group": "webapi-parameters",
+          "title": "size=x làm controller chưa chạy dù đã @Min/@Max. Điều tra và xử lý sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-requestbody-dto",
+          "group": "webapi-request-body-dto",
+          "title": "@RequestBody làm gì và vì sao dùng DTO?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-body-defaults",
+          "group": "webapi-request-body-dto",
+          "title": "Vì sao request field bắt buộc thường dùng wrapper và constraint rõ?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-entity-overposting",
+          "group": "webapi-request-body-dto",
+          "title": "Client gửi thêm role/status vào JSON profile rồi dữ liệu bị đổi. Sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-modelattribute",
+          "group": "webapi-model-binding",
+          "title": "ModelAttribute khác RequestBody ở đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-initbinder",
+          "group": "webapi-model-binding",
+          "title": "InitBinder dùng để làm gì, có bảo vệ JSON luôn không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-form-overposting",
+          "group": "webapi-model-binding",
+          "title": "Đã chặn role bằng InitBinder nhưng JSON vẫn đổi được role. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-null-empty-blank",
+          "group": "webapi-field-validation",
+          "title": "NotNull, NotEmpty và NotBlank khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-format-not-business",
+          "group": "webapi-field-validation",
+          "title": "Email/Positive đã đủ xác minh dữ liệu chưa?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-email-null",
+          "group": "webapi-field-validation",
+          "title": "DTO có Email và Size nhưng null vẫn qua. Có phải Spring lỗi?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-valid-validated",
+          "group": "webapi-nested-groups",
+          "title": "Valid và Validated khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-groups",
+          "group": "webapi-nested-groups",
+          "title": "Validation groups giải quyết gì và dễ sai ở đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-nested-skipped",
+          "group": "webapi-nested-groups",
+          "title": "Request có contact.city rỗng nhưng API vẫn nhận. Rà những gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-validation-exceptions",
+          "group": "webapi-method-validation",
+          "title": "Mọi lỗi validation MVC đều là MethodArgumentNotValidException sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-controller-validated",
+          "group": "webapi-method-validation",
+          "title": "Vì sao cần xem class-level Validated khi nâng Spring MVC?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-query-500",
+          "group": "webapi-method-validation",
+          "title": "DTO lỗi trả JSON 400, query Min lỗi lại thành 500 sau nâng cấp. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-cross-field",
+          "group": "webapi-business-validation",
+          "title": "Khi nào dùng custom/class-level constraint?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-validation-race",
+          "group": "webapi-business-validation",
+          "title": "Vì sao check tồn tại/unique trước save chưa đủ?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-double-booking",
+          "group": "webapi-business-validation",
+          "title": "Hai người cùng đặt xe, cả hai đều qua validation. Ngăn đặt trùng thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-advice-scope",
+          "group": "webapi-error-contract",
+          "title": "RestControllerAdvice xử lý được những lỗi nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-problem-detail",
+          "group": "webapi-error-contract",
+          "title": "Một error response tốt cần gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-errors-all-200",
+          "group": "webapi-error-contract",
+          "title": "Frontend chỉ đọc body.success nên backend trả mọi lỗi 200. Có vấn đề gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-responseentity",
+          "group": "webapi-responses",
+          "title": "Khi nào dùng ResponseEntity thay trả DTO trực tiếp?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-response-committed",
+          "group": "webapi-responses",
+          "title": "Response committed có nghĩa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-created-but-empty",
+          "group": "webapi-responses",
+          "title": "Tạo booking thành công nhưng client không biết ID, API trả 204. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-list-contract",
+          "group": "webapi-pagination",
+          "title": "List API Middle cần thiết kế những gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-offset-cursor",
+          "group": "webapi-pagination",
+          "title": "Offset khác cursor pagination thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-pages-duplicates",
+          "group": "webapi-pagination",
+          "title": "Trang 1 và 2 có record trùng khi nhiều dữ liệu mới vào. Xử lý sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-idempotency-key",
+          "group": "webapi-idempotency",
+          "title": "Idempotency key giải quyết gì và cần những quy tắc nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-idempotency-atomicity",
+          "group": "webapi-idempotency",
+          "title": "Vì sao lưu key trong Redis/local map rồi tạo DB vẫn có thể trùng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-post-timeout",
+          "group": "webapi-idempotency",
+          "title": "POST booking timeout, người dùng bấm lại. Backend nên làm gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-cache-control",
+          "group": "webapi-http-cache-preconditions",
+          "title": "no-cache, no-store và private khác nhau thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-etag-conditions",
+          "group": "webapi-http-cache-preconditions",
+          "title": "If-None-Match và If-Match khác mục đích ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-lost-update",
+          "group": "webapi-http-cache-preconditions",
+          "title": "Hai admin sửa profile và người sau ghi đè người trước. Thêm ETag là đủ?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-authn-authz",
+          "group": "webapi-authorization",
+          "title": "Authentication khác authorization thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-object-permission",
+          "group": "webapi-authorization",
+          "title": "Kiểm tra quyền nên chú ý những đường nào ngoài detail?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-id-tampering",
+          "group": "webapi-authorization",
+          "title": "Đổi bookingId trên URL xem được booking người khác. Sửa gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-cors",
+          "group": "webapi-browser-security",
+          "title": "CORS là gì, có bảo vệ API khỏi mọi client lạ không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-csrf-cookies",
+          "group": "webapi-browser-security",
+          "title": "CSRF khác CORS và cookie flags giúp gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-browser-only-failure",
+          "group": "webapi-browser-security",
+          "title": "API chạy bằng Postman nhưng frontend lỗi CORS. Debug thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-timeout-retry",
+          "group": "webapi-timeouts-rate-limits",
+          "title": "Timeout/deadline và retry cần thiết kế thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-rate-concurrency",
+          "group": "webapi-timeouts-rate-limits",
+          "title": "Rate limiting khác concurrency limit thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-retry-storm",
+          "group": "webapi-timeouts-rate-limits",
+          "title": "Dependency chậm, thêm retry xong hệ thống sập nhanh hơn. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-multipart",
+          "group": "webapi-files",
+          "title": "Upload multipart cần gì ngoài MultipartFile?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-file-response",
+          "group": "webapi-files",
+          "title": "Download/streaming cần chú ý gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-upload-memory",
+          "group": "webapi-files",
+          "title": "Upload CSV lớn làm OOM và request treo. Khắc phục sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-202-job",
+          "group": "webapi-async-jobs",
+          "title": "202 Accepted bảo đảm điều gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-job-cancel",
+          "group": "webapi-async-jobs",
+          "title": "Job API cần những trạng thái và quy tắc gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-job-lost-restart",
+          "group": "webapi-async-jobs",
+          "title": "API export trả 202 nhưng restart là mất job. Sửa sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-breaking-contract",
+          "group": "webapi-contracts-testing",
+          "title": "Những thay đổi nào có thể breaking dù URL không đổi?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-openapi-tests",
+          "group": "webapi-contracts-testing",
+          "title": "OpenAPI và MockMvc giải quyết gì, chưa chứng minh gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "webapi-direct-test-missed",
+          "group": "webapi-contracts-testing",
+          "title": "Unit test controller pass nhưng production nhận JSON sai vẫn vào service. Làm gì?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "webapi-project-booking",
+          "status": "proposal",
+          "title": "Tạo booking: DTO, validation, conflict & retry sau timeout",
+          "questions": [
+            "Positive vehicleId và Valid đã ngăn đặt trùng chưa?",
+            "Client timeout có nên tạo key mới rồi gọi lại không?",
+            "Khi nào trả 201, khi nào 202?"
+          ]
+        },
+        {
+          "id": "webapi-project-members",
+          "status": "proposal",
+          "title": "Tìm member: query DTO, pagination & quyền dữ liệu",
+          "questions": [
+            "Đã ẩn field trên UI thì API có thể trả entity đầy đủ không?",
+            "Client gửi tenantId đúng kiểu có đủ scope chưa?",
+            "Thêm cursor có tự giải query chậm không?"
+          ]
+        },
+        {
+          "id": "webapi-project-csv",
+          "status": "proposal",
+          "title": "CSV import/export: file input, job API & kết quả có quyền",
+          "questions": [
+            "MultipartFile đã kiểm tra MIME/filename an toàn chưa?",
+            "Spring Batch đã có thì 202 tự bảo đảm job không mất chưa?",
+            "User biết jobId có được tải CSV không?"
+          ]
+        }
+      ],
+      "sources": {
+        "http": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "rest": "https://roy.gbiv.com/pubs/dissertation/rest_arch_style.htm",
+        "patch": "https://www.rfc-editor.org/rfc/rfc5789.html",
+        "mergePatch": "https://www.rfc-editor.org/rfc/rfc7396.html",
+        "json": "https://www.rfc-editor.org/rfc/rfc8259.html",
+        "caching": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "problem": "https://www.rfc-editor.org/rfc/rfc9457.html",
+        "mvc": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html",
+        "interception": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html",
+        "mapping": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html",
+        "arguments": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods.html",
+        "param": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html",
+        "body": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html",
+        "model": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/modelattrib-method-args.html",
+        "binder": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-initbinder.html",
+        "validation": "https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0.html",
+        "mvcValidation": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html",
+        "methodValidation": "https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html",
+        "errors": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html",
+        "advice": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html",
+        "response": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html",
+        "cors": "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+        "csrf": "https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html",
+        "security": "https://docs.spring.io/spring-security/reference/servlet/architecture.html",
+        "authorization": "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html",
+        "fetch": "https://fetch.spec.whatwg.org/#http-cors-protocol",
+        "cookies": "https://www.rfc-editor.org/rfc/rfc6265.html",
+        "idempotency": "https://docs.stripe.com/api/idempotent_requests",
+        "paging": "https://google.aip.dev/158",
+        "limits": "https://www.rfc-editor.org/rfc/rfc6585.html",
+        "multipart": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/multipart-forms.html",
+        "uploads": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+        "disposition": "https://www.rfc-editor.org/rfc/rfc6266.html",
+        "async": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-async.html",
+        "openapi": "https://spec.openapis.org/oas/v3.1.1.html",
+        "testing": "https://docs.spring.io/spring-framework/reference/testing/mockmvc.html"
+      }
+    },
+    {
+      "topic": "Kafka",
+      "lessons": [
+        {
+          "id": "architecture",
+          "title": "Kafka & kiến trúc cluster",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Broker",
+            "Cluster",
+            "Controller & KRaft"
+          ],
+          "questions": [
+            "kafka-purpose",
+            "kafka-kraft"
+          ]
+        },
+        {
+          "id": "partition-order",
+          "title": "Topic, partition & thứ tự dữ liệu",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Topic",
+            "Partition",
+            "Key",
+            "Offset"
+          ],
+          "questions": [
+            "kafka-topic-partition-offset",
+            "kafka-key-order",
+            "kafka-case-order"
+          ]
+        },
+        {
+          "id": "replication",
+          "title": "Replication, ISR & độ bền dữ liệu",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Leader & follower",
+            "Replication factor (RF)",
+            "ISR (In-Sync Replicas)",
+            "acks & minISR"
+          ],
+          "questions": [
+            "kafka-replication",
+            "kafka-acks",
+            "kafka-case-isr"
+          ]
+        },
+        {
+          "id": "producer",
+          "title": "Producer, hiệu năng & retry",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Batch & linger",
+            "Compression",
+            "Retry & delivery timeout",
+            "Idempotent producer"
+          ],
+          "questions": [
+            "kafka-idempotent-producer",
+            "kafka-producer-throughput",
+            "kafka-case-send-timeout"
+          ]
+        },
+        {
+          "id": "consumer",
+          "title": "Consumer group & rebalance",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Consumer group & group.id",
+            "Assignment — phân công partition",
+            "Rebalance — phân công lại",
+            "Heartbeat & poll timeout"
+          ],
+          "questions": [
+            "kafka-consumer-group",
+            "kafka-rebalance",
+            "kafka-poll-timeout"
+          ]
+        },
+        {
+          "id": "offset",
+          "title": "Offset, commit & xử lý song song",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Current position — vị trí đọc hiện tại",
+            "Committed offset — mốc tiếp tục đã lưu",
+            "Manual commit — ứng dụng tự chốt tiến độ",
+            "Pause/resume — điều tiết việc đọc"
+          ],
+          "questions": [
+            "kafka-offset-commit",
+            "kafka-offset-reset",
+            "kafka-case-parallel-commit"
+          ]
+        },
+        {
+          "id": "delivery",
+          "title": "Delivery semantics, transaction & idempotency",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "At-most-once",
+            "At-least-once",
+            "Idempotency — thực hiện lại vẫn an toàn",
+            "Kafka transaction & exactly-once trong Kafka"
+          ],
+          "questions": [
+            "kafka-delivery",
+            "kafka-transactions",
+            "kafka-case-duplicate-db"
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "Retention, compaction & replay",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Delete retention — giữ lịch sử trong giới hạn",
+            "Log compaction — giữ trạng thái mới nhất theo key",
+            "Tombstone — thông báo xóa trạng thái",
+            "Replay — đọc và xử lý lại dữ liệu còn giữ"
+          ],
+          "questions": [
+            "kafka-retention-compaction",
+            "kafka-case-replay"
+          ]
+        },
+        {
+          "id": "monitoring",
+          "title": "Giám sát tải & xử lý lỗi",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Consumer lag",
+            "Nguyên nhân xử lý chậm",
+            "Retry & DLQ (Dead Letter Queue)"
+          ],
+          "questions": [
+            "kafka-monitoring",
+            "kafka-case-lag",
+            "kafka-case-poison"
+          ]
+        },
+        {
+          "id": "schema",
+          "title": "Schema event & khả năng tương thích",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Writer & reader schema",
+            "Backward/forward compatibility",
+            "Default trong Avro",
+            "Version & kiểm tra hợp đồng"
+          ],
+          "questions": [
+            "kafka-schema",
+            "kafka-case-schema-break"
+          ]
+        },
+        {
+          "id": "integration",
+          "title": "Kafka Connect, Streams & outbox",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Kafka Connect & source/sink connector",
+            "Kafka Streams",
+            "Transactional outbox",
+            "CDC (Change Data Capture) & relay"
+          ],
+          "questions": [
+            "kafka-connect-streams",
+            "kafka-case-outbox"
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Bảo mật & phân quyền",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "TLS — bảo vệ đường truyền",
+            "SASL/mTLS — xác thực danh tính",
+            "ACL — phân quyền thao tác"
+          ],
+          "questions": [
+            "kafka-security"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "kafka-purpose",
+          "group": "architecture",
+          "title": "Kafka là gì? Khi nào nên dùng?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-topic-partition-offset",
+          "group": "partition-order",
+          "title": "Topic, partition và offset liên quan thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-key-order",
+          "group": "partition-order",
+          "title": "Kafka đảm bảo thứ tự đến mức nào? Message key có vai trò gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-replication",
+          "group": "replication",
+          "title": "Leader, follower, replication factor và ISR là gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-kraft",
+          "group": "architecture",
+          "title": "KRaft là gì? Kafka có luôn cần ZooKeeper không?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-acks",
+          "group": "replication",
+          "title": "acks và min.insync.replicas phối hợp thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-idempotent-producer",
+          "group": "producer",
+          "title": "Idempotent producer giải quyết trùng lặp đến đâu?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-delivery",
+          "group": "delivery",
+          "title": "At-most-once, at-least-once và exactly-once khác nhau gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-producer-throughput",
+          "group": "producer",
+          "title": "Tăng throughput producer mà vẫn giữ độ tin cậy thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-consumer-group",
+          "group": "consumer",
+          "title": "Consumer group hoạt động thế nào? 6 partition, 8 consumer thì sao?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-offset-commit",
+          "group": "offset",
+          "title": "Commit offset có nghĩa gì? Nên commit lúc nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-offset-reset",
+          "group": "offset",
+          "title": "auto.offset.reset=earliest có đọc lại từ đầu mỗi lần restart không?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-rebalance",
+          "group": "consumer",
+          "title": "Rebalance là gì? Vì sao có thể xử lý trùng khi rebalance?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-poll-timeout",
+          "group": "consumer",
+          "title": "max.poll.interval.ms khác session.timeout.ms thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-retention-compaction",
+          "group": "retention",
+          "title": "Retention khác log compaction thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-transactions",
+          "group": "delivery",
+          "title": "Kafka transaction giúp exactly-once trong phạm vi nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-monitoring",
+          "group": "monitoring",
+          "title": "Consumer lag là gì? Cần theo dõi thêm gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-schema",
+          "group": "schema",
+          "title": "Thay schema event sao cho consumer cũ vẫn chạy?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-connect-streams",
+          "group": "integration",
+          "title": "Kafka Connect, Kafka Streams và Consumer API khác nhau gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-security",
+          "group": "security",
+          "title": "Bảo mật Kafka ở mức Middle cần nêu gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-duplicate-db",
+          "group": "delivery",
+          "title": "DB đã cập nhật nhưng consumer chết trước commit offset. Xử lý trùng thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-outbox",
+          "group": "integration",
+          "title": "DB commit xong nhưng publish Kafka thất bại. Tránh mất event thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-lag",
+          "group": "monitoring",
+          "title": "Lag tăng liên tục dù đã thêm consumer. Bạn kiểm tra gì?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-poison",
+          "group": "monitoring",
+          "title": "Một record lỗi làm consumer retry mãi. Xử lý thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-order",
+          "group": "partition-order",
+          "title": "OrderPaid được xử lý trước OrderCreated. Điều tra và sửa ra sao?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-isr",
+          "group": "replication",
+          "title": "RF=3, minISR=2, acks=all: mất 1 rồi 2 replica thì sao?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-send-timeout",
+          "group": "producer",
+          "title": "Producer timeout: kết luận event chưa được ghi có đúng không?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-replay",
+          "group": "retention",
+          "title": "Logic consumer sai. Replay 24 giờ dữ liệu an toàn thế nào?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-parallel-commit",
+          "group": "offset",
+          "title": "Offset 10 chưa xong, 11 đã xong. Có được commit 12 không?",
+          "level": "Middle"
+        },
+        {
+          "id": "kafka-case-schema-break",
+          "group": "schema",
+          "title": "Sau deploy, consumer lỗi deserialize hàng loạt. Bạn xử lý thế nào?",
+          "level": "Middle"
+        }
+      ],
+      "cases": [
+        {
+          "id": "loyalty",
+          "status": "actual",
+          "title": "Cấp điểm loyalty hàng tháng",
+          "questions": [
+            "Spring Batch làm được rồi, vì sao còn dùng Kafka?",
+            "Khoảng 20 member là một Kafka message hay 20 Kafka message?",
+            "Member thứ 7 lỗi thì 19 member còn lại thế nào?",
+            "Vì sao không sleep rồi retry ngay trên main consumer?",
+            "DB đã commit nhưng consumer crash trước khi commit offset?",
+            "Poller gửi thành công rồi crash trước khi cập nhật Outbox?",
+            "Gửi sang retry topic thất bại có được bỏ qua message nguồn không?",
+            "Key theo memberId có bảo đảm đúng thứ tự khi retry không?",
+            "Thêm consumer có luôn làm batch chạy nhanh hơn?",
+            "Main lag bằng 0 đã kết luận batch thành công chưa?"
+          ]
+        },
+        {
+          "id": "reservation-events",
+          "status": "proposal",
+          "title": "Phát sự kiện sau khi đặt xe thành công",
+          "questions": [
+            "Dùng key=vehicleId thì bỏ DB lock chống double booking được không?",
+            "Booking đã commit nhưng Kafka đang lỗi thì sao?",
+            "Vì sao notification và read-model dùng hai group?",
+            "Event hủy booking đến trước event tạo thì xử lý thế nào?"
+          ]
+        },
+        {
+          "id": "reservation-recovery",
+          "status": "proposal",
+          "title": "Phân phối công việc recovery reservation",
+          "questions": [
+            "Batch thấy hold hết hạn, worker có thể xóa ngay không?",
+            "Replay toàn bộ recovery topic có an toàn không?",
+            "Đã có Kafka rồi có bỏ daily scan được không?"
+          ]
+        },
+        {
+          "id": "payment-reconciliation",
+          "status": "proposal",
+          "title": "Đối soát và bù trừ payment của booking",
+          "questions": [
+            "Payment timeout thì đưa message vào retry để charge lại được không?",
+            "Kafka transaction có rollback được tiền ở provider không?",
+            "Hold hết hạn trong lúc chờ authorize thì sao?",
+            "Refund đã xong nhưng worker crash trước khi lưu DB?"
+          ]
+        }
+      ],
+      "sources": {
+        "intro": "https://kafka.apache.org/41/getting-started/introduction/",
+        "producerRecord": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/ProducerRecord.html",
+        "design": "https://kafka.apache.org/41/design/design/",
+        "producer": "https://kafka.apache.org/41/configuration/producer-configs/",
+        "producerApi": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html",
+        "consumer": "https://kafka.apache.org/41/configuration/consumer-configs/",
+        "consumerApi": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+        "topic": "https://kafka.apache.org/41/configuration/topic-configs/",
+        "operations": "https://kafka.apache.org/41/operations/basic-kafka-operations/",
+        "monitoring": "https://kafka.apache.org/41/operations/monitoring/",
+        "rebalance": "https://kafka.apache.org/41/operations/consumer-rebalance-protocol/",
+        "kraft": "https://kafka.apache.org/41/getting-started/zk2kraft/",
+        "security": "https://kafka.apache.org/41/security/security-overview/",
+        "connect": "https://kafka.apache.org/41/kafka-connect/overview/",
+        "streams": "https://kafka.apache.org/41/streams/core-concepts/",
+        "avro": "https://avro.apache.org/docs/1.12.0/specification/#schema-resolution",
+        "outbox": "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html",
+        "retry": "https://docs.spring.io/spring-kafka/reference/retrytopic.html",
+        "retryPattern": "https://docs.spring.io/spring-kafka/reference/retrytopic/how-the-pattern-works.html",
+        "ack": "https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages/message-listener-container.html"
+      }
+    },
+    {
+      "topic": "Redis",
+      "lessons": [
+        {
+          "id": "redis-role-types",
+          "title": "Redis là gì & chọn kiểu dữ liệu",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Key–value và dữ liệu gốc",
+            "String, Hash, Set và Sorted Set",
+            "List và hàng đợi đơn giản"
+          ],
+          "questions": [
+            "redis-what",
+            "redis-data-type",
+            "redis-cache-booking"
+          ]
+        },
+        {
+          "id": "redis-ttl-atomic",
+          "title": "TTL, atomic command & thời điểm hết hạn",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "TTL và expiration",
+            "Atomic command"
+          ],
+          "questions": [
+            "redis-ttl",
+            "redis-incr",
+            "redis-no-expiry"
+          ]
+        },
+        {
+          "id": "redis-cache-consistency",
+          "title": "Cache-aside & nhất quán với database",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Cache-aside",
+            "Invalidation và cửa sổ dữ liệu cũ"
+          ],
+          "questions": [
+            "redis-cache-aside",
+            "redis-cache-write",
+            "redis-stale-profile"
+          ]
+        },
+        {
+          "id": "redis-cache-overload",
+          "title": "Cache stampede, key không tồn tại & fallback",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Single-flight và TTL jitter",
+            "Negative cache và fallback có giới hạn"
+          ],
+          "questions": [
+            "redis-stampede",
+            "redis-negative",
+            "redis-outage"
+          ]
+        },
+        {
+          "id": "redis-transaction-lua",
+          "title": "Pipeline, MULTI/EXEC, WATCH & Lua",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Pipeline khác transaction",
+            "WATCH và Lua"
+          ],
+          "questions": [
+            "redis-pipeline-tx",
+            "redis-lua-watch",
+            "redis-partial-exec"
+          ]
+        },
+        {
+          "id": "redis-locks",
+          "title": "Distributed lock, lease & giới hạn an toàn",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Lease và token của lần acquire",
+            "Stale holder và fencing"
+          ],
+          "questions": [
+            "redis-lock",
+            "redis-fencing",
+            "redis-lock-booking"
+          ]
+        },
+        {
+          "id": "redis-rate-limit",
+          "title": "Rate limiting & bộ đếm dùng chung",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Fixed window",
+            "Sliding window và token bucket"
+          ],
+          "questions": [
+            "redis-rate-fixed",
+            "redis-rate-algorithm",
+            "redis-rate-outage"
+          ]
+        },
+        {
+          "id": "redis-session",
+          "title": "Session, token & phân quyền truy cập Redis",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Session store và token lookup",
+            "Idle timeout, absolute timeout và bảo vệ kho"
+          ],
+          "questions": [
+            "redis-session-store",
+            "redis-jwt-revoke",
+            "redis-session-evicted"
+          ]
+        },
+        {
+          "id": "redis-durability-memory",
+          "title": "Persistence, expiration & eviction",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "RDB và AOF",
+            "maxmemory và eviction policy"
+          ],
+          "questions": [
+            "redis-rdb-aof",
+            "redis-eviction",
+            "redis-oom"
+          ]
+        },
+        {
+          "id": "redis-replication-ha",
+          "title": "Replication, Sentinel & failover",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Replication bất đồng bộ",
+            "Sentinel"
+          ],
+          "questions": [
+            "redis-replica",
+            "redis-sentinel",
+            "redis-failover-retry"
+          ]
+        },
+        {
+          "id": "redis-cluster",
+          "title": "Redis Cluster, hash slot & hot key",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Hash slot và hash tag",
+            "Hot key và client routing"
+          ],
+          "questions": [
+            "redis-slot",
+            "redis-hashtag",
+            "redis-crossslot"
+          ]
+        },
+        {
+          "id": "redis-performance",
+          "title": "Latency, big key, SCAN & pipeline",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Big key, hot key và slow command",
+            "Round trip và pipeline có giới hạn"
+          ],
+          "questions": [
+            "redis-single-thread",
+            "redis-scan",
+            "redis-p99"
+          ]
+        },
+        {
+          "id": "redis-messaging",
+          "title": "Pub/Sub, Streams & khi nào dùng Kafka",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Pub/Sub",
+            "Streams consumer group và pending"
+          ],
+          "questions": [
+            "redis-pubsub-stream",
+            "redis-vs-kafka",
+            "redis-pubsub-loss"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "redis-what",
+          "group": "redis-role-types",
+          "title": "Redis là gì? Khi nào nên dùng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-data-type",
+          "group": "redis-role-types",
+          "title": "Chọn String, Hash, Set hay Sorted Set thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-cache-booking",
+          "group": "redis-role-types",
+          "title": "Cache nói xe còn trống nhưng DB đã có booking. Có cho đặt không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-ttl",
+          "group": "redis-ttl-atomic",
+          "title": "TTL hoạt động ra sao và hay sai ở đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-incr",
+          "group": "redis-ttl-atomic",
+          "title": "Redis atomic rồi tại sao GET–tăng–SET vẫn bị race?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-no-expiry",
+          "group": "redis-ttl-atomic",
+          "title": "Session đáng lẽ hết hạn nhưng TTL=-1. Điều tra thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-cache-aside",
+          "group": "redis-cache-consistency",
+          "title": "Cache-aside là gì? Vì sao dùng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-cache-write",
+          "group": "redis-cache-consistency",
+          "title": "Ghi DB rồi xóa cache có bảo đảm nhất quán tuyệt đối?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-stale-profile",
+          "group": "redis-cache-consistency",
+          "title": "Admin đổi thông tin member nhưng ứng dụng vẫn thấy cũ?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-stampede",
+          "group": "redis-cache-overload",
+          "title": "Stampede, penetration và avalanche khác gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-negative",
+          "group": "redis-cache-overload",
+          "title": "Cache kết quả rỗng có rủi ro gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-outage",
+          "group": "redis-cache-overload",
+          "title": "Redis down, chuyển toàn bộ request sang DB được không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-pipeline-tx",
+          "group": "redis-transaction-lua",
+          "title": "Pipeline khác MULTI/EXEC ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-lua-watch",
+          "group": "redis-transaction-lua",
+          "title": "Khi nào dùng Lua thay WATCH?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-partial-exec",
+          "group": "redis-transaction-lua",
+          "title": "MULTI/EXEC trả một lỗi nhưng dữ liệu khác đã đổi. Có phải Redis lỗi?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-lock",
+          "group": "redis-locks",
+          "title": "Tạo và release lock Redis thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-fencing",
+          "group": "redis-locks",
+          "title": "Token của lock và fencing token khác gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-lock-booking",
+          "group": "redis-locks",
+          "title": "Đổi DB lock của booking sang Redis lock để nhanh hơn?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-rate-fixed",
+          "group": "redis-rate-limit",
+          "title": "Dùng INCR và EXPIRE làm rate limiter có điểm gì phải chú ý?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-rate-algorithm",
+          "group": "redis-rate-limit",
+          "title": "Fixed window khác token bucket thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-rate-outage",
+          "group": "redis-rate-limit",
+          "title": "Redis limiter lỗi thì API có cho đi tiếp không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-session-store",
+          "group": "redis-session",
+          "title": "Vì sao lưu session trong Redis thay bộ nhớ ứng dụng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-jwt-revoke",
+          "group": "redis-session",
+          "title": "JWT và Redis có bắt buộc đi cùng nhau?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-session-evicted",
+          "group": "redis-session",
+          "title": "User bị logout ngẫu nhiên dù chưa đến hạn. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-rdb-aof",
+          "group": "redis-durability-memory",
+          "title": "RDB khác AOF? Có replica rồi cần persistence không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-eviction",
+          "group": "redis-durability-memory",
+          "title": "Expiration khác eviction? noeviction có an toàn hơn không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-oom",
+          "group": "redis-durability-memory",
+          "title": "Redis báo OOM command not allowed. Tăng RAM ngay?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-replica",
+          "group": "redis-replication-ha",
+          "title": "Đọc replica Redis có luôn thấy dữ liệu vừa ghi?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-sentinel",
+          "group": "redis-replication-ha",
+          "title": "Sentinel và Cluster khác mục đích gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-failover-retry",
+          "group": "redis-replication-ha",
+          "title": "INCR timeout đúng lúc failover, có retry được không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-slot",
+          "group": "redis-cluster",
+          "title": "Hash slot khác shard và replica thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-hashtag",
+          "group": "redis-cluster",
+          "title": "Hash tag giải quyết gì và dùng sai ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-crossslot",
+          "group": "redis-cluster",
+          "title": "Script chạy ở dev nhưng production báo CROSSSLOT?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-single-thread",
+          "group": "redis-performance",
+          "title": "Redis single-threaded nên không cần lo concurrency?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-scan",
+          "group": "redis-performance",
+          "title": "SCAN tốt hơn KEYS ở điểm nào? Có dùng để chụp toàn bộ chính xác?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-p99",
+          "group": "redis-performance",
+          "title": "CPU Redis chưa cao nhưng API p99 rất chậm. Điều tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-pubsub-stream",
+          "group": "redis-messaging",
+          "title": "Pub/Sub khác Streams thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-vs-kafka",
+          "group": "redis-messaging",
+          "title": "Chọn Redis Streams hay Kafka cho workload?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "redis-pubsub-loss",
+          "group": "redis-messaging",
+          "title": "Consumer Pub/Sub restart và thiếu một số lần cấp điểm?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "redis-session",
+          "status": "actual",
+          "title": "Access token và session dùng chung",
+          "questions": [
+            "Redis lỗi có cho member tiếp tục vào web không?",
+            "User logout rồi access token còn hạn thì sao?",
+            "Cần xác nhận gì trước khi nói về production?"
+          ]
+        },
+        {
+          "id": "redis-vehicle-cache",
+          "status": "proposal",
+          "title": "Cache thông tin hiển thị xe và trạm",
+          "questions": [
+            "Vì sao không cache toàn bộ tìm kiếm member?",
+            "Hit rate cao mà booking trùng có mâu thuẫn không?",
+            "Đo gì để biết cache đáng giữ?"
+          ]
+        }
+      ],
+      "sources": {
+        "types": "https://redis.io/docs/latest/develop/data-types/",
+        "expire": "https://redis.io/docs/latest/commands/expire/",
+        "set": "https://redis.io/docs/latest/commands/set/",
+        "transactions": "https://redis.io/docs/latest/develop/using-commands/transactions/",
+        "lua": "https://redis.io/docs/latest/develop/programmability/eval-intro/",
+        "locks": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/",
+        "incr": "https://redis.io/docs/latest/commands/incr/",
+        "eviction": "https://redis.io/docs/latest/develop/reference/eviction/",
+        "persistence": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+        "replication": "https://redis.io/docs/latest/operate/oss_and_stack/management/replication/",
+        "sentinel": "https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/",
+        "cluster": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+        "security": "https://redis.io/docs/latest/operate/oss_and_stack/management/security/",
+        "pipeline": "https://redis.io/docs/latest/develop/using-commands/pipelining/",
+        "latency": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/",
+        "scan": "https://redis.io/docs/latest/commands/scan/",
+        "pubsub": "https://redis.io/docs/latest/develop/pubsub/",
+        "stream": "https://redis.io/docs/latest/commands/xreadgroup/",
+        "ack": "https://redis.io/docs/latest/commands/xack/"
+      }
+    },
+    {
+      "topic": "Keycloak",
+      "lessons": [
+        {
+          "id": "keycloak-iam",
+          "title": "Keycloak, IAM & trách nhiệm của backend",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Authentication và authorization",
+            "Authorization Server, OpenID Provider và Resource Server"
+          ],
+          "questions": [
+            "keycloak-what",
+            "keycloak-authn-authz",
+            "keycloak-ui-only"
+          ]
+        },
+        {
+          "id": "keycloak-oauth-tokens",
+          "title": "OAuth2, OIDC & ba loại token",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "OAuth2 và OpenID Connect",
+            "Access token",
+            "ID token",
+            "Refresh token"
+          ],
+          "questions": [
+            "keycloak-oauth-oidc",
+            "keycloak-three-tokens",
+            "keycloak-id-token-api"
+          ]
+        },
+        {
+          "id": "keycloak-code-pkce",
+          "title": "Đăng nhập bằng Authorization Code + PKCE",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Authorization code và hai endpoint",
+            "PKCE: verifier và challenge",
+            "state và nonce"
+          ],
+          "questions": [
+            "keycloak-code-flow",
+            "keycloak-pkce-state",
+            "keycloak-redirect-error"
+          ]
+        },
+        {
+          "id": "keycloak-client-credentials",
+          "title": "Public/confidential client & danh tính service",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Public và confidential client",
+            "Client Credentials và service account"
+          ],
+          "questions": [
+            "keycloak-public-confidential",
+            "keycloak-service-account",
+            "keycloak-secret-spa"
+          ]
+        },
+        {
+          "id": "keycloak-realm-client",
+          "title": "Realm & client — tổ chức miền danh tính",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Realm",
+            "Client và client_id"
+          ],
+          "questions": [
+            "keycloak-realm-client",
+            "keycloak-tenant-realm",
+            "keycloak-test-token-prod"
+          ]
+        },
+        {
+          "id": "keycloak-roles-groups",
+          "title": "User, realm role, client role & group",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "User và định danh ổn định",
+            "Realm role và client role",
+            "Group và role inheritance"
+          ],
+          "questions": [
+            "keycloak-role-namespaces",
+            "keycloak-group-role",
+            "keycloak-removed-role"
+          ]
+        },
+        {
+          "id": "keycloak-jwt-validation",
+          "title": "JWT, claims & kiểm tra token tại API",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "iss, sub, aud, exp và nbf",
+            "Chữ ký, JWKS và kid"
+          ],
+          "questions": [
+            "keycloak-validate-jwt",
+            "keycloak-offline-validation",
+            "keycloak-wrong-audience"
+          ]
+        },
+        {
+          "id": "keycloak-scopes-mappers",
+          "title": "Client scope, protocol mapper & quyền trong token",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Client scope, OAuth scope và role scope mapping",
+            "Protocol mapper và audience mapper"
+          ],
+          "questions": [
+            "keycloak-client-scope",
+            "keycloak-protocol-mapper",
+            "keycloak-role-missing"
+          ]
+        },
+        {
+          "id": "keycloak-spring-security",
+          "title": "Spring Security Resource Server & ánh xạ quyền",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "SecurityFilterChain và JwtDecoder",
+            "Authority, ROLE_ và SCOPE_"
+          ],
+          "questions": [
+            "keycloak-spring-resource-server",
+            "keycloak-spring-authorities",
+            "keycloak-spring-403"
+          ]
+        },
+        {
+          "id": "keycloak-business-authorization",
+          "title": "Quyền nghiệp vụ, gateway & gọi giữa các service",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Quyền chức năng và quyền đối tượng",
+            "Token propagation và quyền service"
+          ],
+          "questions": [
+            "keycloak-business-role",
+            "keycloak-service-propagation",
+            "keycloak-booking-owner"
+          ]
+        },
+        {
+          "id": "keycloak-sessions-logout",
+          "title": "Session, refresh, logout & thu hồi quyền",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Access lifetime và session idle/max",
+            "Refresh và rotation",
+            "Logout và revocation"
+          ],
+          "questions": [
+            "keycloak-session-lifetimes",
+            "keycloak-logout-jwt",
+            "keycloak-refresh-loop"
+          ]
+        },
+        {
+          "id": "keycloak-sso-federation",
+          "title": "SSO, LDAP federation & đăng nhập qua IdP ngoài",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "SSO và phiên đăng nhập tại Identity Provider",
+            "User federation và identity brokering"
+          ],
+          "questions": [
+            "keycloak-sso",
+            "keycloak-federation-broker",
+            "keycloak-sso-second-client"
+          ]
+        },
+        {
+          "id": "keycloak-security-failures",
+          "title": "Bảo vệ token, key rotation & xử lý sự cố",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Bảo vệ bearer token và credentials",
+            "Signing key rotation và cửa sổ chuyển đổi",
+            "Keycloak outage và các lớp lỗi"
+          ],
+          "questions": [
+            "keycloak-token-stolen",
+            "keycloak-key-rotation",
+            "keycloak-outage"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "keycloak-what",
+          "group": "keycloak-iam",
+          "title": "Keycloak là gì và giải quyết vấn đề nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-authn-authz",
+          "group": "keycloak-iam",
+          "title": "Authentication khác authorization thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-ui-only",
+          "group": "keycloak-iam",
+          "title": "Đã ẩn nút hoàn tiền nhưng user vẫn gọi API hoàn tiền được. Thiếu gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-oauth-oidc",
+          "group": "keycloak-oauth-tokens",
+          "title": "OAuth2 và OIDC khác nhau ở đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-three-tokens",
+          "group": "keycloak-oauth-tokens",
+          "title": "Access token, ID token và refresh token dùng ở đâu?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-id-token-api",
+          "group": "keycloak-oauth-tokens",
+          "title": "Frontend gửi ID token vào API vì cũng thấy sub và exp. Có chấp nhận không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-code-flow",
+          "group": "keycloak-code-pkce",
+          "title": "Mô tả luồng Authorization Code + PKCE khi user login.",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-pkce-state",
+          "group": "keycloak-code-pkce",
+          "title": "PKCE bảo vệ gì? Khác state và nonce ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-redirect-error",
+          "group": "keycloak-code-pkce",
+          "title": "Login local được, lên production bị invalid redirect_uri. Điều tra thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-public-confidential",
+          "group": "keycloak-client-credentials",
+          "title": "Public client khác confidential client thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-service-account",
+          "group": "keycloak-client-credentials",
+          "title": "Client Credentials khác user login và service account là gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-secret-spa",
+          "group": "keycloak-client-credentials",
+          "title": "Frontend cần gọi API nội bộ nên muốn nhúng client_secret. Sửa ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-realm-client",
+          "group": "keycloak-realm-client",
+          "title": "Realm khác client thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-tenant-realm",
+          "group": "keycloak-realm-client",
+          "title": "Multi-tenant có bắt buộc mỗi tenant một realm không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-test-token-prod",
+          "group": "keycloak-realm-client",
+          "title": "Token môi trường test gọi được API production. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-role-namespaces",
+          "group": "keycloak-roles-groups",
+          "title": "Realm role khác client role thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-group-role",
+          "group": "keycloak-roles-groups",
+          "title": "Khi nào dùng group thay vì gán role từng user?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-removed-role",
+          "group": "keycloak-roles-groups",
+          "title": "Đã bỏ user khỏi group nhưng API vẫn cho dùng quyền cũ. Vì sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-validate-jwt",
+          "group": "keycloak-jwt-validation",
+          "title": "Backend phải kiểm tra gì khi nhận JWT?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-offline-validation",
+          "group": "keycloak-jwt-validation",
+          "title": "Vì sao API không cần gọi Keycloak cho từng request?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-wrong-audience",
+          "group": "keycloak-jwt-validation",
+          "title": "Token đúng chữ ký, chưa hết hạn nhưng dành cho API khác. Có cho qua không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-client-scope",
+          "group": "keycloak-scopes-mappers",
+          "title": "Client scope là gì? Có phải cứ request scope là được cấp quyền không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-protocol-mapper",
+          "group": "keycloak-scopes-mappers",
+          "title": "Protocol mapper dùng để làm gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-role-missing",
+          "group": "keycloak-scopes-mappers",
+          "title": "Đã gán client role nhưng access token không thấy. Kiểm tra thứ tự nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-spring-resource-server",
+          "group": "keycloak-spring-security",
+          "title": "Tích hợp Keycloak với Spring Boot API theo hướng nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-spring-authorities",
+          "group": "keycloak-spring-security",
+          "title": "Vì sao token có ADMIN nhưng hasRole(\"ADMIN\") vẫn không cho qua?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-spring-403",
+          "group": "keycloak-spring-security",
+          "title": "Token gọi API A được nhưng API B trả 403. Điều tra ra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-business-role",
+          "group": "keycloak-business-authorization",
+          "title": "Có Keycloak rồi backend còn phải phân quyền gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-service-propagation",
+          "group": "keycloak-business-authorization",
+          "title": "Service A gọi B nên truyền user token hay dùng Client Credentials?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-booking-owner",
+          "group": "keycloak-business-authorization",
+          "title": "Member A có role đọc booking nhưng xem được booking của B khi đổi ID. Sửa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-session-lifetimes",
+          "group": "keycloak-sessions-logout",
+          "title": "Access token hết hạn khác session hết hạn thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-logout-jwt",
+          "group": "keycloak-sessions-logout",
+          "title": "Logout rồi tại sao access token cũ vẫn gọi API được?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-refresh-loop",
+          "group": "keycloak-sessions-logout",
+          "title": "Refresh liên tục lỗi invalid_grant sau khi mở nhiều tab. Điều tra sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-sso",
+          "group": "keycloak-sso-federation",
+          "title": "SSO hoạt động ra sao? Có dùng chung access token không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-federation-broker",
+          "group": "keycloak-sso-federation",
+          "title": "LDAP federation khác đăng nhập qua Google hoặc IdP OIDC thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-sso-second-client",
+          "group": "keycloak-sso-federation",
+          "title": "Đã login web A nhưng sang web B vẫn phải login. Kiểm tra gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-token-stolen",
+          "group": "keycloak-security-failures",
+          "title": "Access token bị đánh cắp thì xử lý và phòng ngừa thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-key-rotation",
+          "group": "keycloak-security-failures",
+          "title": "Keycloak đổi signing key thì backend xử lý thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "keycloak-outage",
+          "group": "keycloak-security-failures",
+          "title": "Keycloak down thì các API có dừng hết không?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "keycloak-project-central-login",
+          "status": "proposal",
+          "title": "Đăng nhập tập trung cho mobile, web và API",
+          "questions": [
+            "Đã có Redis session thì Keycloak thay Redis luôn được không?",
+            "Làm sao member cũ vẫn xem đúng booking sau migration?",
+            "Mobile đã login thì web chắc chắn không phải login lại chứ?"
+          ]
+        },
+        {
+          "id": "keycloak-project-service-auth",
+          "status": "proposal",
+          "title": "Quyền service và quyền người khởi tạo thao tác",
+          "questions": [
+            "Token của user không có audience payment-service thì cứ forward thử được không?",
+            "Client Credentials có chứng minh nhân viên đã được phép hoàn tiền không?",
+            "Đã xác thực service rồi cần idempotency nữa không?"
+          ]
+        }
+      ],
+      "sources": {
+        "admin": "https://www.keycloak.org/docs/latest/server_admin/index.html",
+        "endpoints": "https://www.keycloak.org/securing-apps/oidc-layers",
+        "browser": "https://www.keycloak.org/securing-apps/javascript-adapter",
+        "oidc": "https://openid.net/specs/openid-connect-core-1_0.html",
+        "oauth": "https://www.rfc-editor.org/rfc/rfc6749.html",
+        "pkce": "https://www.rfc-editor.org/rfc/rfc7636.html",
+        "jwt": "https://www.rfc-editor.org/rfc/rfc7519.html",
+        "bcp": "https://www.rfc-editor.org/rfc/rfc9700.html",
+        "spring": "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html",
+        "methods": "https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html",
+        "logout": "https://openid.net/specs/openid-connect-rpinitiated-1_0.html",
+        "migration": "https://www.keycloak.org/docs/latest/upgrading/index.html"
+      }
+    },
+    {
+      "topic": "Design pattern",
+      "lessons": [
+        {
+          "id": "pattern-boundary-hold",
+          "title": "DB · Transaction boundary & logical hold",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Local transaction theo invariant",
+            "Logical hold có deadline và định danh"
+          ],
+          "questions": [
+            "pattern-tx-boundary",
+            "pattern-logical-hold",
+            "pattern-old-holder"
+          ]
+        },
+        {
+          "id": "pattern-concurrency",
+          "title": "DB · Conditional update, optimistic & pessimistic",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Conditional update",
+            "Version so với lock chờ"
+          ],
+          "questions": [
+            "pattern-conditional",
+            "pattern-version-lock",
+            "pattern-lost-update"
+          ]
+        },
+        {
+          "id": "pattern-idempotency-inbox",
+          "title": "DB + Kafka · Idempotency & Inbox",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Operation key và business key",
+            "Inbox cùng local transaction"
+          ],
+          "questions": [
+            "pattern-idempotency",
+            "pattern-inbox",
+            "pattern-redis-dedup-db"
+          ]
+        },
+        {
+          "id": "pattern-outbox",
+          "title": "DB + Kafka · Transactional Outbox & CDC",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Outbox và dual write",
+            "Polling relay và CDC"
+          ],
+          "questions": [
+            "pattern-outbox-why",
+            "pattern-outbox-cdc",
+            "pattern-outbox-order"
+          ]
+        },
+        {
+          "id": "pattern-retry-resilience",
+          "title": "Kafka + DB · Retry, backoff, DLT & circuit breaker",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Retry budget và lỗi chưa rõ kết quả",
+            "Blocking retry, retry topic và DLT"
+          ],
+          "questions": [
+            "pattern-retry-policy",
+            "pattern-dlt",
+            "pattern-retry-order"
+          ]
+        },
+        {
+          "id": "pattern-saga",
+          "title": "DB + Kafka · Saga & compensation",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Orchestration và choreography",
+            "Compensation và trạng thái chưa hoàn tất"
+          ],
+          "questions": [
+            "pattern-saga",
+            "pattern-orchestration",
+            "pattern-payment-compensate"
+          ]
+        },
+        {
+          "id": "pattern-cache-policy",
+          "title": "DB + Redis · Cache-aside, write-through & write-behind",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Cache-aside và write-through",
+            "Write-behind và độ bền của hàng đợi ghi"
+          ],
+          "questions": [
+            "pattern-cache-policies",
+            "pattern-cache-invalidation",
+            "pattern-write-behind-loss"
+          ]
+        },
+        {
+          "id": "pattern-stampede",
+          "title": "Redis + DB · Single-flight, soft TTL & stale-while-revalidate",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Single-flight theo phạm vi",
+            "Soft TTL và giới hạn stale"
+          ],
+          "questions": [
+            "pattern-singleflight",
+            "pattern-soft-ttl",
+            "pattern-stale-infinite"
+          ]
+        },
+        {
+          "id": "pattern-lease-fencing",
+          "title": "Redis + DB · Lease, token & fencing",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Release token",
+            "Fencing ở nơi ghi"
+          ],
+          "questions": [
+            "pattern-lease",
+            "pattern-fencing",
+            "pattern-lock-expired-write"
+          ]
+        },
+        {
+          "id": "pattern-cqrs",
+          "title": "DB + Kafka + Redis · CQRS & read model",
+          "level": "Middle / Middle+",
+          "concepts": [
+            "Command model và query model",
+            "Projection, event version và rebuild"
+          ],
+          "questions": [
+            "pattern-cqrs",
+            "pattern-readmodel-rebuild",
+            "pattern-cqrs-overkill"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "pattern-tx-boundary",
+          "group": "pattern-boundary-hold",
+          "title": "Chọn transaction boundary thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-logical-hold",
+          "group": "pattern-boundary-hold",
+          "title": "Logical hold giải quyết gì khác DB lock?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-old-holder",
+          "group": "pattern-boundary-hold",
+          "title": "Request A quay lại sau khi B đã nhận hold mới?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-conditional",
+          "group": "pattern-concurrency",
+          "title": "Khi nào conditional update đủ hơn SELECT rồi lock?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-version-lock",
+          "group": "pattern-concurrency",
+          "title": "Optimistic và pessimistic chọn theo rule nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-lost-update",
+          "group": "pattern-concurrency",
+          "title": "Hai admin sửa profile và một người mất thay đổi?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-idempotency",
+          "group": "pattern-idempotency-inbox",
+          "title": "Idempotency khác chống concurrent request?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-inbox",
+          "group": "pattern-idempotency-inbox",
+          "title": "Inbox nên commit trước hay sau business data?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-redis-dedup-db",
+          "group": "pattern-idempotency-inbox",
+          "title": "SET NX Redis xong rồi DB lỗi, retry bị bỏ qua?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-outbox-why",
+          "group": "pattern-outbox",
+          "title": "Outbox giải quyết lỗi nào và không giải quyết lỗi nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-outbox-cdc",
+          "group": "pattern-outbox",
+          "title": "Polling và CDC chọn theo gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-outbox-order",
+          "group": "pattern-outbox",
+          "title": "Cùng key nhưng event hủy đến trước event tạo?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-retry-policy",
+          "group": "pattern-retry-resilience",
+          "title": "Một retry policy tốt gồm gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-dlt",
+          "group": "pattern-retry-resilience",
+          "title": "DLT và circuit breaker khác gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-retry-order",
+          "group": "pattern-retry-resilience",
+          "title": "Retry event cũ xong sau event mới rồi ghi đè trạng thái?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-saga",
+          "group": "pattern-saga",
+          "title": "Saga giải quyết gì và đánh đổi gì?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-orchestration",
+          "group": "pattern-saga",
+          "title": "Orchestration khác choreography? Chọn sao?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-payment-compensate",
+          "group": "pattern-saga",
+          "title": "Refund timeout, Saga có đánh dấu đã bù không?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-cache-policies",
+          "group": "pattern-cache-policy",
+          "title": "Cache-aside, write-through và write-behind khác nhau?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-cache-invalidation",
+          "group": "pattern-cache-policy",
+          "title": "Khi nào xóa cache hơn cập nhật cache?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-write-behind-loss",
+          "group": "pattern-cache-policy",
+          "title": "API báo cấp điểm xong vì ghi Redis, rồi worker chết trước MySQL?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-singleflight",
+          "group": "pattern-stampede",
+          "title": "Single-flight khác distributed lock?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-soft-ttl",
+          "group": "pattern-stampede",
+          "title": "Soft TTL khác TTL key?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-stale-infinite",
+          "group": "pattern-stampede",
+          "title": "Refresh lỗi liên tục nhưng API vẫn trả cache cũ nhiều ngày?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-lease",
+          "group": "pattern-lease-fencing",
+          "title": "Lease hết hạn thì code giữ lease có tự dừng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-fencing",
+          "group": "pattern-lease-fencing",
+          "title": "Fencing cần điều kiện gì để có tác dụng?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-lock-expired-write",
+          "group": "pattern-lease-fencing",
+          "title": "Redis lock đúng nhưng vẫn có hai worker ghi kết quả?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-cqrs",
+          "group": "pattern-cqrs",
+          "title": "CQRS là gì? Có bắt buộc tách DB hoặc dùng Kafka?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-readmodel-rebuild",
+          "group": "pattern-cqrs",
+          "title": "Read model sai thì dựng lại thế nào?",
+          "level": "Middle / Middle+"
+        },
+        {
+          "id": "pattern-cqrs-overkill",
+          "group": "pattern-cqrs",
+          "title": "Search member chậm, có nên thêm Kafka → read model → Redis?",
+          "level": "Middle / Middle+"
+        }
+      ],
+      "cases": [
+        {
+          "id": "pattern-loyalty",
+          "status": "actual",
+          "title": "Loyalty: Outbox + retry + idempotent consumer",
+          "questions": [
+            "Bỏ Outbox nhưng giữ retry consumer có sao?",
+            "Có Outbox rồi bỏ idempotency được không?",
+            "Đặt Redis dedup trước DB có đơn giản hơn?"
+          ]
+        },
+        {
+          "id": "pattern-booking",
+          "status": "actual",
+          "title": "Booking: short transaction + logical hold",
+          "questions": [
+            "Pattern nào quan trọng nhất ở đây?",
+            "Dùng Kafka có luôn loại deadlock DB?",
+            "Khi nào phải thiết kế lại?"
+          ]
+        },
+        {
+          "id": "pattern-payment",
+          "status": "proposal",
+          "title": "Payment: state machine, idempotency & compensation",
+          "questions": [
+            "Có Kafka + retry là đủ gọi Saga?",
+            "Saga lỗi giữa chừng thì cho user thấy gì?",
+            "Compensation có phải luôn chạy ngược thứ tự?"
+          ]
+        }
+      ],
+      "sources": {
+        "dbTx": "https://dev.mysql.com/doc/refman/8.4/en/innodb-autocommit-commit-rollback.html",
+        "dbLocks": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html",
+        "dbSchema": "https://dev.mysql.com/doc/refman/8.4/en/create-table.html",
+        "redisLocks": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/",
+        "redisExpire": "https://redis.io/docs/latest/commands/expire/",
+        "redisLua": "https://redis.io/docs/latest/develop/programmability/eval-intro/",
+        "kafkaDesign": "https://kafka.apache.org/41/design/design/",
+        "kafkaConsumer": "https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html",
+        "outbox": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+        "cdc": "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html",
+        "inbox": "https://microservices.io/patterns/communication-style/idempotent-consumer.html",
+        "idempotent": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "retry": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry",
+        "breaker": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+        "kafkaRetry": "https://docs.spring.io/spring-kafka/reference/retrytopic/how-the-pattern-works.html",
+        "saga": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html",
+        "compensation": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction",
+        "cache": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+        "cqrs": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"
+      }
+    }
+  ],
+  "totals": {
+    "subjects": 8,
+    "lessons": 139,
+    "concepts": 327,
+    "questions": 411,
+    "cases": 23,
+    "caseQuestions": 78
+  }
+}

@@ -102,3 +102,14 @@ Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thi�
 - `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 139 bài và 23 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng; lọc Fresher riêng Web & API kết hợp loại/search/saved, scope/copy/hướng dẫn/tiến độ và không rò điều kiện sang môn khác. Giữ hồi quy Spring/Java/Keycloak.
 
 Đã kiểm tra regression bộ lọc, tìm kiếm và lưu/khôi phục dữ liệu ôn tập bằng jsdom. Chưa kiểm tra trực quan trong trình duyệt thật của môi trường này.
+
+## Đối chất nội dung bằng hai agent
+
+Đợt rà toàn bộ từ baseline `9017057` được ghi tại `audit/AUDIT-PLAN.md`; manifest liệt kê 139 bài/411 câu kiến thức và 23 case/78 câu dự án. Hai bên đọc độc lập, phản biện và ghi điều kiện kiểm tra theo từng bài tại `audit/challenger/` và `audit/verifier/`.
+
+`audit/RESOLUTIONS.md` ghi các lỗi được xác nhận và bản sửa; `audit/RUNTIME-CHECKS.md` ghi phạm vi kiểm chứng thực thi và giới hạn. Lỗi J-V1 về instanceof generic đã được sửa ở bài/đáp án Java, có nguồn JLS và compiler probes. Không suy review tài liệu thành xác nhận cấu hình production.
+
+- `node scripts/audit-inventory.cjs`: tạo manifest cho một baseline mới trước khi bắt đầu audit; không dùng để ghi đè lịch sử baseline đang review.
+- `node scripts/verify-audit.cjs`: so hai bộ coverage với manifest và yêu cầu từng bài có hàng phản kiểm trong report. Nó kiểm khai báo coverage, không chứng minh tự động mọi claim đều đúng.
+
+Các báo cáo/probes chỉ nằm trong repo nguồn private, không được đưa vào website public.
