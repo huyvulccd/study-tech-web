@@ -24,7 +24,9 @@ Web & API là môn riêng: HTTP/REST, methods/status/headers nối với Control
 
 Riêng Web & API có thêm lộ trình Fresher: 12 bài / 24 khái niệm / 36 câu (24 lý thuyết, 12 tình huống); phần Middle/Middle+ vẫn là 24 bài / 72 câu. Fresher học định nghĩa, lý do, quy tắc và endpoint cơ bản; đáp án dùng mục “Fresher cần nêu”, phần tự kiểm tra và prompt Fresher. Chưa yêu cầu thiết kế phân tán/tuning.
 
-Mỗi chủ đề đóng mặc định. Bên trong có lý thuyết, lý do tồn tại, khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn rồi mới đến câu hỏi. Tổng cộng 327 khái niệm. Phần pattern có 10 bảng so sánh khi nào chọn và chi phí phải nhận.
+Mỗi chủ đề đóng mặc định. Bên trong giữ tổng quan và lý do tồn tại ngắn gọn trước câu hỏi. Nút **Chi tiết cơ chế** mở popup chứa khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn và bảng lựa chọn. Tổng cộng 327 khái niệm; phần pattern có 10 bảng so sánh.
+
+Redis có 13 ví dụ theo từng bước, dùng chung bối cảnh hệ thống thuê xe. Trong popup, chọn bước để xem ứng dụng làm gì → lệnh Redis → Redis xử lý → kết quả và bảng trạng thái dữ liệu. Quy tắc/khái niệm tham khảo thu gọn bên dưới. Ví dụ là diễn biến minh họa có sẵn, không chạy Redis hoặc xác nhận cấu hình production.
 
 Câu hỏi có nhãn lý thuyết hoặc xử lý tình huống, đáp án ngắn, nền tảng có giải thích, ý Middle cần nêu, khung nói và câu hỏi thêm Middle+. Không yêu cầu học mọi tuning nội bộ ở mức Middle. Nguồn chính thức nằm cạnh từng phần; MySQL 8.4/InnoDB là bối cảnh học rõ ràng, không xác nhận phiên bản production.
 
@@ -33,6 +35,7 @@ Câu hỏi có nhãn lý thuyết hoặc xử lý tình huống, đáp án ngắ
 - Chọn môn, lọc loại câu hỏi và câu đã lưu. “Tất cả” gộp các môn có nội dung, ghi rõ môn ở từng chủ đề.
 - Chỉ khi chọn Web & API mới có bộ lọc với ba lựa chọn: “Tất cả mức”, “Fresher”, “Middle / Middle+”. Mức đã chọn được giữ khi quay lại môn này nhưng không áp vào môn khác/Tất cả môn. Fresher ẩn case dự án Middle; số đếm, khung ôn và bộ lọc khác phối hợp theo mức.
 - Tìm trong lý thuyết, quy tắc, ví dụ, đáp án, câu hỏi sâu, bảng lựa chọn và case dự án.
+- “Chi tiết cơ chế” có ở mọi bài. Với Redis, tìm kiếm bao gồm cả lệnh/trạng thái trong ví dụ; mở popup tự chọn bước khớp từ khóa. Đóng bằng nút Đóng hoặc Escape, trả focus về nút mở; bước đã chọn được nhớ trong phiên trang.
 - Đánh dấu đã ôn hoặc lưu câu hỏi kiến thức bằng localStorage `devprep-template`. ID Kafka cũ được giữ; thêm môn không xóa tiến độ cũ hợp lệ.
 - Case dự án có 4 phần: người dùng → bài toán → tổng quan → chi tiết kỹ thuật thu gọn; thêm khung nói và hỏi đáp riêng.
 - Tìm kiếm mở case và phần chi tiết khớp từ khóa; xóa từ khóa khôi phục trạng thái mở trước đó. Bộ lọc lý thuyết/chỉ câu đã lưu ẩn case dự án vì case chưa có lưu/đánh dấu riêng.
@@ -45,6 +48,7 @@ localStorage chưa đồng bộ qua thiết bị; cách lưu khi mở file trự
 - `content/kafka.js`, `content/kafka-lessons.js`, `content/kafka-project.js`: nội dung Kafka đã có.
 - `content/redis.js`, `content/database.js`, `content/java.js`, `content/spring.js`, `content/web-api.js`, `content/keycloak.js`, `content/patterns.js`: mỗi file khai báo chapter gồm `lesson` và `questions`. Group ID được thêm prefix để không trùng giữa môn.
 - `content/redis-project.js`, `content/database-project.js`, `content/java-project.js`, `content/spring-project.js`, `content/web-api-project.js`, `content/keycloak-project.js`, `content/patterns-project.js`: case dự án tương ứng.
+- `content/redis-walkthroughs.js`: bổ sung `walkthrough` vào 13 bài Redis sau khi nạp `redis.js`, trước registry `app.js`; mỗi ví dụ có bối cảnh, thuật ngữ, các bước/app/lệnh/Redis/kết quả/trạng thái, kết luận, tự kiểm tra và nguồn. Search và prompt copy toàn bộ ví dụ, không chỉ bước đang xem.
 - `content/web-api-fresher.js`: nội dung Fresher riêng, dùng ID webapi-fresher để giữ tiến độ tách khỏi bài Middle; app registry gộp cùng môn Web & API.
 - `app.js`: danh sách môn và registry dùng chung. `notes.js`: render, tìm kiếm, bộ lọc và tiến độ.
 - `index.html`: thứ tự nạp script bằng `defer`. `styles.css`: giao diện responsive, bảng lựa chọn và phần dự án.
@@ -100,6 +104,7 @@ Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thi�
 - `node tests/verify-content.cjs`: cấu trúc, ID và nguồn của 139 bài/411 câu hỏi/23 case, đủ bảng propagation/isolation; Fresher chỉ thuộc Web & API.
 - `node tests/verify-debate.cjs`: prompt, level, chỉ dẫn hỏi liên tục và không có tích hợp AI/network trong script được nạp.
 - `node tests/verify-debate-ui.cjs <đường-dẫn-jsdom>`: sao chép 139 bài và 23 case, mức học, nhãn dự án, xác nhận, fallback và không gọi mạng; lọc Fresher riêng Web & API kết hợp loại/search/saved, scope/copy/hướng dẫn/tiến độ và không rò điều kiện sang môn khác. Giữ hồi quy Spring/Java/Keycloak.
+- `node tests/verify-mechanism-ui.cjs <đường-dẫn-jsdom>`: 139 popup, toàn bộ bước/trạng thái của 13 ví dụ Redis, tìm trong nội dung ẩn, copy đủ ví dụ, escape HTML, Escape/Tab/đóng/focus/fallback và giữ tiến độ.
 
 Đã kiểm tra regression bộ lọc, tìm kiếm và lưu/khôi phục dữ liệu ôn tập bằng jsdom. Chưa kiểm tra trực quan trong trình duyệt thật của môi trường này.
 

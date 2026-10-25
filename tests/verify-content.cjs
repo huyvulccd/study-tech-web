@@ -37,6 +37,23 @@ for (const subject of subjects) {
       assert.equal(new Set(concept.rules).size, concept.rules.length);
     }
     refs(lesson.sources, subject.sources);
+    if (subject.topic === 'Redis') {
+      const walkthrough = lesson.walkthrough;
+      assert.ok(walkthrough, `Missing mechanism example: ${group.id}`);
+      for (const field of ['title', 'scenario', 'conclusion']) present(walkthrough[field]);
+      assert.ok(walkthrough.terms.length >= 2);
+      for (const pair of walkthrough.terms) { assert.equal(pair.length, 2); pair.forEach(present); }
+      assert.equal(walkthrough.check.length, 2); walkthrough.check.forEach(present);
+      assert.ok(walkthrough.steps.length >= 4);
+      for (const step of walkthrough.steps) {
+        for (const field of ['title', 'app', 'redis', 'result']) present(step[field]);
+        assert.equal(typeof step.command, 'string');
+        assert.ok(step.state.length > 0);
+        for (const row of step.state) { assert.equal(row.length, 3); row.forEach(present); }
+      }
+      refs(walkthrough.sources, subject.sources);
+      assert.ok(walkthrough.sources.every(id => lesson.sources.includes(id)));
+    }
     const groupQuestions = subject.questions.filter(q => q.group === group.id);
     assert.deepEqual(Array.from(group.questionIds), Array.from(groupQuestions, q => q.id));
     assert.ok(groupQuestions.some(q => q.kind === 'theory'));
