@@ -1,6 +1,6 @@
-# The source repository is private. Public Pages lives in study-tech-web;
-# scripts/deploy-github-pages.ps1 publishes only the approved static files.
-name: Validate and package website
+# Single public repository: source, docs and interview notes live here.
+# Pages publishes only the allowlisted static files built into dist/.
+name: Validate and deploy website
 
 on:
   # Runs on pushes targeting the default branch
@@ -12,14 +12,16 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
-# Cancel obsolete source checks when a newer commit arrives.
+# Let an in-progress Pages deployment finish; queue the newer one.
 concurrency:
-  group: "website-checks-${{ github.ref }}"
-  cancel-in-progress: true
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  check:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,10 +36,20 @@ jobs:
           node tests/verify-debate.cjs
       - name: Prepare public website
         run: node scripts/prepare-static.cjs
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
       - name: Upload website files only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: study-tech-website
           path: dist/
-          include-hidden-files: true
-          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

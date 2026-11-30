@@ -46,6 +46,6 @@ Thứ tự gợi ý, ưu tiên các câu hay gặp ở phỏng vấn middle và 
 
 ## Cách tiếp tục
 
-Bộ ôn nằm trong repo `study-tech`, thư mục `interview-java-spring/` (trên máy: `D:\code\study-tech\interview-java-spring`). Thư mục này không nằm trong bản GitHub Pages; `scripts/prepare-static.cjs` chỉ xuất bản `index.html`, CSS, JS và `content/*.js`.
+Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Thư mục này không nằm trong website; `scripts/prepare-static.cjs` chỉ build `index.html`, CSS, JS và `content/*.js`.
 
-Mở Claude Code ở `D:\code` và nói: **“tiếp tục ôn phỏng vấn”**. Claude sẽ đọc file này và hỏi tiếp từ câu 7.
+Mở Claude Code ở `D:\life-os` và nói: **“tiếp tục ôn phỏng vấn”**. Claude sẽ đọc file này và hỏi tiếp từ câu 7.

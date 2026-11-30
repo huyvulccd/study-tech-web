@@ -91,11 +91,9 @@ Nếu trình duyệt không cho ghi clipboard, web mở khung có toàn bộ pro
 
 ## Hosting
 
-Web chạy tại `https://huyvulccd.github.io/study-tech-web/`. Repo nguồn `study-tech` giữ private; repo public `study-tech-web` chỉ chứa file website đã được người dùng đồng ý công khai, bao gồm bài học và case dự án. GitHub Pages dùng nhánh `main`, thư mục gốc và `.nojekyll`.
+Web chạy tại `https://huyvulccd.github.io/study-tech-web/`. Từ 30/11/2026 chỉ còn một repo public `huyvulccd/study-tech-web` chứa cả mã nguồn, tài liệu và bộ ôn phỏng vấn (`interview-java-spring/`); người dùng đã đồng ý công khai toàn bộ. Repo cũ chỉ chứa file build được đổi tên thành `study-tech-web-old` và lưu trữ (archive).
 
-Chạy `powershell -NoProfile -File scripts/deploy-github-pages.ps1` để build và phát hành qua Git Credential Manager. Script chỉ sao chép allowlist file trong `dist/`; loại bỏ script AI/bridge cũ khỏi bản phát hành hiện tại. Không phát hành `.openai`, tests, tài liệu nội bộ hoặc metadata Git của repo nguồn. GitHub tự build Pages sau khi push; kiểm tra trạng thái build và HTTP trước khi báo deploy xong.
-
-Workflow `.github/workflows/static.yml` của repo private kiểm tra nội dung/prompt và lưu artifact `dist/`, không deploy Pages từ repo private. `.openai/hosting.json` chỉ là tham chiếu Site cũ, không được dùng trong quy trình deploy GitHub.
+Mỗi lần push lên `main`, workflow `.github/workflows/static.yml` chạy `verify-content`/`verify-debate`, build `dist/` bằng `scripts/prepare-static.cjs` rồi deploy GitHub Pages qua GitHub Actions. Website chỉ gồm allowlist file trong `dist/` (`index.html`, CSS, JS, `content/*.js`); tài liệu `.md`, tests và audit xem trực tiếp trên GitHub. Kiểm tra trạng thái workflow và HTTP trước khi báo deploy xong. `.openai/hosting.json` chỉ là tham chiếu Site cũ, không dùng trong quy trình deploy.
 
 Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thiết bị. Chuyển URL không tự chuyển dữ liệu localStorage cũ.
 
@@ -117,4 +115,4 @@ Tiến độ học lưu theo origin trình duyệt, chưa đồng bộ qua thi�
 - `node scripts/audit-inventory.cjs`: tạo manifest cho một baseline mới trước khi bắt đầu audit; không dùng để ghi đè lịch sử baseline đang review.
 - `node scripts/verify-audit.cjs`: so hai bộ coverage với manifest và yêu cầu từng bài có hàng phản kiểm trong report. Nó kiểm khai báo coverage, không chứng minh tự động mọi claim đều đúng.
 
-Các báo cáo/probes chỉ nằm trong repo nguồn private, không được đưa vào website public.
+Các báo cáo/probes nằm trong repo (public), không được đưa vào bản build website.
