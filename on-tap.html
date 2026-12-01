@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Lịch ôn trước khi rải CV</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.day-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.day-tabs button{border:1px solid #ded8ca;border-radius:4px;background:none;padding:6px 12px;font-size:13px;color:#857c69}
+.day-tabs button[aria-selected=true]{background:#f4f1e9;color:#4f4a3f;font-weight:600}
+.day-intro{font-size:13px;color:#8a806c;margin:14px 0 4px}
+.q{border-bottom:1px solid var(--line);padding:22px 0}
+.q>h3{font-size:16px;font-weight:600;margin:0 0 4px;color:#4f4a3f}
+.q .tag{font-size:10px;color:#7b856b;background:#f1f3eb;border-radius:3px;padding:2px 6px;margin-right:6px;font-weight:400}
+.q .status{font-size:11px;color:#a0957f}
+.q h4{font-size:12px;font-weight:600;color:#756a57;margin:18px 0 8px}
+.q p,.q li{font-size:13.5px;line-height:1.9;color:#5f584b}
+.q ul,.q ol{padding-left:20px;margin:6px 0}
+.q li+li{margin-top:4px}
+.q pre{background:#f8f6f0;border:1px solid #e7e1d5;border-radius:4px;padding:12px;overflow-x:auto;font:12px/1.7 Consolas,'Courier New',monospace;color:#4f4a3f;margin:10px 0}
+.q code{font-family:Consolas,'Courier New',monospace;font-size:.92em;background:#f3f0e8;border-radius:3px;padding:0 3px}
+.q pre code{background:none;padding:0}
+.q table{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.7;color:#5f584b;margin:8px 0}
+.q th,.q td{border-bottom:1px solid var(--line);padding:8px 7px;vertical-align:top;text-align:left}
+.q thead th{background:#f8f6f0;font-weight:600;color:#6c6353}
+.tbl{max-width:100%;overflow-x:auto}
+.ask{border-left:3px solid #b9c3ac;background:#f6f8f1;padding:10px 14px;margin:14px 0}
+.ask ol{margin:4px 0}
+.reveal{margin-top:14px;border:1px solid #e7e1d5;border-radius:4px;padding:8px 12px}
+.reveal>summary{cursor:pointer;font-size:13px;color:#6f7d5d;font-weight:600}
+.model{border-left:2px solid #cfc4ae;padding:4px 0 4px 12px;margin:12px 0;font-style:italic}
+.mine{font-size:12.5px;color:#8a7f6a;background:#faf7ef;padding:8px 12px;border-radius:4px}
+.src{font-size:11px;color:#a99f8d;overflow-wrap:anywhere}
+.src a{text-decoration:underline;text-decoration-color:#ded7ca}
+.done-box{font-size:12px;color:#848b77;display:flex;gap:6px;align-items:center;margin-top:12px}
+@media(max-width:600px){.q p,.q li{font-size:13px}.q pre{font-size:11px;padding:10px 8px}.q table{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="site-header"><a href="index.html">← Sổ tay của tôi</a><span>Lịch ôn trước khi rải CV</span></header>
+<main class="notebook">
+<div class="section-heading"><h2>Lịch ôn 1 tuần (01–06/12/2026)</h2><span>Mức Middle</span></div>
+<p class="day-intro">Mỗi câu: đọc <b>kiến thức nền</b> → tự trả lời phần <b>câu hỏi</b> (nói thành tiếng) → mới mở <b>đáp án</b>. Đánh dấu “Đã ôn” được lưu trên trình duyệt này.</p>
+<div class="day-tabs" role="tablist">
+<button role="tab" id="tab-t3" aria-controls="t3" aria-selected="true" data-day="t3">Thứ 3 · 1/12</button>
+<button role="tab" id="tab-t4" aria-controls="t4" aria-selected="false" data-day="t4">Thứ 4 · 2/12</button>
+</div>
+
+<!-- ===================== THỨ 3 ===================== -->
+<section id="t3" role="tabpanel" aria-labelledby="tab-t3">
+<p class="day-intro">Spring proxy &amp; transaction, race condition, N+1. Câu 8–9 đã trả lời trong buổi 1/12; câu 10–11 tự luyện.</p>
+
+<article class="q" id="c8">
+<h3><span class="tag">Câu 8</span>JDK proxy, CGLIB và inject theo class</h3>
+<span class="status">Cơ chế · Middle · đã hỏi 1/12</span>
+<h4>Kiến thức nền</h4>
+<p>Khi bean có <code>@Transactional</code>, Spring inject một <b>proxy</b> bọc ngoài object gốc (target): <code>Controller → proxy (mở transaction) → target.charge() → proxy (commit/rollback)</code>.</p>
+<div class="tbl"><table><thead><tr><th></th><th>JDK dynamic proxy</th><th>CGLIB proxy</th></tr></thead><tbody>
+<tr><th>Cách tạo</th><td>Class mới implement các <b>interface</b> của target</td><td>Sinh <b>subclass</b> kế thừa class target</td></tr>
+<tr><th>Kiểu</th><td>Chỉ là interface (<code>PaymentService</code>), <b>không</b> phải <code>PaymentServiceImpl</code></td><td>Vừa là class gốc vừa là interface</td></tr>
+<tr><th>Giới hạn</th><td>Chỉ chặn method có trong interface</td><td>Không proxy được class <code>final</code>; không chặn method <code>final</code>/<code>private</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Spring Framework thuần:</b> có interface → JDK proxy; không có → CGLIB.</li>
+<li><b>Spring Boot:</b> <code>spring.aop.proxy-target-class</code> mặc định <code>true</code> → luôn CGLIB.</li>
+<li>Inject diễn ra lúc <b>khởi động context</b>: sai kiểu thì app không lên.</li>
+<li>Proxy chỉ chặn lời gọi <b>từ ngoài vào proxy</b>. Trong target, <code>this</code> là object gốc.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b> (Spring Boot 3, mặc định)
+<pre><code>public interface PaymentService { void charge(Long orderId); }
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+    @Transactional
+    public void charge(Long orderId) { /* ... */ }
+    public void retry(Long id) { this.charge(id); }
+}
+
+@RestController
+class PaymentController {
+    private final PaymentServiceImpl paymentService;  // inject theo CLASS
+    PaymentController(PaymentServiceImpl s) { this.paymentService = s; }
+}</code></pre>
+<ol><li>Proxy loại gì? Vì sao inject theo class vẫn chạy?</li><li>Đặt <code>spring.aop.proxy-target-class=false</code> thì khi khởi động chuyện gì xảy ra?</li><li>Controller gọi <code>retry(1L)</code>: <code>charge()</code> có transaction không? Đổi loại proxy có khác không?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li><b>CGLIB</b>, vì Boot mặc định <code>proxy-target-class=true</code>. Proxy là subclass của <code>PaymentServiceImpl</code> nên gán được vào biến kiểu class.</li>
+<li>Boot dùng <b>JDK proxy</b> (class có interface). Bean là <code>jdk.proxy…$ProxyNN implements PaymentService</code>, không phải <code>PaymentServiceImpl</code> → <b>lỗi ngay lúc khởi động</b>: <code>UnsatisfiedDependencyException</code> do <code>BeanNotOfRequiredTypeException</code>. Bài học: <b>inject theo interface</b>.</li>
+<li><b>Không</b> có transaction riêng: <code>retry()</code> không có <code>@Transactional</code>, vào tới target thì <code>this.charge()</code> gọi thẳng, không qua proxy. Đổi loại proxy <b>không</b> khác: proxy nào cũng chỉ chặn lời gọi từ ngoài; CGLIB proxy của Spring chuyển lời gọi sang object target riêng chứ không gọi <code>super</code>. Sửa: tách <code>charge()</code> sang bean khác, đặt <code>@Transactional</code> ở <code>retry()</code>, hoặc dùng <code>TransactionTemplate</code>.</li>
+</ol>
+<p class="model">“Boot mặc định proxy-target-class=true nên dùng CGLIB, proxy là subclass nên inject theo class vẫn được. Đặt false thì dùng JDK proxy, proxy chỉ là PaymentService nên lúc khởi động báo BeanNotOfRequiredTypeException — vì vậy tôi inject theo interface. this.charge() không qua proxy nên không có transaction, loại proxy nào cũng vậy; tôi tách charge() sang bean khác hoặc đặt transaction ở retry().”</p>
+<p class="mine"><b>Lần trả lời 1/12:</b> ý 1 ✅ (thiếu lý do <code>proxy-target-class</code>); ý 2 chưa biết; ý 3 đúng kết luận, thiếu lý do vì sao đổi proxy cũng không cứu.</p>
+<p class="src">Nguồn: <a href="https://docs.spring.io/spring-boot/reference/features/aop.html">Spring Boot — AOP</a> · <a href="https://docs.spring.io/spring-framework/reference/core/aop/proxying.html">Spring — Proxying Mechanisms</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c8"> Đã ôn</label>
+</article>
+
+<article class="q" id="c9">
+<h3><span class="tag">Câu 9</span>Race condition, volatile và lock</h3>
+<span class="status">Cơ chế + Thiết kế · Middle · đã hỏi 1/12</span>
+<h4>Kiến thức nền</h4>
+<ul>
+<li><b>Race condition:</b> nhiều thread cùng đọc → sửa → ghi dữ liệu chung. <code>count--</code> = 3 bước; hai thread cùng đọc 5 thì cùng ghi 4.</li>
+<li><b>Bean Spring mặc định singleton</b> → mọi request thread dùng chung field của service.</li>
+<li><b>Visibility</b> (thread khác có thấy giá trị mới) ≠ <b>Atomicity</b> (chuỗi thao tác chạy liền một khối). <code>volatile</code> chỉ cho visibility (happens-before), <b>không</b> cho atomicity.</li>
+<li>Lock JVM (<code>synchronized</code>, Atomic) chỉ có tác dụng <b>trong một process</b>. Nhiều instance → khóa ở DB.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b>
+<pre><code>@Service
+class TicketService {
+    private int remaining = 100;
+    private volatile boolean soldOut = false;
+    public boolean book() {
+        if (soldOut) return false;
+        if (remaining &gt; 0) {
+            remaining--;
+            if (remaining == 0) soldOut = true;
+            return true;
+        }
+        return false;
+    }
+}</code></pre>
+<ol><li>1 instance, 200 request cùng lúc: lỗi gì? <code>volatile</code> giúp gì, không giúp gì?</li><li>Sửa trong một JVM: 2 cách và đánh đổi.</li><li>3 instance, số vé ở cột <code>event.remaining</code>. Sửa thế nào? Chỉ <code>@Transactional</code> có đủ không?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li>Check-then-act và <code>remaining--</code> không nguyên tử → bán quá 100 vé / đếm sai. <code>volatile</code> chỉ giúp thread khác thấy <code>soldOut = true</code>, không làm kiểm tra + trừ thành một khối.</li>
+<li><div class="tbl"><table><thead><tr><th></th><th><code>synchronized</code></th><th><code>AtomicInteger</code></th></tr></thead><tbody>
+<tr><th>Cơ chế</th><td>Khóa, thread khác <b>chờ</b></td><td>CAS: thử ghi, bị đổi thì <b>thử lại</b>, không khóa</td></tr>
+<tr><th>Ưu</th><td>Đơn giản; bảo vệ <b>nhiều biến</b> cùng lúc</td><td>Nhanh khi tranh chấp thấp/vừa</td></tr>
+<tr><th>Nhược</th><td>Tranh chấp cao → xếp hàng; không giữ lock khi gọi DB/HTTP</td><td>Chỉ nguyên tử cho <b>một biến</b>; tranh chấp rất cao → retry nhiều</td></tr>
+</tbody></table></div>
+<b>Bẫy:</b> <code>if (c.get() &gt; 0) c.decrementAndGet();</code> <b>vẫn race</b>. Dùng <code>getAndUpdate(x -&gt; x &gt; 0 ? x - 1 : x)</code> rồi kiểm tra giá trị cũ <code>&gt; 0</code>.</li>
+<li>Các instance dùng chung DB → khóa ở DB, <b>không cần distributed lock</b>. Ưu tiên: <code>UPDATE event SET remaining = remaining - 1 WHERE id = ? AND remaining &gt; 0</code>, số dòng = 1 là đặt được. Logic phức tạp: <code>SELECT … FOR UPDATE</code> (tranh chấp cao) hoặc <code>@Version</code> (thấp). Chỉ <code>@Transactional</code> <b>không đủ</b>: <code>SELECT</code> thường không khóa dòng (MySQL REPEATABLE READ / PostgreSQL READ COMMITTED) → lost update. Distributed lock (Redis) dùng khi tài nguyên <b>không</b> nằm trong DB có transaction.</li>
+</ol>
+<p class="model">“Service là singleton nên remaining dùng chung; check-then-act sẽ bán quá vé. volatile chỉ cho visibility, không cho atomicity. Trong một JVM tôi dùng synchronized nếu bảo vệ nhiều biến, AtomicInteger với thao tác có điều kiện nếu một biến. Nhưng 3 instance thì lock JVM vô dụng, tôi dùng UPDATE … WHERE remaining > 0 rồi kiểm tra số dòng. Chỉ @Transactional không đủ vì SELECT thường không khóa.”</p>
+<p class="mine"><b>Lần trả lời 1/12:</b> ý 1, 3 ✅; chưa biết đánh đổi; nhầm “nhiều shard → distributed lock” (các instance dùng chung DB thì row lock là đủ).</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4">JLS 21 §17.4</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html">AtomicInteger</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html">MySQL consistent read</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c9"> Đã ôn</label>
+</article>
+
+<article class="q" id="c10">
+<h3><span class="tag">Câu 10</span>N+1 khi có phân trang</h3>
+<span class="status">Hiệu năng · Middle · chưa trả lời</span>
+<h4>Kiến thức nền</h4>
+<ul>
+<li><b>N+1:</b> 1 câu lấy danh sách, rồi mỗi phần tử thêm 1 câu lấy collection LAZY.</li>
+<li><b>JOIN FETCH</b> lấy cha + con trong 1 câu, nhưng mỗi dòng kết quả là một cặp (đơn, item): đơn có 5 item chiếm 5 dòng.</li>
+<li><code>LIMIT</code> SQL cắt theo <b>dòng</b>, không theo đơn → không thể phân trang SQL khi fetch collection.</li>
+<li><b>Batch fetch</b> (<code>@BatchSize</code> / <code>hibernate.default_batch_fetch_size</code>): nạp collection theo lô bằng <code>WHERE order_id IN (…)</code> → 1 + vài câu thay vì 1 + N.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b> — <code>GET /orders?page=0&amp;size=20</code> trả đơn kèm <code>items</code> (<code>@OneToMany</code> LAZY). Dev sửa N+1:
+<pre><code>@Query("select o from Order o join fetch o.items")
+Page&lt;Order&gt; findAllWithItems(Pageable pageable);</code></pre>
+<ol><li>Bảng có 200.000 đơn. Hibernate 6 làm gì, nguy hiểm ở đâu?</li><li>Nêu 2 cách sửa vẫn phân trang đúng, không N+1.</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li>Hibernate 6 <b>không</b> đưa <code>LIMIT</code> xuống SQL, log cảnh báo <code>HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory</code>: nó tải <b>toàn bộ</b> 200.000 đơn + items vào RAM rồi mới cắt 20 → chậm, tốn RAM, có thể OOM. Muốn chặn sớm: <code>hibernate.query.fail_on_pagination_over_collection_fetch=true</code> (mặc định <code>false</code>) để ném lỗi thay vì chạy âm thầm.</li>
+<li>Cách sửa:
+<ul>
+<li><b>Bỏ join fetch + batch fetch:</b> phân trang trên <code>Order</code> như bình thường, đặt <code>default_batch_fetch_size</code> (ví dụ 50–100) → 1 câu lấy 20 đơn + 1 câu <code>IN (…)</code> lấy items (+ câu count).</li>
+<li><b>Hai bước:</b> câu 1 phân trang lấy <b>id</b> (<code>select o.id from Order o order by …</code> + <code>Pageable</code>); câu 2 <code>select o from Order o join fetch o.items where o.id in :ids</code>, rồi sắp lại theo thứ tự id.</li>
+<li>(Thêm) Trả <b>DTO projection</b> nếu API chỉ cần vài cột.</li>
+</ul></li>
+</ol>
+<p class="model">“JOIN FETCH collection cộng phân trang thì Hibernate 6 không LIMIT ở SQL mà cắt trong bộ nhớ, cảnh báo HHH90003004 — 200 nghìn đơn sẽ bị nạp hết, dễ OOM. Tôi phân trang trên Order rồi để batch fetch nạp items bằng IN, hoặc làm 2 bước: lấy trang id trước, rồi fetch join theo danh sách id. Tôi bật fail_on_pagination_over_collection_fetch để lỗi lộ ra sớm.”</p>
+<p class="src">Nguồn: <a href="https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html">Hibernate User Guide 6.6 (§12.8 Batch fetching)</a> · ghi chú câu 6 trong <code>on-tap-middle-spring.md</code></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c10"> Đã ôn</label>
+</article>
+
+<article class="q" id="c11">
+<h3><span class="tag">Câu 11</span><code>readOnly = true</code> và <code>REQUIRES_NEW</code> làm cạn connection pool</h3>
+<span class="status">Cơ chế · Middle · chưa trả lời</span>
+<h4>Kiến thức nền</h4>
+<ul>
+<li>Mỗi transaction đang mở <b>giữ 1 connection</b> từ pool (HikariCP mặc định <code>maximumPoolSize = 10</code>, chờ tối đa <code>connectionTimeout = 30s</code>).</li>
+<li><code>REQUIRED</code> (mặc định): có transaction thì tham gia, chưa có thì tạo. <code>REQUIRES_NEW</code>: <b>tạm treo</b> transaction ngoài (vẫn giữ connection cũ) và mở transaction mới với <b>connection thứ hai</b>.</li>
+<li><b>Dirty checking:</b> Hibernate giữ bản chụp (snapshot) của entity đã nạp, lúc flush so sánh để tự sinh UPDATE. Tốn RAM và CPU với danh sách lớn.</li>
+<li><code>readOnly</code> là <b>gợi ý</b> cho transaction manager, không phải lệnh cấm ghi.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b>
+<pre><code>@Transactional
+public void placeOrder(OrderRequest req) {
+    orderRepo.save(toOrder(req));
+    auditService.log("ORDER_PLACED");   // auditService.log: @Transactional(propagation = REQUIRES_NEW)
+}
+
+@Transactional(readOnly = true)
+public List&lt;OrderDto&gt; findOrders() { ... }</code></pre>
+<ol><li>Pool 10 connection, 10 request <code>placeOrder</code> đến cùng lúc. Chuyện gì có thể xảy ra? Cách tránh?</li><li><code>readOnly = true</code> thực sự làm gì với Spring + Hibernate? Nó có chặn được câu UPDATE không?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li>10 request giữ hết 10 connection cho transaction ngoài, rồi cùng chờ connection thứ hai cho <code>REQUIRES_NEW</code> → không ai trả connection → <b>deadlock ở pool</b>: sau 30s ném <code>SQLTransientConnectionException: … Connection is not available, request timed out after 30000ms</code>. Tài liệu Spring cảnh báo đúng điều này: pool phải lớn hơn số thread đồng thời (ít nhất +1).<br>Cách tránh: không dùng <code>REQUIRES_NEW</code> trên đường nóng nếu không thật cần; ghi audit <b>sau commit</b> (<code>@TransactionalEventListener(AFTER_COMMIT)</code>, nếu listener ghi DB thì để <code>REQUIRES_NEW</code>, lúc đó transaction ngoài đã xong) hoặc ghi chung transaction / outbox; giữ transaction ngắn, không gọi HTTP trong transaction; tính kích thước pool theo số thread.</li>
+<li>Với <code>JpaTransactionManager</code> + Hibernate (Spring 6): đặt flush mode <b>MANUAL</b> (không tự flush), session <b>read-only mặc định</b> → entity nạp ra không giữ snapshot, bỏ dirty checking → nhẹ RAM/CPU; và gợi ý <code>Connection.setReadOnly(true)</code> cho driver (có driver/DB dùng để từ chối ghi hoặc định tuyến sang replica, nhưng routing cần cấu hình thêm). Javadoc nói rõ: đây chỉ là <b>hint</b>, “will not necessarily cause failure of write access attempts” → <b>không đảm bảo</b> chặn UPDATE; câu <code>@Modifying</code> chạy thẳng SQL vẫn có thể đi qua tùy DB/driver.</li>
+</ol>
+<p class="model">“REQUIRES_NEW treo transaction ngoài nhưng vẫn giữ connection, rồi xin thêm connection thứ hai. 10 request với pool 10 sẽ cùng chờ nhau và timeout sau 30 giây. Tôi tránh bằng cách ghi audit sau commit hoặc chung transaction, giữ transaction ngắn và tính pool theo số thread. readOnly là gợi ý: Hibernate bỏ flush và dirty checking nên đọc danh sách lớn nhẹ hơn, driver có thể nhận cờ read-only, nhưng nó không phải cơ chế bảo mật để cấm ghi.”</p>
+<p class="src">Nguồn: <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html">Spring — Transaction Propagation</a> · <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html#readOnly()">Javadoc @Transactional.readOnly</a> · <a href="https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby">HikariCP — configuration</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c11"> Đã ôn</label>
+</article>
+</section>
+
+<!-- ===================== THỨ 4 ===================== -->
+<section id="t4" role="tabpanel" aria-labelledby="tab-t4" hidden>
+<p class="day-intro">Java Core: OOP, Heap/Stack, String pool, truyền tham chiếu, DSA Stack/Queue/Linked list. Ôn trên web thêm: môn <b>Java</b> (nhóm OOP, String, Collections).</p>
+
+<article class="q" id="c12">
+<h3><span class="tag">Câu 12</span>4 tính chất OOP, overloading/overriding, abstract class/interface</h3>
+<span class="status">Khái niệm · Middle</span>
+<h4>Kiến thức nền</h4>
+<div class="tbl"><table><thead><tr><th>Tính chất</th><th>Nghĩa</th><th>Ví dụ trong backend</th></tr></thead><tbody>
+<tr><td><b>Đóng gói</b> (Encapsulation)</td><td>Giấu dữ liệu, chỉ cho sửa qua method có kiểm tra bất biến</td><td><code>Order.cancel()</code> kiểm tra trạng thái thay vì <code>setStatus()</code> tùy ý</td></tr>
+<tr><td><b>Kế thừa</b> (Inheritance)</td><td>Class con dùng lại và mở rộng class cha (<code>extends</code>)</td><td><code>BaseEntity</code> chứa <code>id</code>, <code>createdAt</code></td></tr>
+<tr><td><b>Đa hình</b> (Polymorphism)</td><td>Cùng lời gọi, hành vi tùy object thật lúc chạy</td><td><code>PaymentGateway.pay()</code> → VNPay / Momo</td></tr>
+<tr><td><b>Trừu tượng</b> (Abstraction)</td><td>Chỉ lộ “làm gì”, giấu “làm thế nào”</td><td>Service phụ thuộc interface <code>NotificationSender</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Overloading</b>: cùng tên, khác tham số, trong cùng class → chọn lúc <b>biên dịch</b> theo kiểu khai báo. <b>Overriding</b>: class con viết lại method cùng chữ ký → chọn lúc <b>chạy</b> theo object thật. Method <code>static</code>/<code>private</code>/<code>final</code> không override được; field không đa hình.</li>
+<li><b>Abstract class</b>: có field trạng thái, constructor, method thường + abstract; chỉ <code>extends</code> 1. <b>Interface</b>: hợp đồng; field là hằng <code>public static final</code>; từ Java 8 có <code>default</code>/<code>static</code> method, Java 9 có <code>private</code> method; <code>implements</code> nhiều.</li>
+<li><b>Composition over inheritance:</b> ưu tiên “có một” (inject cộng tác viên) hơn “là một” khi chỉ cần dùng lại code — kế thừa ràng buộc chặt, class cha đổi là class con vỡ.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b>
+<ol><li>Giải thích 4 tính chất OOP bằng ví dụ trong dự án của bạn (không dùng ví dụ Animal/Dog).</li><li>Đoạn sau in gì? Vì sao?
+<pre><code>class Notifier { void send(Object o) { System.out.println("object"); }
+                 void send(String s) { System.out.println("string"); } }
+class SmsNotifier extends Notifier {
+    @Override void send(String s) { System.out.println("sms"); } }
+
+Notifier n = new SmsNotifier();
+Object msg = "hi";
+n.send(msg);
+n.send("hi");</code></pre></li>
+<li>Java 8 đã có <code>default</code> method, vậy khi nào vẫn chọn abstract class?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li>Dùng bảng trên, nói theo dự án thật: entity có method nghiệp vụ (đóng gói), <code>BaseEntity</code> (kế thừa), nhiều cổng thanh toán cùng interface (đa hình + trừu tượng), Spring inject theo interface.</li>
+<li>In <b><code>object</code></b> rồi <b><code>sms</code></b>. Overload được chọn lúc biên dịch theo <b>kiểu khai báo</b> của tham số: <code>msg</code> khai báo là <code>Object</code> → chọn <code>send(Object)</code>; <code>SmsNotifier</code> không override bản này nên in “object”. <code>"hi"</code> là <code>String</code> → chọn <code>send(String)</code>, lúc chạy object thật là <code>SmsNotifier</code> → bản override → “sms”.</li>
+<li>Khi các class con cần <b>chung trạng thái</b> (field), constructor, hoặc method <code>protected</code>/template method khung cố định (ví dụ <code>AbstractImporter</code> có <code>run()</code> gọi <code>parse()</code>/<code>validate()</code> do con viết). Interface dùng cho hợp đồng, nhiều class không liên quan cùng implement; Spring/DI cũng ưa interface.</li>
+</ol>
+<p class="model">“Overload chọn lúc biên dịch theo kiểu khai báo, override chọn lúc chạy theo object thật. Interface là hợp đồng, implement được nhiều; abstract class khi cần chung trạng thái hoặc khung xử lý. Tôi ưu tiên composition, chỉ kế thừa khi thật sự là quan hệ ‘là một’.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12">JLS 21 §15.12 Method invocation</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html">JLS 21 §9 Interfaces</a> · <a href="https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html">Oracle — Abstract Methods and Classes</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c12"> Đã ôn</label>
+</article>
+
+<article class="q" id="c13">
+<h3><span class="tag">Câu 13</span>Heap, Stack và String pool</h3>
+<span class="status">Cơ chế · Middle</span>
+<h4>Kiến thức nền</h4>
+<div class="tbl"><table><thead><tr><th></th><th>Stack</th><th>Heap</th></tr></thead><tbody>
+<tr><th>Thuộc về</th><td>Mỗi <b>thread</b> một stack riêng</td><td><b>Dùng chung</b> mọi thread</td></tr>
+<tr><th>Chứa</th><td>Frame của method: biến local kiểu nguyên thủy, <b>tham chiếu</b> (địa chỉ) tới object</td><td>Mọi <b>object</b> và mảng (kể cả String pool từ Java 7)</td></tr>
+<tr><th>Giải phóng</th><td>Tự động khi method return</td><td>Garbage Collector dọn object không còn ai tham chiếu</td></tr>
+<tr><th>Lỗi khi đầy</th><td><code>StackOverflowError</code> (đệ quy không dừng)</td><td><code>OutOfMemoryError: Java heap space</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Metaspace</b> (Java 8+, thay PermGen): chứa thông tin class, nằm ngoài heap.</li>
+<li><b>String bất biến</b> (immutable): mọi thao tác “sửa” tạo String mới. Nhờ vậy an toàn chia sẻ giữa thread, cache được <code>hashCode</code> (làm key HashMap), và có thể dùng chung qua <b>String pool</b>.</li>
+<li><b>String pool:</b> các literal <code>"abc"</code> (và hằng số tính được lúc biên dịch) được dùng chung một object. <code>new String("abc")</code> luôn tạo object mới. <code>intern()</code> trả về bản trong pool.</li>
+<li><code>==</code> so <b>tham chiếu</b>, <code>equals()</code> so <b>nội dung</b>. Nối chuỗi trong vòng lặp → dùng <code>StringBuilder</code>.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b>
+<pre><code>String a = "hello";
+String b = "hello";
+String c = new String("hello");
+String d = "hel" + "lo";
+String part = "hel";
+String e = part + "lo";
+
+System.out.println(a == b);          // ?
+System.out.println(a == c);          // ?
+System.out.println(a == d);          // ?
+System.out.println(a == e);          // ?
+System.out.println(a == e.intern()); // ?
+System.out.println(a.equals(c));     // ?</code></pre>
+<ol><li>Điền kết quả 6 dòng và giải thích.</li><li>Biến <code>a</code> và object <code>"hello"</code> nằm ở đâu (stack/heap)?</li><li>Vì sao String được thiết kế immutable? Khi nào dùng <code>StringBuilder</code>?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li><code>true, false, true, false, true, true</code>.
+<ul><li><code>a == b</code>: cùng literal → cùng object trong pool.</li>
+<li><code>a == c</code>: <code>new</code> luôn tạo object mới trên heap.</li>
+<li><code>a == d</code>: <code>"hel" + "lo"</code> là <b>hằng số biên dịch</b>, compiler gộp thành <code>"hello"</code> → object trong pool.</li>
+<li><code>a == e</code>: <code>part</code> là biến (không <code>final</code>) → nối lúc chạy, tạo object mới. (Nếu <code>final String part</code> thì lại là hằng → <code>true</code>.)</li>
+<li><code>e.intern()</code> trả bản trong pool → trùng <code>a</code>.</li>
+<li><code>equals</code> so nội dung → <code>true</code>. Trong code thật luôn dùng <code>equals</code>.</li></ul></li>
+<li>Biến <code>a</code> (tham chiếu) nằm trong frame trên <b>stack</b> của thread; object <code>"hello"</code> nằm trong String pool, thuộc <b>heap</b> (từ Java 7).</li>
+<li>Immutable để: chia sẻ an toàn (pool, đa luồng), cache <code>hashCode</code> nên làm key HashMap tốt, an toàn khi truyền làm tham số (đường dẫn, URL, tên class) không bị sửa sau khi kiểm tra. Nối nhiều lần trong vòng lặp → <code>StringBuilder</code> (mỗi <code>+=</code> tạo object mới); <code>StringBuffer</code> có <code>synchronized</code>, hầu như không cần.</li>
+</ol>
+<p class="model">“Stack là của từng thread, giữ biến local và tham chiếu; object nằm trên heap dùng chung, GC dọn. Literal String được dùng chung trong pool nên == có thể true, nhưng new String hay nối lúc chạy tạo object mới — vì vậy luôn so bằng equals.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5">JLS 21 §3.10.5 String literals</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.29">JLS §15.29 Constant expressions</a> · <a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.5">JVMS 21 §2.5 Run-time data areas</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#intern()">String.intern()</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c13"> Đã ôn</label>
+</article>
+
+<article class="q" id="c14">
+<h3><span class="tag">Câu 14</span>Java truyền tham trị hay tham chiếu?</h3>
+<span class="status">Cơ chế · Middle</span>
+<h4>Kiến thức nền</h4>
+<ul>
+<li>Java <b>luôn truyền tham trị</b> (pass-by-value). Với object, giá trị được sao chép là <b>tham chiếu</b> (địa chỉ) → method nhận một bản sao địa chỉ, cùng trỏ tới object cũ.</li>
+<li>Vì vậy: <b>sửa nội dung</b> object qua tham số → caller thấy. <b>Gán tham số sang object mới</b> → caller không thấy (chỉ bản sao địa chỉ bị đổi).</li>
+<li><b>Bẫy Integer cache:</b> autoboxing <code>Integer</code> trong khoảng −128…127 dùng lại object có sẵn → <code>==</code> có thể <code>true</code>; ngoài khoảng → object mới → <code>false</code>. Luôn so wrapper bằng <code>equals</code>.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b>
+<pre><code>static void change(User u, int count) {
+    u.setName("B");
+    u = new User("C");
+    count++;
+}
+
+User user = new User("A");
+int count = 1;
+change(user, count);
+System.out.println(user.getName() + " " + count);   // ?
+
+Integer x = 127, y = 127;
+Integer p = 128, q = 128;
+System.out.println(x == y);   // ?
+System.out.println(p == q);   // ?</code></pre>
+<ol><li>Dự đoán kết quả và giải thích bằng hình ảnh stack/heap.</li><li>Viết hàm <code>swap(User a, User b)</code> để đổi hai biến của caller được không?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li>In <code>B 1</code>, rồi <code>true</code>, <code>false</code>.
+<ul><li><code>u</code> là bản sao địa chỉ của <code>user</code> → <code>setName("B")</code> sửa đúng object của caller. <code>u = new User("C")</code> chỉ đổi bản sao → caller vẫn trỏ object cũ (tên “B”).</li>
+<li><code>count</code> là int → sao chép giá trị, <code>count++</code> trong method không ảnh hưởng caller.</li>
+<li>127 nằm trong Integer cache → cùng object; 128 ngoài cache (mặc định) → hai object khác nhau.</li></ul></li>
+<li><b>Không</b>: method chỉ có bản sao địa chỉ, đổi chúng không đổi biến của caller. Muốn “trả nhiều giá trị” thì trả về object/record, hoặc đổi nội dung bên trong object.</li>
+</ol>
+<p class="model">“Java luôn pass-by-value; với object thì giá trị được copy là tham chiếu. Nên sửa field qua tham số thì caller thấy, còn gán tham số sang object mới thì không. Wrapper như Integer phải so bằng equals vì cache chỉ có từ −128 đến 127.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.1">JLS 21 §8.4.1 Formal parameters</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7">JLS §5.1.7 Boxing conversion</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c14"> Đã ôn</label>
+</article>
+
+<article class="q" id="c15">
+<h3><span class="tag">Câu 15</span>DSA: Stack và Queue</h3>
+<span class="status">Khái niệm + Code · Middle</span>
+<h4>Kiến thức nền</h4>
+<div class="tbl"><table><thead><tr><th></th><th>Stack</th><th>Queue</th></tr></thead><tbody>
+<tr><th>Thứ tự</th><td><b>LIFO</b> — vào sau ra trước</td><td><b>FIFO</b> — vào trước ra trước</td></tr>
+<tr><th>Thao tác</th><td><code>push</code>, <code>pop</code>, <code>peek</code> — O(1)</td><td><code>offer</code>, <code>poll</code>, <code>peek</code> — O(1)</td></tr>
+<tr><th>Dùng khi</th><td>Undo, kiểm tra ngoặc, call stack, DFS</td><td>Xử lý theo lượt, BFS, hàng đợi job</td></tr>
+<tr><th>Java nên dùng</th><td colspan="2"><code>Deque&lt;T&gt; d = new ArrayDeque&lt;&gt;()</code> cho cả hai. <b>Không</b> dùng class <code>Stack</code> cũ (kế thừa <code>Vector</code>, mọi method <code>synchronized</code>); Javadoc khuyên dùng <code>Deque</code>.</td></tr>
+</tbody></table></div>
+<ul>
+<li><code>offer/poll/peek</code> trả <code>false</code>/<code>null</code> khi lỗi; <code>add/remove/element</code> ném exception. <code>ArrayDeque</code> không cho phần tử <code>null</code>.</li>
+<li>Đa luồng (producer/consumer): <code>BlockingQueue</code> (<code>ArrayBlockingQueue</code>, <code>LinkedBlockingQueue</code>) — <code>put</code>/<code>take</code> tự chờ.</li>
+</ul>
+<div class="ask"><b>Câu hỏi</b>
+<ol><li>Viết hàm kiểm tra chuỗi ngoặc hợp lệ: <code>"({[]})"</code> → true, <code>"(]"</code> → false, <code>"(("</code> → false. Độ phức tạp?</li><li>Vì sao không nên dùng <code>java.util.Stack</code>? Dùng gì thay?</li><li>(Hay gặp) BFS duyệt cây/đồ thị theo tầng dùng cấu trúc nào, vì sao?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<pre><code>static boolean isValid(String s) {
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+    for (char ch : s.toCharArray()) {
+        switch (ch) {
+            case '(' -&gt; stack.push(')');
+            case '[' -&gt; stack.push(']');
+            case '{' -&gt; stack.push('}');
+            default -&gt; {
+                if (stack.isEmpty() || stack.pop() != ch) return false; // đóng thừa hoặc sai loại
+            }
+        }
+    }
+    return stack.isEmpty();  // còn ngoặc mở chưa đóng -&gt; false
+}</code></pre>
+<ol>
+<li>Gặp ngoặc mở thì push ngoặc đóng tương ứng; gặp ngoặc đóng thì pop và so. Cuối cùng stack phải rỗng. Thời gian O(n), bộ nhớ O(n).</li>
+<li><code>Stack</code> kế thừa <code>Vector</code>: mọi method đồng bộ (chậm không cần thiết), lại lộ các method của <code>Vector</code> như <code>get(i)</code>, <code>add(i, x)</code> phá nguyên tắc LIFO. Dùng <code>ArrayDeque</code> qua interface <code>Deque</code>.</li>
+<li><b>Queue</b>: lấy ra theo thứ tự đưa vào → xử lý hết tầng 1 rồi mới tới tầng 2. Đánh dấu “đã thăm” <b>ngay khi đưa vào queue</b> để một đỉnh không vào queue nhiều lần.</li>
+</ol>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html">Java 21 — Deque</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Stack.html">Java 21 — Stack</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html">ArrayDeque</a></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c15"> Đã ôn</label>
+</article>
+
+<article class="q" id="c16">
+<h3><span class="tag">Câu 16</span>DSA: Linked list, ArrayList và LinkedList</h3>
+<span class="status">Khái niệm + Code · Middle</span>
+<h4>Kiến thức nền</h4>
+<ul>
+<li><b>Linked list:</b> mỗi node giữ giá trị + con trỏ <code>next</code> (doubly: thêm <code>prev</code>). Không nằm liền nhau trong bộ nhớ.</li>
+<li><b>Mẹo hay dùng:</b> giữ <code>prev/curr/next</code> khi đổi con trỏ; hai con trỏ <b>chậm/nhanh</b> (slow đi 1, fast đi 2) để tìm giữa hoặc phát hiện vòng; node giả <code>dummy</code> để khỏi xử lý riêng head.</li>
+</ul>
+<div class="tbl"><table><thead><tr><th>Thao tác</th><th><code>ArrayList</code> (mảng động)</th><th><code>LinkedList</code> (danh sách liên kết đôi)</th></tr></thead><tbody>
+<tr><td><code>get(i)</code></td><td><b>O(1)</b></td><td>O(n) — phải đi từ đầu/cuối</td></tr>
+<tr><td>Thêm cuối</td><td>O(1) trung bình (thỉnh thoảng mở rộng mảng)</td><td>O(1)</td></tr>
+<tr><td>Thêm/xóa ở giữa theo index</td><td>O(n) — dịch phần tử</td><td>O(n) — phải đi tới vị trí trước</td></tr>
+<tr><td>Thêm/xóa đầu</td><td>O(n)</td><td><b>O(1)</b></td></tr>
+<tr><td>Bộ nhớ</td><td>Gọn, liền nhau, tận dụng CPU cache</td><td>Mỗi phần tử thêm 1 node + 2 con trỏ</td></tr>
+</tbody></table></div>
+<div class="ask"><b>Câu hỏi</b>
+<ol><li>Trong thực tế bạn chọn <code>ArrayList</code> hay <code>LinkedList</code>? “LinkedList chèn giữa O(1)” đúng không?</li><li>Viết hàm đảo ngược singly linked list. Độ phức tạp?</li><li>Làm sao tìm node giữa và phát hiện list có vòng (cycle) mà không dùng thêm bộ nhớ?</li></ol></div>
+<details class="reveal"><summary>Đáp án &amp; trả lời mẫu</summary>
+<ol>
+<li>Gần như luôn <b><code>ArrayList</code></b>: truy cập theo index O(1), bộ nhớ gọn, duyệt nhanh nhờ CPU cache. Cần thêm/lấy hai đầu → <code>ArrayDeque</code>. “Chèn giữa O(1)” chỉ đúng khi <b>đã đứng sẵn</b> ở node đó (ví dụ qua <code>ListIterator</code>); chèn theo index vẫn phải đi O(n) để tới vị trí.</li>
+<li><pre><code>static Node reverse(Node head) {
+    Node prev = null, curr = head;
+    while (curr != null) {
+        Node next = curr.next;  // giữ phần còn lại trước khi đổi con trỏ
+        curr.next = prev;
+        prev = curr;
+        curr = next;
+    }
+    return prev;  // head mới
+}</code></pre>Thời gian O(n), bộ nhớ thêm O(1). Danh sách rỗng → <code>null</code>.</li>
+<li>Hai con trỏ: <code>slow</code> đi 1 bước, <code>fast</code> đi 2 bước.
+<pre><code>static Node middle(Node head) {
+    Node slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) { slow = slow.next; fast = fast.next.next; }
+    return slow;            // 1..5 -&gt; 3; 1..4 -&gt; 3
+}
+static boolean hasCycle(Node head) {   // Floyd
+    Node slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) {
+        slow = slow.next; fast = fast.next.next;
+        if (slow == fast) return true;  // so tham chiếu
+    }
+    return false;
+}</code></pre>Khi fast tới cuối thì slow ở giữa. Có vòng thì fast sẽ đuổi kịp slow bên trong vòng; không có thì fast gặp <code>null</code>. O(n) thời gian, O(1) bộ nhớ.</li>
+</ol>
+<p class="model">“Tôi mặc định dùng ArrayList vì get O(1) và bộ nhớ liền nhau; LinkedList chèn giữa chỉ O(1) khi đã có sẵn vị trí, còn theo index vẫn O(n). Đảo list dùng ba con trỏ prev/curr/next, O(n) và O(1) bộ nhớ; tìm giữa và phát hiện vòng dùng hai con trỏ chậm/nhanh.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html">Java 21 — ArrayList</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html">Java 21 — LinkedList</a> · code đã chạy thử: <code>content-drafts/probes/LinkedListTasks.java</code></p>
+</details>
+<label class="done-box"><input type="checkbox" data-done="c16"> Đã ôn</label>
+</article>
+</section>
+
+<footer>Lịch ôn trước khi rải CV · Thứ 5–CN sẽ bổ sung dần.</footer>
+</main>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('[data-day]');
+  function show(day) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.day === day;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.dataset.day).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { show(t.dataset.day); history.replaceState(null, '', '#' + t.dataset.day); });
+  });
+  var initial = location.hash.slice(1);
+  if (!document.getElementById(initial) || !initial.match(/^t\d$/)) {
+    initial = new Date() >= new Date('2026-12-02T00:00:00+07:00') ? 't4' : 't3';
+  }
+  show(initial);
+  var key = 'devprep-cv-review';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  document.querySelectorAll('[data-done]').forEach(function (box) {
+    box.checked = !!saved[box.dataset.done];
+    box.addEventListener('change', function () {
+      saved[box.dataset.done] = box.checked;
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body></html>

@@ -44,6 +44,8 @@ Mỗi loại được interviewer hỏi để kiểm tra một năng lực khác
 | 5 | `REQUIRED` và rollback-only | Cơ chế + Thiết kế | Middle | Hổng cơ chế; thiết kế tốt | `UnexpectedRollbackException`, `REQUIRES_NEW` |
 | 6 | N+1 query | Hiệu năng | Middle | Nhận diện ✅; cách sửa còn hổng | Batch fetch, bẫy phân trang |
 | 7 | Tắt open-in-view, `LazyInitializationException` | Cơ chế | Middle | Chưa biết → đã học; câu kiểm tra ✅ | Code `@EntityGraph`, `default_batch_fetch_size` |
+| 8 | JDK proxy và CGLIB, inject theo class | Cơ chế | Middle | Ý 1 ✅; ý 2 chưa biết; ý 3 đúng kết luận, thiếu lý do | Kiểu của JDK proxy; lỗi lúc khởi động; vì sao CGLIB không cứu self-invocation |
+| 9 | Race condition, volatile, lock nhiều instance | Cơ chế + Thiết kế | Middle | Ý 1, 3 ✅; chưa biết đánh đổi synchronized/Atomic; nhầm “nhiều shard → distributed lock” | Bẫy check-then-act với Atomic; khi nào cần distributed lock |
 
 **Thói quen cần sửa:** kết câu bằng “tùy tính năng”. Câu đó chỉ được điểm khi đi kèm tiêu chí: “A khi X, B khi Y”.
 
@@ -56,6 +58,8 @@ Mỗi loại được interviewer hỏi để kiểm tra một năng lực khác
 5. `placeOrder()` (`@Transactional`) gọi `paymentService.charge()` (bean khác, `REQUIRED`) trong `try/catch`; `charge()` ném `RuntimeException`. Đơn hàng có được lưu không? Muốn lỗi thanh toán không làm mất đơn thì sửa thế nào?
 6. `GET /orders` trả 50 đơn kèm `items`, log có 51 câu SQL. Vấn đề gì? Sửa thế nào, đánh đổi gì, đặc biệt khi có phân trang?
 7. Tắt `spring.jpa.open-in-view`, API trả thẳng entity `Order` (có `items` LAZY) bị `LazyInitializationException`. Lỗi ở tầng nào, vì sao trước đây không lỗi? Sửa thế nào, vì sao không đổi sang EAGER?
+8. Spring Boot 3 mặc định: `PaymentServiceImpl implements PaymentService` có `@Transactional`, controller inject theo class `PaymentServiceImpl`. Proxy loại gì, vì sao chạy? Đặt `spring.aop.proxy-target-class=false` thì sao? `retry()` gọi `this.charge()` có transaction không, đổi loại proxy có khác không?
+9. `TicketService` singleton giữ `int remaining = 100` và `volatile boolean soldOut`; 200 request đặt vé cùng lúc. Lỗi gì, volatile giúp gì? Sửa trong một JVM (2 cách, đánh đổi)? 3 instance, số vé ở DB thì sửa thế nào, chỉ `@Transactional` có đủ không?
 
 ---
 
@@ -697,6 +701,145 @@ Câu kiểm tra (biến thể map DTO trong transaction, 50 đơn): “Không l�
 
 ---
 
+### Câu 8. JDK proxy, CGLIB và inject theo class
+
+`Cơ chế` · `Middle` · Buổi 01/12/2026
+
+```java
+public interface PaymentService { void charge(Long orderId); }
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+    @Transactional
+    public void charge(Long orderId) { /* ... */ }
+
+    public void retry(Long id) { this.charge(id); }
+}
+
+@RestController
+class PaymentController {
+    private final PaymentServiceImpl paymentService;   // inject theo CLASS
+    PaymentController(PaymentServiceImpl paymentService) { this.paymentService = paymentService; }
+}
+```
+
+1. Spring Boot 3 mặc định tạo proxy loại gì? Vì sao inject theo class vẫn chạy?
+2. Đặt `spring.aop.proxy-target-class=false` thì khi khởi động chuyện gì xảy ra?
+3. Controller gọi `retry(1L)`: `charge()` có chạy trong transaction không? Đổi loại proxy có thay đổi kết quả không?
+
+#### Kiến thức nền
+
+| | JDK dynamic proxy | CGLIB proxy |
+|---|---|---|
+| Cách tạo | Class mới implement các interface của target | Subclass của class target |
+| Kiểu của proxy | Chỉ các interface (`PaymentService`), **không** phải `PaymentServiceImpl` | Cả class gốc lẫn interface |
+| Giới hạn | Chỉ chặn method khai báo trong interface | Không proxy được class `final`; không advise được method `final`/`private` |
+
+- Spring Framework thuần: có interface → JDK proxy; không có → CGLIB.
+- Spring Boot: `spring.aop.proxy-target-class` mặc định `true` → luôn CGLIB, kể cả khi có interface.
+
+#### Đáp án
+
+1. CGLIB, vì Boot mặc định `proxy-target-class=true`. Proxy là subclass của `PaymentServiceImpl` nên gán được vào biến kiểu `PaymentServiceImpl`.
+2. Boot chuyển sang JDK proxy cho bean có interface. Bean trong context là một `jdk.proxy…$ProxyNN implements PaymentService`, không phải `PaymentServiceImpl`. Inject vào constructor kiểu `PaymentServiceImpl` thất bại **ngay lúc khởi động** (`UnsatisfiedDependencyException`, nguyên nhân `BeanNotOfRequiredTypeException`: bean “expected to be of type PaymentServiceImpl but was actually of type jdk.proxy…”). App không chạy lên. Sửa: inject theo interface.
+3. `charge()` không tự mở transaction: `retry()` không có `@Transactional`, proxy chuyển lời gọi vào target; trong target `this` là object gốc nên `this.charge()` gọi thẳng, không qua interceptor. Đổi loại proxy **không** thay đổi kết quả: proxy nào cũng chỉ chặn lời gọi từ ngoài vào proxy; CGLIB proxy của Spring chuyển lời gọi sang object target riêng chứ không gọi `super`. Nếu caller đã có transaction sẵn thì `charge()` chạy trong transaction đó, nhưng không nhờ annotation của nó. Thêm nữa, với JDK proxy thì `retry()` không có trong interface, inject theo interface sẽ không gọi được `retry()`.
+   Cách sửa: tách `charge()` sang bean khác; đặt `@Transactional` ở `retry()` nếu đúng ranh giới nghiệp vụ; hoặc dùng `TransactionTemplate`.
+
+#### Tự chấm
+
+| Fresher đạt | Middle đạt (thêm) |
+|---|---|
+| Biết Spring dùng proxy cho `@Transactional`; biết self-invocation bỏ qua transaction | Nêu mặc định của Boot; giải thích kiểu của JDK proxy và lỗi lúc khởi động; giải thích vì sao CGLIB cũng không cứu self-invocation; nên inject theo interface |
+
+#### Trả lời mẫu
+
+> “Boot mặc định `proxy-target-class=true` nên dùng CGLIB: proxy là subclass của `PaymentServiceImpl`, nên inject theo class vẫn được. Nếu đặt `false`, Boot dùng JDK proxy vì class có interface; proxy chỉ là một `PaymentService`, không phải `PaymentServiceImpl`, nên lúc khởi động Spring báo `BeanNotOfRequiredTypeException` và app không lên. Vì vậy tôi inject theo interface. Với `retry()` gọi `this.charge()`, lời gọi đã vào target nên `this` là object gốc, không qua proxy, nên `charge()` không tự mở transaction. Đổi loại proxy cũng vậy, vì proxy nào cũng chỉ chặn lời gọi từ bên ngoài. Tôi sửa bằng cách tách `charge()` ra bean khác hoặc đặt transaction ở `retry()`.”
+
+#### Lần trả lời 01/12
+
+- Ý 1: “CGLIB, tạo sub-class kế thừa class nên vẫn chạy” → ✅; chưa nêu lý do Boot chọn CGLIB (`proxy-target-class` mặc định `true`).
+- Ý 2: “Không rõ” → ❌, đã học qua đáp án.
+- Ý 3: “Không, gọi trực tiếp không qua proxy” → ✅ kết luận; ❌ chưa giải thích vì sao đổi loại proxy cũng không cứu được.
+
+**Nguồn:** [Spring Boot — AOP](https://docs.spring.io/spring-boot/reference/features/aop.html) · [Spring — Proxying Mechanisms](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html)
+
+---
+
+## Phần E. Đồng thời trong Java và DB
+
+### Câu 9. Race condition, volatile và lock
+
+`Cơ chế + Thiết kế` · `Middle` · Buổi 01/12/2026
+
+```java
+@Service
+class TicketService {
+    private int remaining = 100;
+    private volatile boolean soldOut = false;
+
+    public boolean book() {
+        if (soldOut) return false;
+        if (remaining > 0) {
+            remaining--;
+            if (remaining == 0) soldOut = true;
+            return true;
+        }
+        return false;
+    }
+}
+```
+
+1. 1 instance, 200 request cùng lúc: lỗi gì? `volatile` giúp gì, không giúp gì?
+2. Sửa trong một JVM: 2 cách và đánh đổi.
+3. 3 instance sau load balancer, số vé ở cột `event.remaining`. Sửa thế nào? Chỉ `@Transactional` có đủ không?
+
+#### Kiến thức nền
+
+- Bean Spring mặc định singleton → field của service dùng chung giữa mọi request thread.
+- `remaining--` gồm đọc → trừ → ghi; `if (remaining > 0)` rồi mới trừ là **check-then-act**. Hai thread chen nhau → bán quá số vé (`remaining` về âm) hoặc mất lần trừ (lost update).
+- **Visibility** (thread khác có thấy giá trị mới không) khác **atomicity** (chuỗi thao tác có chạy liền một khối không). `volatile` chỉ cho visibility và thứ tự (happens-before: ghi volatile xảy ra trước mọi lần đọc sau đó), **không** cho atomicity.
+- Lock JVM (`synchronized`, `ReentrantLock`, Atomic) chỉ có tác dụng trong một process.
+
+#### Đáp án
+
+1. Race condition ở check-then-act và ở `remaining--` → bán quá 100 vé hoặc đếm sai. `volatile soldOut` chỉ đảm bảo khi một thread đặt `true` thì thread khác thấy; nó không làm khối kiểm tra + trừ thành nguyên tử, và `remaining` thậm chí không volatile.
+2. Hai cách trong một JVM:
+
+| | `synchronized` (hoặc `ReentrantLock`) | `AtomicInteger` |
+|---|---|---|
+| Cơ chế | Khóa: mỗi lúc một thread vào khối, thread khác **chờ** (block) | Không khóa, dùng **CAS** (compare-and-set): thử ghi, nếu giá trị đã bị đổi thì đọc lại và **thử lại** |
+| Ưu | Đơn giản; bảo vệ được **nhiều biến cùng lúc** (`remaining` và `soldOut` là một bất biến); dễ đọc | Nhanh khi tranh chấp thấp/vừa; không có thread bị block |
+| Nhược | Tranh chấp cao → thread xếp hàng, giảm throughput; tuyệt đối không giữ lock khi gọi DB/HTTP | Chỉ nguyên tử cho **một biến**; nhiều biến thì không đủ. Tranh chấp rất cao → retry nhiều |
+| Bẫy | Khóa trên object khác nhau thì không chặn nhau | `if (counter.get() > 0) counter.decrementAndGet()` **vẫn race** (vẫn là check-then-act). Phải dùng thao tác có điều kiện: vòng `compareAndSet`, hoặc `getAndUpdate(x -> x > 0 ? x - 1 : x)` rồi kiểm tra giá trị cũ `> 0` (hàm truyền vào phải không có side effect vì có thể chạy lại) |
+
+   Cả hai: dữ liệu nằm trong RAM của một instance, mất khi restart, vô dụng khi chạy nhiều instance.
+3. Nhiều instance dùng chung DB → khóa ở DB, **không cần distributed lock**:
+   - **Ưu tiên: UPDATE nguyên tử có điều kiện:** `UPDATE event SET remaining = remaining - 1 WHERE id = ? AND remaining > 0`, kiểm tra số dòng bị ảnh hưởng = 1 thì đặt được. DB khóa dòng trong lúc UPDATE và kiểm tra điều kiện trên giá trị mới nhất. Một câu SQL, không giữ lock lâu.
+   - **Đọc rồi ghi (khi logic phức tạp hơn một phép trừ):** pessimistic (`SELECT … FOR UPDATE` / `@Lock(PESSIMISTIC_WRITE)`) khi tranh chấp cao; optimistic (`@Version`, bắt exception rồi retry hoặc báo lỗi) khi tranh chấp thấp.
+   - **Chỉ `@Transactional` không đủ:** transaction cho tính all-or-nothing, nhưng ở mức isolation mặc định (MySQL InnoDB: REPEATABLE READ; PostgreSQL: READ COMMITTED), `SELECT` thường không khóa dòng. Hai transaction cùng đọc `remaining = 1`, cùng ghi `0` → lost update.
+   - **Distributed lock (Redis)** dùng khi tài nguyên cần bảo vệ **không** nằm gọn trong một DB có transaction (ví dụ gọi API bên ngoài, file), hoặc muốn chặn trước để giảm tải DB. Có rủi ro lease hết hạn khi GC pause → cần fencing token (xem câu 3). Sharding không đổi kết luận: dòng `event` vẫn nằm trên một shard nên row lock vẫn dùng được.
+   - Middle+: vé “cháy” (flash sale) thì một dòng thành điểm nóng → trừ trước bằng Redis `DECR` hoặc xếp hàng, rồi ghi DB.
+
+#### Tự chấm
+
+| Fresher đạt | Middle đạt (thêm) |
+|---|---|
+| Nhận ra race condition; biết `synchronized` | Tách visibility với atomicity; nêu bẫy check-then-act với Atomic; nói được lock JVM vô dụng khi nhiều instance; chọn UPDATE có điều kiện trước, biết khi nào dùng pessimistic/optimistic; giải thích vì sao `@Transactional` không đủ |
+
+#### Trả lời mẫu
+
+> “Service là singleton nên `remaining` dùng chung. Kiểm tra rồi trừ là check-then-act, hai thread chen nhau sẽ bán quá vé. `volatile` chỉ giúp thread khác thấy giá trị mới, không làm kiểm tra + trừ thành nguyên tử. Trong một JVM tôi dùng `synchronized` nếu bảo vệ nhiều biến, hoặc `AtomicInteger` với thao tác có điều kiện nếu chỉ một biến, nhanh hơn khi tranh chấp vừa. Nhưng chạy 3 instance thì lock JVM vô dụng, tôi đẩy về DB: `UPDATE … SET remaining = remaining - 1 WHERE id = ? AND remaining > 0` rồi kiểm tra số dòng. Chỉ thêm `@Transactional` không đủ vì `SELECT` thường không khóa, vẫn lost update. Logic phức tạp hơn thì dùng `SELECT … FOR UPDATE` hoặc `@Version`.”
+
+#### Lần trả lời 01/12
+
+- Ý 1: race condition do kiểm tra và trừ rời rạc; volatile “ghi vào RAM ngay”, không chặn race → ✅. Diễn đạt chuẩn hơn: volatile đảm bảo **visibility/happens-before**, không nói “ghi RAM” (đó là hình dung phần cứng, dễ bị hỏi vặn).
+- Ý 2: `synchronized`, `AtomicInteger` → ✅ hai cách; ❌ chưa biết đánh đổi; chưa nêu bẫy check-then-act với Atomic.
+- Ý 3: UPDATE thẳng có điều kiện / đọc rồi ghi; `@Transactional` không đủ → ✅. ❌ “nhiều shard thì dùng distributed lock”: số instance hay số shard không quyết định; các instance dùng chung DB nên row lock đủ.
+
+**Nguồn:** [JLS 21 §17.4 Memory Model](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4) · [Java 21 — `java.util.concurrent.atomic` package](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/package-summary.html) · [Java 21 — `AtomicInteger`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html) · [MySQL 8.4 — Consistent Nonlocking Reads](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html) · [PostgreSQL — Read Committed](https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED)
+
+---
+
 ## Phụ lục A. Đọc thêm: Richardson Maturity Model
 
 `Đọc thêm` — ít khi bị hỏi trong phỏng vấn. Hữu ích khi cần đánh giá mức độ REST của một API.
@@ -764,6 +907,9 @@ Câu kiểm tra (biến thể map DTO trong transaction, 50 đơn): “Không l�
 | 7 | Với OSIV, câu lệnh ở pha render chạy auto-commit, giữ connection suốt pha render, dễ gây N+1 | Thứ cấp | Vlad Mihalcea (bài 2016, ví dụ dùng `OpenSessionInViewFilter`) |
 | 7 | `enable_lazy_load_no_trans` mở Session tạm kèm connection và transaction mới cho mỗi lần lazy load; là anti-pattern | Thứ cấp | Vlad Mihalcea (bài 2016) |
 | 7 | Lỗi xảy ra lúc Jackson serialize sau khi controller return | Suy luận | Từ phạm vi EntityManager theo transaction khi tắt OSIV |
+| 8 | Boot mặc định CGLIB; đặt `spring.aop.proxy-target-class=false` để dùng JDK proxy | Nguyên văn | Spring Boot docs: AOP (đọc 01/12/2026) |
+| 8 | Có interface → JDK proxy, không có → CGLIB; khi lời gọi đã tới target, `this.bar()` gọi trên `this`, không qua proxy | Nguyên văn | Spring docs: Proxying Mechanisms (đọc 01/12/2026) |
+| 8 | Inject theo class khi bean là JDK proxy → `BeanNotOfRequiredTypeException` lúc khởi động | Suy luận | Từ kiểu của JDK proxy; tên exception chưa chạy thử để xác nhận |
 
 ### Điểm đã sửa so với lúc trao đổi và bản trước của file
 

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
-const files = ['index.html', 'styles.css', 'app.js', 'notes.js', 'debate.js'];
+const files = ['index.html', 'on-tap.html', 'styles.css', 'app.js', 'notes.js', 'debate.js'];
 const content = fs.readdirSync(path.join(root, 'content')).filter(name => name.endsWith('.js'));
 fs.mkdirSync(path.join(output, 'content'), { recursive: true });
 // Remove only known obsolete generated files; keep the rest of the workspace.

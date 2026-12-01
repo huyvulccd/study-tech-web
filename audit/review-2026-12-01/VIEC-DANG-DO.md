@@ -20,12 +20,33 @@ Câu hỏi cần trả lời trước (xem `SUMMARY.md` §7):
 Đã chốt: làm mờ thông tin công khai ("nền tảng thuê xe ở thị trường nước ngoài, quy mô hàng trăm nghìn tài khoản", tên cột minh họa, bỏ cụm "tài liệu bạn đưa"). Khung nói 90 giây viết lại có sẵn ở `cases-a.md` §4.13, `cases-b.md` §4.12.
 
 ### 2. Bổ sung chủ đề còn thiếu (chưa viết)
-- Môn mới "Hạ tầng & Microservice" (10 bài): `lb-routing`, `gateway-discovery`, `grpc`, `docker-image`, `docker-compose`, `k8s-basics`, `k8s-operations`, `logging-elk`, `metrics-tracing`, `file-storage-cdn` + 2 case đề xuất (K8s deploy, trace booking).
-- Java: `dsa-stack-queue`, `dsa-linked-list` (chèn trước `java-gc`). Code mẫu đã chạy thử: `content-drafts/probes/*.java`.
-- Kafka: 1 câu hot partition.
-- Cách làm: viết nháp `content-drafts/<ten>.js` (`const draft = { target, sources, chapters, cases }`), kiểm bằng `node content-drafts/check-draft.cjs <file>`, rồi ghép vào app: thêm tham số prefix cho `defineStudySubject`, đăng ký trong `app.js` + `index.html`, cập nhật số đếm trong `tests/verify-content.cjs` (Java 20→22 nhóm, 60→66 câu; Kafka 30→31) và README.
-- Đã chốt: người học tự viết từng nhóm nhỏ, chạy effort medium; ưu tiên Docker/K8s và Load balancer trước.
+
+Nguồn đối chiếu (01/12): danh sách chủ đề phỏng vấn người học dán vào chat — Load balancer & routing, JWT/Keycloak/Session, Kafka (kiến trúc, partition, consumer lag, broker, ACK, hot partition, DLQ), Saga & Outbox, Optimistic/Pessimistic lock & Redis lock, Caching, ELK, Docker Compose, N+1, Cloudinary, Index & Partition, K8s, OOP, DSA Stack/Queue/Linked list, Heap/Stack/String pool/tham chiếu, race condition/volatile/transaction, Scaling database & gRPC. Các mục không nằm trong bảng dưới đã có đủ trong app.
+
+**Cách chạy:** mỗi phần dưới đây là **một lượt AI độc lập** (effort medium), chạy được theo bất kỳ thứ tự nào. Ưu tiên: P1 → P2 → P3 → các phần còn lại. Mỗi lượt chỉ làm phần của mình, xong thì đánh dấu `[x]` ở đây.
+
+Quy trình chung mỗi phần:
+1. Đọc `content/study-content.js` và một file môn có sẵn cùng loại để theo đúng cấu trúc (lesson + 3 câu/nhóm: lý thuyết + tình huống, đáp án ngắn, ý Middle, khung nói, câu hỏi thêm Middle+, nguồn chính thức cạnh từng phần).
+2. Viết nháp `content-drafts/<ten>.js` (`const draft = { target, sources, chapters, cases }`), kiểm bằng `node content-drafts/check-draft.cjs <file>`.
+3. Mở nguồn chính thức để đối soát từng nhận định (không viết theo trí nhớ); ghi điều kiện/phiên bản khi nhận định phụ thuộc cấu hình.
+4. Ghép vào app; cập nhật số đếm trong `tests/verify-content.cjs` và bảng ở README; chạy `verify-content` + `verify-debate` phải PASS.
+5. Commit riêng phần đó (không stage `CONTENT-REVIEW.md`, `content/redis*.js` — thay đổi riêng của người học). Push khi người học đồng ý.
+
+Môn mới "Hạ tầng & Microservice" (P1–P4) dùng chung một file `content/infra.js` (+ `content/infra-project.js`); lượt đầu tiên chạy phần này phải tạo môn: thêm tham số prefix cho `defineStudySubject`, đăng ký trong `app.js` + `index.html`, thêm dòng vào `verify-content.cjs` và README. Các lượt sau chỉ thêm chapter.
+
+| | Phần | Nội dung bắt buộc | Đích | Số đếm thêm |
+|---|---|---|---|---|
+| [ ] | **P1. Docker & Compose** | `docker-image`: Dockerfile, layer/cache, multi-stage build cho Spring Boot, image vs container, volume, env. `docker-compose`: service/network/depends_on + healthcheck, chạy app + MySQL + Redis + Kafka local | infra | 2 nhóm / 6 câu |
+| [ ] | **P2. Kubernetes** | `k8s-basics`: Pod, Deployment, ReplicaSet, Service (ClusterIP/NodePort/LoadBalancer), Ingress, ConfigMap/Secret. `k8s-operations`: rolling update/rollback, readiness/liveness probe, resource requests/limits, HPA, graceful shutdown Spring Boot. Case đề xuất: deploy service booking lên K8s | infra | 2 nhóm / 6 câu + 1 case |
+| [ ] | **P3. Load balancer, routing, gateway** | `lb-routing`: L4 vs L7, thuật toán (round robin, least connections, hash), health check, sticky session và vì sao nên tránh, reverse proxy (Nginx). `gateway-discovery`: API Gateway (routing, auth, rate limit), service discovery (client-side vs server-side), so sánh với K8s Service | infra | 2 nhóm / 6 câu |
+| [ ] | **P4. Logging, observability, file storage** | `logging-elk`: ELK/EFK, log có cấu trúc (JSON), correlation/trace id qua MDC. `metrics-tracing`: Actuator/Micrometer/Prometheus, distributed tracing. `file-storage-cdn`: object storage (S3/Cloudinary), upload qua signed URL hay qua server, lưu metadata trong DB, CDN cache/invalidate, biến đổi ảnh. Case đề xuất: trace một request booking qua nhiều service | infra | 3 nhóm / 9 câu + 1 case |
+| [ ] | **P5. gRPC** | `grpc`: Protobuf, HTTP/2, 4 kiểu RPC (unary/streaming), so với REST (khi nào chọn, khó debug, browser), deadline/retry, backward compatibility của schema | infra | 1 nhóm / 3 câu |
+| [ ] | **P6. DSA** | `dsa-stack-queue`, `dsa-linked-list` (chèn trước `java-gc`): tự cài đặt, Big-O, `ArrayDeque` thay `Stack`, `LinkedList` vs `ArrayList` thực tế, bài kinh điển (ngoặc hợp lệ, đảo list, tìm giữa/chu trình). Code mẫu đã chạy thử: `content-drafts/probes/*.java` | java.js | Java 20→22 nhóm, 60→66 câu |
+| [ ] | **P7. Scaling database (sharding)** | Bài `database-sharding`: khi nào cần (sau index/cache/replica/partition), chọn shard key, hash vs range, query/JOIN/transaction qua nhiều shard, chia lại dữ liệu khi thêm node, ID toàn cục. Nối với bài partition/replica sẵn có, không lặp lại | database.js | Database 13→14 nhóm, 39→42 câu |
+| [ ] | **P8. Kafka hot partition** | 1 câu tình huống: key lệch (ví dụ một khách hàng/chi nhánh quá lớn) → một partition quá tải, lag tăng; cách phát hiện (lag theo partition), cách xử lý (đổi/thêm salt vào key và đánh đổi thứ tự, tăng partition và ảnh hưởng đến mapping key) | kafka.js | Kafka 30→31 câu |
+
+Số đếm môn mới sau P1–P5: 10 nhóm / 30 câu / 2 case — kiểm lại khi ghép.
 
 ### 3. Khác
 - `CONTENT-REVIEW.md`, `content/redis*.js`: thay đổi riêng của người học, chưa commit.
-- Ôn phỏng vấn: câu kiểm tra của câu 8 (proxy) chưa trả lời — xem `interview-java-spring/tien-do-on-tap.md`.
+- Ôn phỏng vấn: câu 8 (proxy) đã hỏi 01/12, chờ trả lời; lịch ôn 1 tuần trước khi rải CV — xem `interview-java-spring/tien-do-on-tap.md`.

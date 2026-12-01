@@ -15,6 +15,8 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 | 29/11/2026 | 5 | `REQUIRED` và rollback-only | Cơ chế + Thiết kế | Middle | Hổng cơ chế; thiết kế tốt |
 | 29/11/2026 | 6 | N+1 query | Hiệu năng | Middle | Nhận diện ✅; cách sửa và phân trang còn hổng |
 | 30/11/2026 | 7 | Tắt open-in-view, `LazyInitializationException` | Cơ chế | Middle | Chưa biết → đã học; câu kiểm tra ✅ |
+| 01/12/2026 | 8 | JDK proxy và CGLIB, inject theo class | Cơ chế | Middle | Ý 1 ✅; ý 2 chưa biết; ý 3 đúng kết luận, thiếu lý do |
+| 01/12/2026 | 9 | Race condition, volatile, lock nhiều instance | Cơ chế + Thiết kế | Middle | Ý 1, 3 ✅; chưa biết đánh đổi synchronized/Atomic; nhầm “nhiều shard → distributed lock” |
 
 **Điểm yếu chung:** cơ chế bên trong Spring (proxy, transaction) và công cụ cụ thể của Hibernate. Hay kết bằng “tùy tính năng” mà không nêu tiêu chí. Đi làm ít dùng JPA (30/11): hiểu cơ chế nhanh nhưng chưa quen code `@EntityGraph`, batch fetch.
 
@@ -22,31 +24,36 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 
 ## Câu đang hỏi dở — bắt đầu từ đây
 
-**Câu 8 (nối tiếp self-invocation)** · `Cơ chế` · `Middle`:
+**Câu 10 (kiểm tra lại N+1 + phân trang, điểm hổng của câu 6)** · `Hiệu năng` · `Middle` — đã hỏi 01/12, chờ trả lời. Đã mớm lại kiến thức nền (JOIN FETCH, batch fetch, bẫy phân trang).
 
-> Spring Boot 3, cấu hình mặc định.
+> `GET /orders?page=0&size=20` trả đơn kèm `items` (`@OneToMany` LAZY). Dev sửa N+1 bằng:
 >
 > ```java
-> public interface PaymentService { void charge(Long orderId); }
->
-> @Service
-> public class PaymentServiceImpl implements PaymentService {
->     @Transactional
->     public void charge(Long orderId) { /* ... */ }
-> }
->
-> @RestController
-> class PaymentController {
->     private final PaymentServiceImpl paymentService;   // inject theo CLASS, không theo interface
->     PaymentController(PaymentServiceImpl paymentService) { this.paymentService = paymentService; }
-> }
+> @Query("select o from Order o join fetch o.items")
+> Page<Order> findAllWithItems(Pageable pageable);
 > ```
 >
-> 1. Spring tạo proxy bằng JDK dynamic proxy hay CGLIB? Vì sao inject theo class vẫn chạy?
-> 2. Thêm `spring.aop.proxy-target-class=false` thì khi khởi động chuyện gì xảy ra?
-> 3. Hai loại proxy khác nhau thế nào? Vì sao cả hai đều không cứu được self-invocation?
+> 1. Bảng có 200.000 đơn. Hibernate 6 làm gì với câu này, nguy hiểm ở đâu?
+> 2. Nêu 2 cách sửa vẫn giữ phân trang đúng và không N+1.
 
-## Chủ đề dự kiến tiếp theo
+Sau câu 10: sang lịch T4 (OOP, Heap/Stack, String pool, tham chiếu, DSA).
+
+## Lịch ôn trước khi rải CV (chốt 01/12/2026)
+
+Rải CV tuần 07/12. Ôn **rộng**: mỗi chủ đề phần kiến thức nền gọn (mức Middle) rồi 2–3 câu hay gặp, nhận xét ngắn rồi chuyển. Chủ đề chưa có trên web thì dạy trong chat. Tiếng Anh tạm dừng tuần này.
+
+| Ngày | Chủ đề | Trạng thái |
+|---|---|---|
+| T3 1/12 | Proxy & `@Transactional` (câu 8), N+1, race condition, volatile, transaction | |
+| T4 2/12 | OOP, Heap/Stack, String pool, tham chiếu, DSA Stack/Queue/Linked list | |
+| T5 3/12 | Index, partition, optimistic/pessimistic lock, Redis lock, scaling DB (replica, sharding) | |
+| T6 4/12 | Kafka (kiến trúc, partition, lag, broker, acks, DLQ, hot partition), Saga & Outbox | |
+| T7 5/12 | JWT/Keycloak/Session, Caching, Load balancer, Docker Compose, K8s, ELK, Cloudinary, gRPC | |
+| CN 6/12 | Kể dự án theo CV + phỏng vấn thử tổng hợp 45 phút | |
+
+Song song trước CN: người học trả lời 6 câu về case dự án trong `audit/review-2026-12-01/VIEC-DANG-DO.md` §1.
+
+## Chủ đề dự kiến tiếp theo (lộ trình đào sâu, sau khi rải CV)
 
 Thứ tự gợi ý, ưu tiên các câu hay gặp ở phỏng vấn middle và các điểm còn yếu:
 
