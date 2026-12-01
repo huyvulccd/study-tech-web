@@ -8,6 +8,8 @@ Tài liệu gồm **32 câu hỏi**, mỗi câu có **câu trả lời mẫu và
 
 **Mốc kỹ thuật:** Java 17, Spring Boot 3.x, Spring Framework 6.x, Servlet stack; ví dụ validation dùng `jakarta.validation`. Đây là mốc để học nhất quán, không phải khẳng định phiên bản mới nhất. Phần method validation có ghi riêng hành vi từ Spring Framework 6.1. Các đoạn code là trích đoạn minh họa, không phải ứng dụng hoàn chỉnh đã chạy kiểm thử.
 
+**Liên kết Spring Framework:** trỏ tới tài liệu hiện hành (không ghi version) vì Spring đã gỡ bộ tài liệu 6.2 có version (kiểm tra ngày 01/12/2026). Trang hiện hành có thể mô tả bản mới hơn mốc 6.x; khi đối chiếu, chú ý ghi chú phiên bản trong trang.
+
 ## Cách sử dụng
 
 - Đọc câu hỏi, tự trả lời trong 45–90 giây rồi đối chiếu câu trả lời mẫu.
@@ -179,7 +181,7 @@ Content-Type: application/json
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** `Content-Type` mô tả định dạng của body trong chính thông điệp đang gửi. `Accept` trong request mô tả các định dạng response mà client chấp nhận. Ví dụ, client gửi JSON với `Content-Type: application/json` và muốn nhận JSON với `Accept: application/json`. Trong Spring MVC, `consumes` giới hạn media type đầu vào, còn `produces` giới hạn media type đầu ra của mapping. [Spring MVC: request mapping](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-requestmapping.html).
+**Trả lời mẫu:** `Content-Type` mô tả định dạng của body trong chính thông điệp đang gửi. `Accept` trong request mô tả các định dạng response mà client chấp nhận. Ví dụ, client gửi JSON với `Content-Type: application/json` và muốn nhận JSON với `Accept: application/json`. Trong Spring MVC, `consumes` giới hạn media type đầu vào, còn `produces` giới hạn media type đầu ra của mapping. [Spring MVC: request mapping](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html).
 
 **Đào sâu — 4 ý:**
 
@@ -268,7 +270,7 @@ Ví dụ minh họa, trả với `Content-Type: application/problem+json` và HT
 
 **Mức độ:** Cốt lõi; chi tiết cấu hình là mở rộng.
 
-**Trả lời mẫu:** CORS là cơ chế trình duyệt dùng để quyết định JavaScript ở origin khác có được truy cập response hay không, và với một số request có bước preflight. Origin xét scheme, host và port. Postman không bị ràng buộc như JavaScript trong trình duyệt nên có thể gọi thành công. CSRF là nguy cơ trang khác khiến trình duyệt gửi request ngoài ý muốn kèm thông tin xác thực tự động như cookie. CORS không thay thế biện pháp chống CSRF. [Spring MVC: CORS](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc-cors.html), [Spring Security: CSRF](https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html).
+**Trả lời mẫu:** CORS là cơ chế trình duyệt dùng để quyết định JavaScript ở origin khác có được truy cập response hay không, và với một số request có bước preflight. Origin xét scheme, host và port. Postman không bị ràng buộc như JavaScript trong trình duyệt nên có thể gọi thành công. CSRF là nguy cơ trang khác khiến trình duyệt gửi request ngoài ý muốn kèm thông tin xác thực tự động như cookie. CORS không thay thế biện pháp chống CSRF. [Spring MVC: CORS](https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html), [Spring Security: CSRF](https://docs.spring.io/spring-security/reference/6.5/servlet/exploits/csrf.html).
 
 **Đào sâu — 4 ý:**
 
@@ -300,7 +302,7 @@ Ví dụ minh họa, trả với `Content-Type: application/problem+json` và HT
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** MVC tách trách nhiệm thành Model chứa dữ liệu/trạng thái phục vụ xử lý và hiển thị, View trình bày kết quả, Controller tiếp nhận input và điều phối. Spring MVC là web framework dựa trên Servlet, có thể phục vụ HTML lẫn API trả dữ liệu. Spring Boot hỗ trợ cấu hình và khởi chạy ứng dụng Spring thuận tiện hơn. REST là phong cách kiến trúc API; không nằm cùng cấp khái niệm với Spring Boot. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc.html).
+**Trả lời mẫu:** MVC tách trách nhiệm thành Model chứa dữ liệu/trạng thái phục vụ xử lý và hiển thị, View trình bày kết quả, Controller tiếp nhận input và điều phối. Spring MVC là web framework dựa trên Servlet, có thể phục vụ HTML lẫn API trả dữ liệu. Spring Boot hỗ trợ cấu hình và khởi chạy ứng dụng Spring thuận tiện hơn. REST là phong cách kiến trúc API; không nằm cùng cấp khái niệm với Spring Boot. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html).
 
 **Đào sâu — 4 ý:**
 
@@ -315,7 +317,7 @@ Ví dụ minh họa, trả với `Content-Type: application/problem+json` và HT
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** Servlet container nhận request; filter chain xử lý trước khi request đến `DispatcherServlet`. DispatcherServlet đóng vai trò front controller, dùng `HandlerMapping` để tìm handler và `HandlerAdapter` để thực thi handler tương ứng. Spring chuẩn bị tham số, chuyển đổi/validate dữ liệu rồi gọi controller khi phù hợp. Kết quả được ghi ra body hoặc render qua view tùy kiểu trả về. Khi có lỗi, cơ chế exception resolver có thể chuyển lỗi thành response. [DispatcherServlet](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-servlet.html).
+**Trả lời mẫu:** Servlet container nhận request; filter chain xử lý trước khi request đến `DispatcherServlet`. DispatcherServlet đóng vai trò front controller, dùng `HandlerMapping` để tìm handler và `HandlerAdapter` để thực thi handler tương ứng. Spring chuẩn bị tham số, chuyển đổi/validate dữ liệu rồi gọi controller khi phù hợp. Kết quả được ghi ra body hoặc render qua view tùy kiểu trả về. Khi có lỗi, cơ chế exception resolver có thể chuyển lỗi thành response. [DispatcherServlet](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html).
 
 Sơ đồ rút gọn cho request đồng bộ thành công; các bước có thể kết thúc sớm hoặc chuyển sang xử lý lỗi:
 
@@ -347,7 +349,7 @@ flowchart TD
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** `@Controller` đánh dấu controller; với method trả String trong luồng MVC thông thường, String có thể là tên view. `@RestController` kết hợp `@Controller` và `@ResponseBody`, nên giá trị trả về được xử lý thành response body. Nó không có nghĩa mọi response chắc chắn là JSON: định dạng còn phụ thuộc kiểu dữ liệu, converter và content negotiation. [Spring: @ResponseBody](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-methods/responsebody.html).
+**Trả lời mẫu:** `@Controller` đánh dấu controller; với method trả String trong luồng MVC thông thường, String có thể là tên view. `@RestController` kết hợp `@Controller` và `@ResponseBody`, nên giá trị trả về được xử lý thành response body. Nó không có nghĩa mọi response chắc chắn là JSON: định dạng còn phụ thuộc kiểu dữ liệu, converter và content negotiation. [Spring: @ResponseBody](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responsebody.html).
 
 ```java
 // Bên trong class @Controller:
@@ -376,7 +378,7 @@ public String ping() {
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** `@RequestMapping` khai báo điều kiện chọn handler, có thể gồm path, method, parameter, header và media type. Các annotation như `@GetMapping`, `@PostMapping` là dạng chuyên biệt cho HTTP method. Tôi thường khai báo prefix ở class và path chi tiết ở method để API dễ đọc. [Spring MVC: mapping requests](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-requestmapping.html).
+**Trả lời mẫu:** `@RequestMapping` khai báo điều kiện chọn handler, có thể gồm path, method, parameter, header và media type. Các annotation như `@GetMapping`, `@PostMapping` là dạng chuyên biệt cho HTTP method. Tôi thường khai báo prefix ở class và path chi tiết ở method để API dễ đọc. [Spring MVC: mapping requests](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html).
 
 ```java
 @RestController
@@ -413,7 +415,7 @@ class ProductLookupController {
 | `@RequestHeader("X-Request-ID")` | Đọc một HTTP header |
 | `@RequestPart` | Đọc một phần của multipart, có thể chuyển JSON part thành DTO |
 
-Đối chiếu cơ chế [@RequestBody](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-methods/requestbody.html) và [@ModelAttribute](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-methods/modelattrib-method-args.html).
+Đối chiếu cơ chế [@RequestBody](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html) và [@ModelAttribute](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/modelattrib-method-args.html).
 
 **Đào sâu — 4 ý:**
 
@@ -443,7 +445,7 @@ class ProductLookupController {
 
 **Mức độ:** Cốt lõi; validation groups và method validation là mở rộng.
 
-**Trả lời mẫu:** Tôi đặt constraint trên request DTO, rồi dùng `@Valid @RequestBody` để yêu cầu kiểm tra khi Spring đọc input; ứng dụng cần Bean Validation provider, thường qua starter validation. `@Valid` thuộc Jakarta Validation và hỗ trợ validate object lồng nhau. `@Validated` là annotation của Spring, có thể chỉ định nhóm validation và tham gia method validation tùy vị trí/cấu hình. [Spring MVC: validation](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-validation.html).
+**Trả lời mẫu:** Tôi đặt constraint trên request DTO, rồi dùng `@Valid @RequestBody` để yêu cầu kiểm tra khi Spring đọc input; ứng dụng cần Bean Validation provider, thường qua starter validation. `@Valid` thuộc Jakarta Validation và hỗ trợ validate object lồng nhau. `@Validated` là annotation của Spring, có thể chỉ định nhóm validation và tham gia method validation tùy vị trí/cấu hình. [Spring MVC: validation](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html).
 
 ```java
 // Các import: jakarta.validation.constraints.* và java.math.BigDecimal.
@@ -467,7 +469,7 @@ public record CreateProductRequest(
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** Tôi dùng `@ExceptionHandler` để ánh xạ exception sang response và `@RestControllerAdvice` để chia sẻ cách xử lý cho nhiều controller. Ví dụ `ProductNotFoundException` thành 404, xung đột SKU thành 409, input không hợp lệ thành 400. Spring có `ProblemDetail` và `ResponseEntityExceptionHandler` hỗ trợ xây dựng response lỗi nhất quán. [Spring: error responses](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-ann-rest-exceptions.html).
+**Trả lời mẫu:** Tôi dùng `@ExceptionHandler` để ánh xạ exception sang response và `@RestControllerAdvice` để chia sẻ cách xử lý cho nhiều controller. Ví dụ `ProductNotFoundException` thành 404, xung đột SKU thành 409, input không hợp lệ thành 400. Spring có `ProblemDetail` và `ResponseEntityExceptionHandler` hỗ trợ xây dựng response lỗi nhất quán. [Spring: error responses](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html).
 
 **Đào sâu — 4 ý:**
 
@@ -482,7 +484,7 @@ public record CreateProductRequest(
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** `ResponseEntity<T>` biểu diễn body cùng status và header của HTTP response. Tôi dùng khi cần điều khiển những phần đó, chẳng hạn tạo sản phẩm trả 201 cùng `Location`, hoặc xóa trả 204. Nếu endpoint GET chỉ trả DTO với 200 thì trả trực tiếp DTO cũng đủ, không bắt buộc bọc mọi response. [Spring: ResponseEntity](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-methods/responseentity.html).
+**Trả lời mẫu:** `ResponseEntity<T>` biểu diễn body cùng status và header của HTTP response. Tôi dùng khi cần điều khiển những phần đó, chẳng hạn tạo sản phẩm trả 201 cùng `Location`, hoặc xóa trả 204. Nếu endpoint GET chỉ trả DTO với 200 thì trả trực tiếp DTO cũng đủ, không bắt buộc bọc mọi response. [Spring: ResponseEntity](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html).
 
 ```java
 // product là ProductResponse đã được service tạo thành công.
@@ -511,7 +513,7 @@ return ResponseEntity
 1. **Controller gọi thẳng repository có luôn sai không?** Không phải luật cấm tuyệt đối. Nhưng khi có kiểm tra quyền, tính tiền, transaction hoặc logic dùng lại, service là chỗ phù hợp hơn để tập trung nghiệp vụ.
 2. **Có cần interface cho mọi service không?** Không. Dùng interface khi có lợi ích như nhiều implementation hoặc ranh giới cần tách rõ. Tạo interface chỉ để đủ bộ tên không tự cải thiện thiết kế.
 3. **Một constructor có cần @Autowired không?** Với bean Spring chỉ có một constructor, thường không cần thêm annotation. Các dependency vẫn phải được Spring quản lý hoặc cung cấp phù hợp.
-4. **@Transactional có bảo đảm mọi thao tác bên ngoài cũng rollback không?** Không. Transaction DB không tự thu hồi email đã gửi hoặc API thanh toán đã gọi. Với proxy mặc định, self-invocation cũng là điểm cần lưu ý; fresher chỉ cần nhận biết giới hạn. [Spring: @Transactional và proxy](https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html).
+4. **@Transactional có bảo đảm mọi thao tác bên ngoài cũng rollback không?** Không. Transaction DB không tự thu hồi email đã gửi hoặc API thanh toán đã gọi. Với proxy mặc định, self-invocation cũng là điểm cần lưu ý; fresher chỉ cần nhận biết giới hạn. [Spring: @Transactional và proxy](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html).
 
 **Dễ trả lời sai:** Đưa toàn bộ tính tiền, SQL và xử lý HTTP vào một method controller dài.
 
@@ -519,7 +521,7 @@ return ResponseEntity
 
 **Mức độ:** Mở rộng.
 
-**Trả lời mẫu:** Filter thuộc Servlet, bao quanh phần xử lý downstream theo mapping; interceptor thuộc Spring MVC, làm việc với handler đã được chọn; Spring AOP can thiệp lời gọi method của bean qua proxy. Chọn công cụ theo vị trí cần can thiệp. Ví dụ filter cho xử lý HTTP xuyên suốt, interceptor cho thông tin gắn với handler và AOP cho logging hoặc transaction ở service. [Spring MVC: interception](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-servlet/handlermapping-interceptor.html).
+**Trả lời mẫu:** Filter thuộc Servlet, bao quanh phần xử lý downstream theo mapping; interceptor thuộc Spring MVC, làm việc với handler đã được chọn; Spring AOP can thiệp lời gọi method của bean qua proxy. Chọn công cụ theo vị trí cần can thiệp. Ví dụ filter cho xử lý HTTP xuyên suốt, interceptor cho thông tin gắn với handler và AOP cho logging hoặc transaction ở service. [Spring MVC: interception](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html).
 
 **Đào sâu — 4 ý:**
 
@@ -534,7 +536,7 @@ return ResponseEntity
 
 **Mức độ:** Cốt lõi.
 
-**Trả lời mẫu:** Spring bean mặc định có scope singleton, nghĩa là một instance cho một bean definition trong một container; controller thường cũng vậy. Nhiều request có thể đồng thời sử dụng cùng instance. Vì thế tôi không lưu dữ liệu của request hiện tại, như `currentUserId`, trong field mutable của controller. Dữ liệu riêng từng request nên nằm ở tham số, biến cục bộ hoặc cơ chế scope phù hợp. [Spring: bean scopes](https://docs.spring.io/spring-framework/reference/6.2/core/beans/factory-scopes.html).
+**Trả lời mẫu:** Spring bean mặc định có scope singleton, nghĩa là một instance cho một bean definition trong một container; controller thường cũng vậy. Nhiều request có thể đồng thời sử dụng cùng instance. Vì thế tôi không lưu dữ liệu của request hiện tại, như `currentUserId`, trong field mutable của controller. Dữ liệu riêng từng request nên nằm ở tham số, biến cục bộ hoặc cơ chế scope phù hợp. [Spring: bean scopes](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html).
 
 **Đào sâu — 4 ý:**
 
@@ -549,7 +551,7 @@ return ResponseEntity
 
 **Mức độ:** Cốt lõi với web render HTML; PRG là mở rộng.
 
-**Trả lời mẫu:** Với trang HTML, controller đưa dữ liệu vào `Model` và trả tên view; ViewResolver tìm view phù hợp, chẳng hạn template Thymeleaf. Form thường bind vào DTO qua `@ModelAttribute`; khi validation lỗi, trả lại form và thông tin lỗi. Forward tiếp tục xử lý phía server bằng cùng request; redirect gửi response để client tạo request mới. Sau submit thành công, mô hình Post/Redirect/Get giúp refresh trang không gửi lại POST vừa thực hiện. [Spring: redirect attributes](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-methods/redirecting-passing-data.html).
+**Trả lời mẫu:** Với trang HTML, controller đưa dữ liệu vào `Model` và trả tên view; ViewResolver tìm view phù hợp, chẳng hạn template Thymeleaf. Form thường bind vào DTO qua `@ModelAttribute`; khi validation lỗi, trả lại form và thông tin lỗi. Forward tiếp tục xử lý phía server bằng cùng request; redirect gửi response để client tạo request mới. Sau submit thành công, mô hình Post/Redirect/Get giúp refresh trang không gửi lại POST vừa thực hiện. [Spring: redirect attributes](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/redirecting-passing-data.html).
 
 ```java
 // Bên trong @Controller; ProductForm là DTO của form.
@@ -580,7 +582,7 @@ public String submit(
 
 **Mức độ:** Cốt lõi; lựa chọn test slice là mở rộng.
 
-**Trả lời mẫu:** Gọi trực tiếp Java method hữu ích cho logic thuần nhưng bỏ qua nhiều bước của web framework. MockMvc kiểm thử qua luồng Spring MVC bằng request/response giả lập, nên có thể kiểm tra routing, binding, validation, status, header và JSON. MockMvc không cần mở HTTP server thật, vì vậy không chứng minh cấu hình mạng hoặc reverse proxy hoạt động đúng. [Spring: MockMvc](https://docs.spring.io/spring-framework/reference/6.2/testing/mockmvc.html).
+**Trả lời mẫu:** Gọi trực tiếp Java method hữu ích cho logic thuần nhưng bỏ qua nhiều bước của web framework. MockMvc kiểm thử qua luồng Spring MVC bằng request/response giả lập, nên có thể kiểm tra routing, binding, validation, status, header và JSON. MockMvc không cần mở HTTP server thật, vì vậy không chứng minh cấu hình mạng hoặc reverse proxy hoạt động đúng. [Spring: MockMvc](https://docs.spring.io/spring-framework/reference/testing/mockmvc.html).
 
 **Đào sâu — 4 ý:**
 
@@ -786,5 +788,5 @@ Với intern, ưu tiên nền tảng đúng và khả năng suy luận. Với fr
 Nguồn được dẫn ngay tại các đoạn cần đối chiếu. Những ví dụ thiết kế, tiêu chí ôn và tình huống sản phẩm/đơn hàng là ví dụ tự xây dựng, không phải yêu cầu bắt buộc của Spring hay REST.
 
 - Định dạng patch: [JSON Merge Patch — RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html) và [JSON Patch — RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html).
-- Chi tiết controller: [Spring MVC request mapping](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-requestmapping.html), [validation](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-validation.html) và [MockMvc](https://docs.spring.io/spring-framework/reference/6.2/testing/mockmvc.html).
+- Chi tiết controller: [Spring MVC request mapping](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html), [validation](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html) và [MockMvc](https://docs.spring.io/spring-framework/reference/testing/mockmvc.html).
 - Cách dùng file: sau khi tự trả lời, đọc thêm [báo cáo AI phản biện](./phan-bien-ai.md) để thấy các điểm dễ bị diễn đạt quá mức và những điều đã được hiệu chỉnh.

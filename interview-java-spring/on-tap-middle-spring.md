@@ -43,6 +43,7 @@ Mỗi loại được interviewer hỏi để kiểm tra một năng lực khác
 | 4 | Self-invocation, checked exception | Cơ chế | Middle | Hổng self-invocation; rollback ✅ | Spring AOP proxy |
 | 5 | `REQUIRED` và rollback-only | Cơ chế + Thiết kế | Middle | Hổng cơ chế; thiết kế tốt | `UnexpectedRollbackException`, `REQUIRES_NEW` |
 | 6 | N+1 query | Hiệu năng | Middle | Nhận diện ✅; cách sửa còn hổng | Batch fetch, bẫy phân trang |
+| 7 | Tắt open-in-view, `LazyInitializationException` | Cơ chế | Middle | Chưa biết → đã học; câu kiểm tra ✅ | Code `@EntityGraph`, `default_batch_fetch_size` |
 
 **Thói quen cần sửa:** kết câu bằng “tùy tính năng”. Câu đó chỉ được điểm khi đi kèm tiêu chí: “A khi X, B khi Y”.
 
@@ -54,6 +55,7 @@ Mỗi loại được interviewer hỏi để kiểm tra một năng lực khác
 4. `placeOrder()` (không `@Transactional`) gọi `this.saveOrder()` (có `@Transactional`), bên trong ném `IOException`. Transaction có được tạo không? Nếu có thì có rollback không?
 5. `placeOrder()` (`@Transactional`) gọi `paymentService.charge()` (bean khác, `REQUIRED`) trong `try/catch`; `charge()` ném `RuntimeException`. Đơn hàng có được lưu không? Muốn lỗi thanh toán không làm mất đơn thì sửa thế nào?
 6. `GET /orders` trả 50 đơn kèm `items`, log có 51 câu SQL. Vấn đề gì? Sửa thế nào, đánh đổi gì, đặc biệt khi có phân trang?
+7. Tắt `spring.jpa.open-in-view`, API trả thẳng entity `Order` (có `items` LAZY) bị `LazyInitializationException`. Lỗi ở tầng nào, vì sao trước đây không lỗi? Sửa thế nào, vì sao không đổi sang EAGER?
 
 ---
 
@@ -439,7 +441,7 @@ Transaction silently rolled back because it has been marked as rollback-only
 | Cách | Cơ chế | Đánh đổi |
 |---|---|---|
 | `REQUIRES_NEW` trên `charge()` | Transaction vật lý riêng, connection riêng; lỗi không ảnh hưởng đơn hàng | Tài liệu Spring cảnh báo có thể **cạn connection pool và deadlock**; pool phải lớn hơn số thread đồng thời ít nhất 1. Inner đã commit thì không rollback theo outer |
-| `NESTED` | Savepoint: lỗi thì rollback về savepoint | Chỉ dùng được với JDBC. `JpaTransactionManager` mặc định `nestedTransactionAllowed = false`; savepoint chỉ áp dụng cho JDBC connection, **không** áp dụng cho EntityManager và entity đã cache |
+| `NESTED` | Savepoint: lỗi thì rollback về savepoint | Out-of-the-box chỉ `DataSourceTransactionManager` (JDBC) hỗ trợ. Với `JpaTransactionManager` + Hibernate, gọi NESTED khi đã có transaction sẽ ném `NestedTransactionNotSupportedException`: Spring 6.x (Boot 3) vì `HibernateJpaDialect` không cấp savepoint (*"JpaDialect does not support savepoints"*), Spring 7 vì `nestedTransactionAllowed` mặc định `false`. Kể cả khi chạy được, savepoint chỉ áp cho JDBC connection, **không** cho EntityManager và entity đã cache |
 | `noRollbackFor` | Không đánh dấu rollback-only với exception đó | Che lỗi; hiếm khi đúng |
 
 #### Thiết kế đúng ngoài thực tế
@@ -574,6 +576,127 @@ Chỗ hổng: “set lazy” không phải cách sửa; “dùng IN” đúng h�
 
 ---
 
+### Câu 7. Tắt open-in-view và `LazyInitializationException`
+
+`Cơ chế` · `Middle` · Buổi 30/11/2026
+
+```java
+@Entity
+class Order {
+    @Id Long id;
+    @OneToMany(mappedBy = "order")        // mặc định LAZY
+    private List<OrderItem> items;
+}
+
+@Service
+class OrderService {
+    @Transactional(readOnly = true)
+    public Order findById(Long id) { return orderRepo.findById(id).orElseThrow(); }
+}
+
+@RestController
+class OrderController {
+    @GetMapping("/orders/{id}")
+    public Order get(@PathVariable Long id) { return orderService.findById(id); }  // trả thẳng entity
+}
+```
+
+> Thêm `spring.jpa.open-in-view=false`, gọi `GET /orders/1` thì lỗi `LazyInitializationException: failed to lazily initialize a collection of role: Order.items - could not initialize proxy - no Session`.
+> 1. Vì sao lỗi, ở tầng nào? Vì sao trước khi tắt không lỗi?
+> 2. Sửa thế nào? Vì sao không nên đổi `items` sang `FetchType.EAGER`?
+
+#### Dự đoán sai thường gặp
+
+“Lỗi ở repository hoặc service, vì query thiếu dữ liệu.” Thực tế service và controller đều chạy xong không lỗi.
+
+#### Diễn biến
+
+**Bật open-in-view (mặc định của Spring Boot):** Spring Boot đăng ký `OpenEntityManagerInViewInterceptor`, giữ EntityManager mở từ đầu đến cuối request.
+
+```
+Request vào ─► [mở EntityManager]
+   Service @Transactional ─► SELECT order          (items chưa nạp, chỉ là proxy)
+              ◄─ commit, EntityManager VẪN MỞ
+   Controller return Order
+   Jackson serialize ─► getItems() ─► SELECT items ← chạy ngoài transaction (auto-commit)
+Response ra ─► [đóng EntityManager, nhả connection]
+```
+
+**Tắt open-in-view:** EntityManager chỉ sống trong phạm vi `@Transactional`.
+
+```
+Request vào
+   Service @Transactional ─► SELECT order          (items chưa nạp)
+              ◄─ commit ─► EntityManager ĐÓNG, Order thành detached
+   Controller return Order
+   Jackson serialize ─► getItems() ─► không còn phiên ─► LazyInitializationException
+```
+
+#### Kết quả thực tế
+
+- Lỗi xảy ra **lúc serialize JSON**, sau khi controller đã `return`. Đặt breakpoint trong controller sẽ thấy mọi thứ bình thường.
+- Trước khi tắt không lỗi vì open-in-view **che** vấn đề: query nạp items vẫn chạy, nhưng chạy ở tầng view, ngoài transaction, ở chế độ auto-commit, và giữ connection đến hết lúc render. Với API danh sách, chính chỗ này sinh N+1 (→ Câu 6). Spring Boot cảnh báo lúc khởi động: *“database queries may be performed during view rendering”*.
+
+#### Cách sửa
+
+| Cách | Làm thế nào | Ghi chú |
+|---|---|---|
+| Fetch ngay trong query | `@EntityGraph(attributePaths = "items")` trên method repository, hoặc `JOIN FETCH` | API chi tiết: 1 câu SQL |
+| Map sang DTO trong service | Trong method `@Transactional`, chuyển entity thành DTO; controller trả DTO | Luôn nên làm. Với danh sách phải kết hợp fetch hoặc batch, nếu không sẽ N+1 |
+| DTO projection | Query chọn thẳng cột cần | API chỉ đọc |
+
+```java
+interface OrderRepository extends JpaRepository<Order, Long> {
+    @EntityGraph(attributePaths = "items")
+    Optional<Order> findWithItemsById(Long id);
+}
+
+@Transactional(readOnly = true)
+public OrderDto findById(Long id) {
+    return OrderDto.from(orderRepo.findWithItemsById(id).orElseThrow());
+}
+```
+
+**Không nên:**
+
+- Bật lại open-in-view chỉ để hết lỗi: vấn đề vẫn còn, chỉ bị giấu đi.
+- `hibernate.enable_lazy_load_no_trans=true`: Hibernate mở một Session tạm (kèm connection và transaction mới) cho **mỗi** lần lazy load. Vlad Mihalcea gọi đây là anti-pattern vì nó chỉ chữa triệu chứng.
+
+#### Vì sao không đổi sang EAGER
+
+1. EAGER nằm ở mapping, nên áp cho **mọi** chỗ load `Order`, kể cả chỗ không cần items.
+2. Với JPQL hay `findAll()`, EAGER vẫn bắn secondary select, tức vẫn N+1 (→ Câu 6).
+3. Thêm collection EAGER thứ hai dễ gặp `MultipleBagFetchException` hoặc tích Descartes. Nếu `OrderItem` trỏ ngược `@ManyToOne Order` mà vẫn trả entity ra JSON, Jackson lặp vô hạn.
+4. Gốc vấn đề (trả entity, không khai báo cần nạp gì) không được sửa; lỗi lúc chạy chỉ biến thành chậm âm thầm.
+
+#### Biến thể interviewer hay hỏi tiếp
+
+| Biến thể | Kết quả |
+|---|---|
+| Map sang DTO **trong** method `@Transactional`, trả 50 đơn | Không còn `LazyInitializationException` (phiên còn mở), nhưng **N+1**: 1 + 50 câu SQL |
+| Sửa biến thể trên, không phân trang | `@EntityGraph(attributePaths = "items")` trên method danh sách: còn 1 câu SQL |
+| Sửa biến thể trên, có phân trang | `hibernate.default_batch_fetch_size=50`: còn 2 câu SQL (`… WHERE order_id IN (…)`) |
+| Gọi `getItems()` trong **controller** | Vẫn lỗi: controller nằm ngoài `@Transactional` |
+
+#### Tự chấm
+
+| Fresher đạt | Middle đạt (thêm) |
+|---|---|
+| Biết lỗi do lazy load khi phiên đã đóng; biết dùng `JOIN FETCH` | Chỉ đúng tầng serialize; giải thích open-in-view che lỗi và gây N+1; sửa bằng fetch + DTO; nói được vì sao EAGER và `enable_lazy_load_no_trans` là sai hướng |
+
+#### Trả lời mẫu
+
+> “Lỗi xảy ra lúc Jackson serialize, sau khi controller return. `items` là LAZY; khi service kết thúc transaction thì EntityManager đóng, Order bị detached, Jackson gọi `getItems()` thì không còn phiên để query. Trước đây không lỗi vì open-in-view giữ EntityManager suốt request: query nạp items vẫn chạy nhưng chạy ngầm ở tầng view, ngoài transaction, và gây N+1 với API danh sách. Tôi nạp đủ dữ liệu trong transaction bằng `@EntityGraph` hoặc `JOIN FETCH`, map sang DTO trong service, không trả entity ra controller. Không đổi sang EAGER vì nó áp cho mọi query, vẫn N+1 với JPQL, và chỉ che đi việc API không khai báo cần nạp gì.”
+
+#### Lần trả lời 30/11
+
+Câu chính: “Tôi không biết về cái này” → đã học qua giải thích.
+Câu kiểm tra (biến thể map DTO trong transaction, 50 đơn): “Không lỗi vì vẫn chạy trong transaction, nhưng N+1 vì `from` load 50 lần items. Sửa bằng fetch graph hoặc batch.” → ✅ đúng cả hai ý; còn thiếu cách viết code cụ thể (ghi chú: đi làm ít dùng JPA).
+
+**Nguồn:** [Spring Boot `JpaBaseConfiguration` (3.4.x)](https://github.com/spring-projects/spring-boot/blob/3.4.x/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/orm/jpa/JpaBaseConfiguration.java) · [Vlad Mihalcea — The Open Session in View anti-pattern](https://vladmihalcea.com/the-open-session-in-view-anti-pattern/) · [Vlad Mihalcea — enable_lazy_load_no_trans anti-pattern](https://vladmihalcea.com/the-hibernate-enable_lazy_load_no_trans-anti-pattern/) · [Hibernate User Guide 6.6 — §12.8 Batch fetching](https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html)
+
+---
+
 ## Phụ lục A. Đọc thêm: Richardson Maturity Model
 
 `Đọc thêm` — ít khi bị hỏi trong phỏng vấn. Hữu ích khi cần đánh giá mức độ REST của một API.
@@ -626,7 +749,7 @@ Chỗ hổng: “set lazy” không phải cách sửa; “dùng IN” đúng h�
 | 5 | `REQUIRED`: rollback-only ở scope trong ảnh hưởng scope ngoài; ném `UnexpectedRollbackException` | Nguyên văn | Spring docs: Transaction Propagation |
 | 5 | Thông điệp *“Transaction silently rolled back because it has been marked as rollback-only”* | Nguyên văn | `AbstractPlatformTransactionManager.processCommit()` |
 | 5 | `REQUIRES_NEW` dùng connection riêng; có thể cạn pool và deadlock; pool ≥ số thread + 1 | Nguyên văn | Spring docs: Transaction Propagation |
-| 5 | `JpaTransactionManager`: `nestedTransactionAllowed` mặc định `false`; savepoint không áp dụng cho EntityManager | Nguyên văn | Javadoc |
+| 5 | NESTED với `JpaTransactionManager` + Hibernate mặc định ném `NestedTransactionNotSupportedException`: Spring 6.x vì `HibernateJpaDialect` không cấp savepoint (constructor đặt `nestedTransactionAllowed = true`, trái javadoc 6.1), Spring 7 vì cờ mặc định `false`; savepoint không áp dụng cho EntityManager | Nguyên văn | Source `JpaTransactionManager` nhánh 6.1.x, 6.2.x, main; `HibernateJpaDialect` (đối chiếu lại 01/12/2026) |
 | 5 | Exception từ repository bên trong transaction cũng đánh dấu rollback-only | Suy luận | Cùng cơ chế với `REQUIRED`, vì method repository có `@Transactional` |
 | 6 | JPQL/Criteria không tự JOIN association EAGER; dùng secondary select | Thứ cấp | Vlad Mihalcea |
 | 6 | `@ManyToOne`, `@OneToOne` mặc định EAGER | Thứ cấp | Vlad Mihalcea (chưa đọc đặc tả JPA) |
@@ -637,6 +760,10 @@ Chỗ hổng: “set lazy” không phải cách sửa; “dùng IN” đúng h�
 | 6 | `HHH000104` là mã Hibernate 5 | Thứ cấp | Vlad Mihalcea, Thorben Janssen |
 | 6 | `fail_on_pagination_over_collection_fetch` có từ 5.2.13, mặc định `false` | Nguyên văn | Source `QuerySettings` Hibernate 6.6 |
 | 6 | Cảnh báo open-in-view lúc khởi động | Nguyên văn | Source `JpaBaseConfiguration` Spring Boot 3.4.x |
+| 7 | open-in-view mặc định bật (`matchIfMissing = true`), đăng ký `OpenEntityManagerInViewInterceptor` | Nguyên văn | Source `JpaBaseConfiguration` Spring Boot 3.4.x |
+| 7 | Với OSIV, câu lệnh ở pha render chạy auto-commit, giữ connection suốt pha render, dễ gây N+1 | Thứ cấp | Vlad Mihalcea (bài 2016, ví dụ dùng `OpenSessionInViewFilter`) |
+| 7 | `enable_lazy_load_no_trans` mở Session tạm kèm connection và transaction mới cho mỗi lần lazy load; là anti-pattern | Thứ cấp | Vlad Mihalcea (bài 2016) |
+| 7 | Lỗi xảy ra lúc Jackson serialize sau khi controller return | Suy luận | Từ phạm vi EntityManager theo transaction khi tắt OSIV |
 
 ### Điểm đã sửa so với lúc trao đổi và bản trước của file
 
@@ -649,7 +776,7 @@ Chỗ hổng: “set lazy” không phải cách sửa; “dùng IN” đúng h�
 | 5 | Redisson: lock hết hạn khi GC pause | Thêm watchdog, lease time, `RFencedLock`; tách lock cho hiệu quả và lock cho đúng dữ liệu |
 | 6 | `private`/`final` “suy ra từ CGLIB” | Tài liệu Spring AOP ghi trực tiếp |
 | 7 | `REQUIRES_NEW` chỉ nói cạn pool | Thêm deadlock và khuyến nghị kích thước pool |
-| 8 | `NESTED` với JPA “thường không dùng được” | Ghi chính xác theo javadoc `JpaTransactionManager` |
+| 8 | `NESTED` với JPA “thường không dùng được” | Ghi chính xác theo source. Bản 29/11 ghi “`nestedTransactionAllowed` mặc định `false`” theo javadoc bản hiện hành (Spring 7); 01/12 sửa: ở Spring 6.x cờ này là `true`, lỗi đến từ `HibernateJpaDialect` không cấp savepoint |
 | 9 | Cảnh báo `HHH000104` | Hibernate 6 là `HHH90003004` |
 | 10 | Exception optimistic lock | Ghi rõ quan hệ `ObjectOptimisticLockingFailureException` / `JpaOptimisticLockingFailureException` |
 | 11 | Đổi `List` sang `Set` để tránh `MultipleBagFetchException` (ngầm hiểu là cách sửa) | Ghi rõ đánh đổi: sinh tích Descartes |
