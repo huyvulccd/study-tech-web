@@ -8,6 +8,7 @@ const paths = [
   { topic: 'Redis', title: 'Redis' },
   { topic: 'Keycloak', title: 'Keycloak' },
   { topic: 'Design pattern', title: 'Design pattern' },
+  { topic: 'Hạ tầng & Microservice', title: 'Hạ tầng & Microservice' },
 ];
 const studySubjects = [
   { ...databaseSubject, slug: 'database', project: databaseProject },
@@ -30,6 +31,7 @@ const studySubjects = [
   { ...redisSubject, slug: 'redis', project: redisProject },
   { ...keycloakSubject, slug: 'keycloak', project: keycloakProject },
   { ...patternSubject, slug: 'patterns', project: patternProject },
+  { ...infraSubject, slug: 'infra', project: infraProject },
 ];
 const subjectsByTopic = Object.fromEntries(studySubjects.map(subject => [subject.topic, subject]));
 const studyGroups = studySubjects.flatMap(subject => subject.groups);

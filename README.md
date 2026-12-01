@@ -14,9 +14,12 @@ HTML, CSS và JavaScript thuần. Mở `index.html` trực tiếp, không cần 
 | Web & API | 36 | 108 | 3 | 9 |
 | Keycloak | 13 | 39 | 2 | 6 |
 | Design pattern | 10 | 30 | 3 | 9 |
-| Tổng | 139 | 411 | 23 | 78 |
+| Hạ tầng & Microservice | 6 | 18 | 1 | 3 |
+| Tổng | 145 | 429 | 24 | 81 |
 
 Java Core đã có đủ các nhóm OOP, Collections, concurrency, Java 8+/Stream/Optional và memory/GC; bổ sung generics, equality, exception/resource để giải thích cơ chế liền mạch. GC là bài cuối để học sau. Design pattern tập trung DB/Kafka/Redis, chưa thêm GoF. Keycloak đi từ OAuth2/OIDC → mô hình realm/client/user/role → token/quyền → Spring Security; hai case Keycloak và ba case Java là đề xuất, chưa xác nhận chi tiết triển khai.
+
+Hạ tầng & Microservice (đang làm dần) đã có Docker image/multi-stage, Docker Compose, Kubernetes cơ bản, vận hành K8s (rolling update, probe, resource/JVM, HPA, graceful shutdown), load balancer L4/L7 và API Gateway/service discovery, kèm một case đề xuất deploy lên K8s. Observability, lưu file/CDN và gRPC (P4–P5) chưa viết; môn này tạm được phép dưới 10 nhóm trong test.
 
 Spring là môn riêng, gồm IoC/DI, bean, AOP/proxy, transaction, MVC, Boot, Data JPA/Hibernate và SOLID (DIP có bài riêng). Có bảng đủ 7 propagation và 5 isolation. Ba case Spring là đề xuất dựa trên bối cảnh booking/member/loyalty, không xác nhận annotation/mapping/config production.
 
@@ -24,7 +27,7 @@ Web & API là môn riêng: HTTP/REST, methods/status/headers nối với Control
 
 Riêng Web & API có thêm lộ trình Fresher: 12 bài / 24 khái niệm / 36 câu (24 lý thuyết, 12 tình huống); phần Middle/Middle+ vẫn là 24 bài / 72 câu. Fresher học định nghĩa, lý do, quy tắc và endpoint cơ bản; đáp án dùng mục “Fresher cần nêu”, phần tự kiểm tra và prompt Fresher. Chưa yêu cầu thiết kế phân tán/tuning.
 
-Mỗi chủ đề đóng mặc định. Bên trong giữ tổng quan và lý do tồn tại ngắn gọn trước câu hỏi. Nút **Chi tiết cơ chế** mở popup chứa khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn và bảng lựa chọn. Tổng cộng 327 khái niệm; phần pattern có 10 bảng so sánh.
+Mỗi chủ đề đóng mặc định. Bên trong giữ tổng quan và lý do tồn tại ngắn gọn trước câu hỏi. Nút **Chi tiết cơ chế** mở popup chứa khái niệm với định nghĩa/quy tắc/ví dụ/câu trả lời mẫu, luồng xử lý, giới hạn và bảng lựa chọn. Tổng cộng 348 khái niệm; phần pattern có 10 bảng so sánh.
 
 Redis có 13 ví dụ theo từng bước, dùng chung bối cảnh hệ thống thuê xe. Trong popup, chọn bước để xem ứng dụng làm gì → lệnh Redis → Redis xử lý → kết quả và bảng trạng thái dữ liệu. Quy tắc/khái niệm tham khảo thu gọn bên dưới. Ví dụ là diễn biến minh họa có sẵn, không chạy Redis hoặc xác nhận cấu hình production.
 

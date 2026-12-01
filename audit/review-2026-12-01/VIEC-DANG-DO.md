@@ -36,9 +36,9 @@ Môn mới "Hạ tầng & Microservice" (P1–P4) dùng chung một file `conten
 
 | | Phần | Nội dung bắt buộc | Đích | Số đếm thêm |
 |---|---|---|---|---|
-| [ ] | **P1. Docker & Compose** | `docker-image`: Dockerfile, layer/cache, multi-stage build cho Spring Boot, image vs container, volume, env. `docker-compose`: service/network/depends_on + healthcheck, chạy app + MySQL + Redis + Kafka local | infra | 2 nhóm / 6 câu |
-| [ ] | **P2. Kubernetes** | `k8s-basics`: Pod, Deployment, ReplicaSet, Service (ClusterIP/NodePort/LoadBalancer), Ingress, ConfigMap/Secret. `k8s-operations`: rolling update/rollback, readiness/liveness probe, resource requests/limits, HPA, graceful shutdown Spring Boot. Case đề xuất: deploy service booking lên K8s | infra | 2 nhóm / 6 câu + 1 case |
-| [ ] | **P3. Load balancer, routing, gateway** | `lb-routing`: L4 vs L7, thuật toán (round robin, least connections, hash), health check, sticky session và vì sao nên tránh, reverse proxy (Nginx). `gateway-discovery`: API Gateway (routing, auth, rate limit), service discovery (client-side vs server-side), so sánh với K8s Service | infra | 2 nhóm / 6 câu |
+| [x] | **P1. Docker & Compose** | `docker-image`: Dockerfile, layer/cache, multi-stage build cho Spring Boot, image vs container, volume, env. `docker-compose`: service/network/depends_on + healthcheck, chạy app + MySQL + Redis + Kafka local | infra | 2 nhóm / 6 câu |
+| [x] | **P2. Kubernetes** | `k8s-basics`: Pod, Deployment, ReplicaSet, Service (ClusterIP/NodePort/LoadBalancer), Ingress, ConfigMap/Secret. `k8s-operations`: rolling update/rollback, readiness/liveness probe, resource requests/limits, HPA, graceful shutdown Spring Boot. Case đề xuất: deploy service booking lên K8s | infra | 2 nhóm / 6 câu + 1 case |
+| [x] | **P3. Load balancer, routing, gateway** | `lb-routing`: L4 vs L7, thuật toán (round robin, least connections, hash), health check, sticky session và vì sao nên tránh, reverse proxy (Nginx). `gateway-discovery`: API Gateway (routing, auth, rate limit), service discovery (client-side vs server-side), so sánh với K8s Service | infra | 2 nhóm / 6 câu |
 | [ ] | **P4. Logging, observability, file storage** | `logging-elk`: ELK/EFK, log có cấu trúc (JSON), correlation/trace id qua MDC. `metrics-tracing`: Actuator/Micrometer/Prometheus, distributed tracing. `file-storage-cdn`: object storage (S3/Cloudinary), upload qua signed URL hay qua server, lưu metadata trong DB, CDN cache/invalidate, biến đổi ảnh. Case đề xuất: trace một request booking qua nhiều service | infra | 3 nhóm / 9 câu + 1 case |
 | [ ] | **P5. gRPC** | `grpc`: Protobuf, HTTP/2, 4 kiểu RPC (unary/streaming), so với REST (khi nào chọn, khó debug, browser), deadline/retry, backward compatibility của schema | infra | 1 nhóm / 3 câu |
 | [ ] | **P6. DSA** | `dsa-stack-queue`, `dsa-linked-list` (chèn trước `java-gc`): tự cài đặt, Big-O, `ArrayDeque` thay `Stack`, `LinkedList` vs `ArrayList` thực tế, bài kinh điển (ngoặc hợp lệ, đảo list, tìm giữa/chu trình). Code mẫu đã chạy thử: `content-drafts/probes/*.java` | java.js | Java 20→22 nhóm, 60→66 câu |
@@ -46,6 +46,8 @@ Môn mới "Hạ tầng & Microservice" (P1–P4) dùng chung một file `conten
 | [ ] | **P8. Kafka hot partition** | 1 câu tình huống: key lệch (ví dụ một khách hàng/chi nhánh quá lớn) → một partition quá tải, lag tăng; cách phát hiện (lag theo partition), cách xử lý (đổi/thêm salt vào key và đánh đổi thứ tự, tăng partition và ảnh hưởng đến mapping key) | kafka.js | Kafka 30→31 câu |
 
 Số đếm môn mới sau P1–P5: 10 nhóm / 30 câu / 2 case — kiểm lại khi ghép.
+
+**Đã làm 01/12: P1–P3** → `content/infra.js` (6 nhóm, 18 câu, 21 khái niệm) + `content/infra-project.js` (1 case K8s đề xuất, 3 câu). `defineStudySubject` nhận tham số `prefix`. `verify-content.cjs` tạm cho môn này < 10 nhóm; xong P4–P5 thì bỏ ngoại lệ đó. Nguồn đã đối soát 01/12: Docker (multi-stage, cache, exec form/PID 1), Compose (`service_healthy`, network), K8s (rolling 25%, Secret không mã hóa mặc định, Ingress frozen, probes, OOM/throttle, DNS Service), Nginx (`max_fails`=1, `fail_timeout`=10s), Spring Boot (graceful shutdown bật mặc định, `timeout-per-shutdown-phase`, probes Actuator). Lưu ý: `tests/verify-debate-ui.cjs` fail ở dòng 143 từ trước (HEAD `d3f4456` cũng fail), chưa sửa.
 
 ### 3. Khác
 - `CONTENT-REVIEW.md`, `content/redis*.js`: thay đổi riêng của người học, chưa commit.
