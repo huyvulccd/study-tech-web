@@ -21,6 +21,7 @@ const springSubject = defineStudySubject({
     cache: { title: 'Spring · Cache annotations', url: 'https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html' },
     txListenerApi: { title: 'Spring · TransactionalEventListener API', url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html' },
     restrictedListener: { title: 'Spring 6.1+ · RestrictedTransactionalEventListenerFactory', url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/RestrictedTransactionalEventListenerFactory.html' },
+    bootProps: { title: 'Spring Boot · Common application properties', url: 'https://docs.spring.io/spring-boot/appendix/application-properties/index.html' },
     events: { title: 'Spring · Transaction-bound events', url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html' },
     mvc: { title: 'Spring · DispatcherServlet', url: 'https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html' },
     controller: { title: 'Spring MVC · Annotated controllers', url: 'https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html' },
