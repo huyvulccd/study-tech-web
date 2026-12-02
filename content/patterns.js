@@ -11,6 +11,7 @@ const patternSubject = defineStudySubject({
     idempotent: { title: 'AWS Builders Library · Idempotent APIs', url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/' },
     retry: { title: 'Microsoft · Retry pattern', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/retry' },
     breaker: { title: 'Microsoft · Circuit Breaker', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker' },
+    kafkaProducer: { title: 'Apache Kafka · KafkaProducer API (idempotence)', url: 'https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html' },
     kafkaRetry: { title: 'Spring Kafka · Retry topic pattern', url: 'https://docs.spring.io/spring-kafka/reference/retrytopic/how-the-pattern-works.html' },
     saga: { title: 'AWS · Saga orchestration', url: 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html' },
     compensation: { title: 'Microsoft · Compensating Transaction', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction' },

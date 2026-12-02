@@ -19,7 +19,7 @@ const patternProject = {
         { title: 'Bỏ Outbox nhưng giữ retry consumer có sao?', answer: 'Retry consumer không thấy workload chưa từng vào Kafka. Vẫn có khoảng mất việc trước publish nếu DB và send tách rời.' },
         { title: 'Có Outbox rồi bỏ idempotency được không?', answer: 'Không. Poller có thể phát trùng và Kafka có thể redelivery. Idempotent producer chỉ khử trùng lần retry nội bộ của producer trong một session, không khử được lần poller gửi lại. DB vẫn cần bảo vệ hiệu ứng nghiệp vụ.' },
         { title: 'Đặt Redis dedup trước DB có đơn giản hơn?', answer: 'Nó không atomic với DB. Marker có thể tồn tại khi DB chưa ghi, hoặc mất vì TTL/failover; chỉ dùng như tối ưu nếu DB vẫn giữ tính đúng cuối.' },
-      ], sources: ['outbox', 'inbox', 'kafkaRetry', 'dbTx'],
+      ], sources: ['outbox', 'inbox', 'kafkaRetry', 'kafkaProducer', 'dbTx'],
     },
     {
       ...databaseProject.cases.find(item => item.id === 'database-booking'),
