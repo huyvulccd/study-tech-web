@@ -32,6 +32,8 @@ const webApiSubject = defineStudySubject({
     cookies: { title: 'IETF · HTTP Cookies, RFC 6265 (Secure/HttpOnly; không định nghĩa SameSite)', url: 'https://www.rfc-editor.org/rfc/rfc6265.html' },
     samesite: { title: 'IETF draft · Cookies rfc6265bis (có SameSite, chưa là RFC)', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/' },
     csrfOwasp: { title: 'OWASP · CSRF Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html' },
+    idempotencyDraft: { title: 'IETF httpapi · Idempotency-Key header (Internet-Draft)', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/' },
+    bootProps: { title: 'Spring Boot · Common application properties', url: 'https://docs.spring.io/spring-boot/appendix/application-properties/index.html' },
     idempotency: { title: 'Stripe API · Idempotent request contract example', url: 'https://docs.stripe.com/api/idempotent_requests' },
     paging: { title: 'Google AIP · Pagination design example', url: 'https://google.aip.dev/158' },
     limits: { title: 'IETF · Additional HTTP status codes, RFC 6585', url: 'https://www.rfc-editor.org/rfc/rfc6585.html' },
