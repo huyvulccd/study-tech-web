@@ -64,7 +64,7 @@ localStorage chưa đồng bộ qua thiết bị; cách lưu khi mở file trự
 
 Để thêm môn, khai báo subject, thêm vào `studySubjects`, nạp script trước `app.js`. Mỗi lesson có `overview`, `problem`, `solution`, `concepts`, `workflow`, `tradeoffs`, `sources`; có thể thêm `example` và `comparison`. Concept có định nghĩa, lý do, quy tắc, ví dụ và câu nói phỏng vấn. Question có ID duy nhất, loại, đáp án/ngữ cảnh, ý Middle, hỏi sâu, khung nói và nguồn. Không dùng lại ID giữa môn hoặc case.
 
-Case dùng `status: actual|proposal` để tách việc đã mô tả triển khai với phương án mở rộng. Các số 700.000 user đăng ký, 100.000 member/kỳ, 400.000 lượt ghi DB, 20 member/message giữ đúng ý nghĩa; không suy thành RPS, config hoặc SLA. Không gán tối ưu search/CSV cho Redis/Kafka khi mô tả không nói vậy.
+Case dùng `status: actual|proposal` để tách việc đã mô tả triển khai với phương án mở rộng. Các số quy mô tài khoản (hàng trăm nghìn user đăng ký), 100.000 member/kỳ, 400.000 lượt ghi DB, 20 member/message giữ đúng ý nghĩa; không suy thành RPS, config hoặc SLA. Không gán tối ưu search/CSV cho Redis/Kafka khi mô tả không nói vậy.
 
 ## Quy chuẩn nội dung
 

@@ -7,7 +7,7 @@ const patternProject = {
     {
       ...kafkaProject.cases.find(item => item.id === 'loyalty'),
       id: 'pattern-loyalty', title: 'Loyalty: Outbox + retry + idempotent consumer',
-      basis: 'Các cơ chế đã có trong mô tả loyalty. Ở đây tập trung trách nhiệm và giới hạn của từng pattern; không bổ sung config hay tốc độ batch chưa đo.',
+      basis: 'Các cơ chế đã có trong case loyalty, gồm unique constraint (member_id, period, point_id) làm idempotency. Ở đây tập trung trách nhiệm và giới hạn của từng pattern; không bổ sung config hay tốc độ batch chưa đo.',
       why: 'Outbox bảo vệ ý định phát workload, retry xử lý lỗi tạm thời, idempotency bảo vệ kết quả khi workload được xử lý lại. Không cơ chế nào trong ba phần tự thay hai phần còn lại.',
       implementation: [
         { title: 'Ba cửa sổ lỗi và ba cơ chế', text: 'DB tạo workload nhưng chưa publish → Outbox; consumer lỗi DB tạm thời → rollback và retry; DB đã commit nhưng offset chưa commit → idempotency.', points: ['Outbox vẫn có thể phát trùng.', 'Retry không tự làm operation an toàn.', 'Unique/business key phải bao hiệu ứng thật, gồm cập nhật số dư nếu có.'] },
