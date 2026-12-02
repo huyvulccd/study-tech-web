@@ -26,7 +26,7 @@ const patternProject = {
       id: 'pattern-booking', title: 'Booking: short transaction + logical hold',
       why: 'Chọn pattern theo invariant của user/vehicle và đoạn validation dài. Với dữ liệu cùng DB, giữ điểm phân xử gần nơi ghi đơn giản hơn thêm một Redis lock có lease/failover riêng.',
       implementation: [
-        { title: 'Vì sao tách hai cơ chế', text: 'Row lock bảo vệ việc chuyển quyền trong critical section; hold giữ quyền nghiệp vụ qua đoạn không giữ transaction.', points: ['T1 commit là nhả row lock.', 'T2 kiểm tra hold hiện tại trước khi tạo reservation.', 'Mọi flow conflict phải cùng protocol.'] },
+        { title: 'Vì sao tách hai cơ chế', text: 'Row lock bảo vệ việc chuyển quyền trong critical section; hold giữ quyền nghiệp vụ qua đoạn không giữ transaction.', points: ['T1 commit là nhả row lock.', 'Row lock lấy theo PK/unique index để chỉ khóa đúng hàng user và vehicle.', 'T2 kiểm tra hold hiện tại trước khi tạo reservation.', 'Mọi flow conflict phải cùng protocol.'] },
         { title: 'Vì sao các pattern khác chưa thay thế', text: 'Idempotency chỉ gộp retry cùng thao tác, không phân xử hai user tranh xe. Kafka key chỉ hỗ trợ một luồng có thứ tự trong phạm vi phù hợp. Redis lease không tự ngăn stale holder ghi DB.', points: ['Constraint vẫn hữu ích với rule schema diễn đạt được.', 'Nếu chuyển booking sang command queue thì phải thiết kế trạng thái pending và bảo vệ mọi nguồn ghi; đó là thay kiến trúc.', 'Đừng thêm Saga nếu mọi phần cần atomic đều ở một local DB và không có bước phân tán cần bù.'] },
       ],
       frame: ['Invariant user/vehicle', 'Đoạn validation dài', 'Lock ngắn + hold', 'Lý do chưa thêm coordination khác'],

@@ -22,8 +22,8 @@ const springProject = {
       questions: [
         { title: 'Tách T1/T2 thành hai method @Transactional đã đủ chưa?', answer: 'Chưa. Phải xem proxy call, manager và có transaction ngoài không. Self-invocation có thể bỏ advice; REQUIRED có thể join transaction ngoài làm ranh giới không như kỳ vọng.' },
         { title: 'T1 commit rồi có mất lock bảo vệ xe không?', answer: 'Row lock của T1 kết thúc theo transaction; quyền tạm còn trong logical hold. Mọi flow phải tuân protocol và T2 revalidate, không gọi hold là lock DB giữ qua validation.' },
-        { title: 'Dùng NOT_SUPPORTED bọc HTTP luôn trả connection ngoài chưa?', answer: 'Không. Suspend transaction ngoài không đồng nghĩa tài nguyên ngoài đã được trả pool. Tốt hơn là thiết kế boundary kết thúc transaction trước bước dài khi consistency cho phép, kèm protocol giữa bước.' },
-      ], sources: ['tx', 'proxy', 'propagation', 'rollback'],
+        { title: 'Dùng NOT_SUPPORTED bọc HTTP luôn trả connection ngoài chưa?', answer: 'Không. NOT_SUPPORTED chỉ tạm treo transaction ngoài; connection và row lock mà nó đã lấy vẫn bị giữ cho tới khi nó commit hoặc rollback. Vì vậy bọc lời gọi HTTP bằng NOT_SUPPORTED không giải quyết việc giữ lock qua bước dài. Muốn nhả lock thì transaction trước phải commit thật: lời gọi HTTP nằm ngoài mọi transaction, kèm protocol giữa hai bước (như logical hold).' },
+      ], sources: ['tx', 'proxy', 'propagation', 'propagationApi', 'rollback'],
     },
     {
       id: 'spring-project-member-query', status: 'proposal', title: 'Tìm member: DTO/fetch plan, pagination & persistence lifecycle',
