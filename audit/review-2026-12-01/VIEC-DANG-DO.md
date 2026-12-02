@@ -9,7 +9,7 @@
 ## Còn dở
 
 ### 1. Viết lại case dự án (chờ người học trả lời)
-Finding: CA-K01…K07, CA-D01…D03, CA-P01, CB-S01…S06, CB-J01/J02, CB-W01…W03, CB-K01/K02; CA-R01…R03 nằm trong file Redis đang sửa dở (chưa đụng).
+Finding: CA-K03, CA-K04, CA-K06, CA-K07, CA-D01…D03, CA-P01, CB-S01…S06, CB-J01/J02, CB-W01…W03, CB-K01/K02. CA-R01…R03 đã sửa 01/12 trong `content/redis-project.js` (case `redis-session`: SET xóa TTL/KEEPTTL; volatile-* vẫn loại phiên, tách instance, evicted_keys; failover mất lệnh logout đã OK, WAIT không loại bỏ hoàn toàn). Đối soát lại trên redis.io (EXPIRE, eviction, replication) 01/12. File này vẫn là bản người học đang sửa dở nên **chưa commit**, commit cùng phần Redis của người học. CA-K01, K02, K05 đã sửa 02/12 trong `content/kafka-project.js` (case `loyalty`: vượt max.poll.interval.ms → rebalance, xử lý lại; 1 partition/1 consumer là theo assignment, zombie consumer; InnoDB lock wait timeout chỉ rollback câu lệnh). Đối soát Kafka 4.1 consumer config + KafkaConsumer javadoc, MySQL 8.4 InnoDB error handling.
 Câu hỏi cần trả lời trước (xem `SUMMARY.md` §7):
 1. Chống cấp điểm loyalty trùng: đã có thật hay đề xuất?
 2. Hold hết hạn: giải phóng ngay hay chờ daily batch?
