@@ -17,7 +17,7 @@ const patternProject = {
       spoken: 'Trong loyalty, em giải thích thiết kế bằng ba cửa sổ lỗi. Outbox tránh workload bị mất giữa DB và Kafka. Non-Blocking Retry cho workload lỗi tạm thời được làm lại mà main tiếp tục. Idempotency bảo vệ DB khi message được nhận lại sau commit hoặc phát trùng. Ba cơ chế bổ sung cho nhau; em không dùng từ exactly-once để hứa MySQL không bao giờ bị ghi trùng nếu thiếu business key và transaction đúng.',
       questions: [
         { title: 'Bỏ Outbox nhưng giữ retry consumer có sao?', answer: 'Retry consumer không thấy workload chưa từng vào Kafka. Vẫn có khoảng mất việc trước publish nếu DB và send tách rời.' },
-        { title: 'Có Outbox rồi bỏ idempotency được không?', answer: 'Không. Poller có thể phát trùng và Kafka có thể redelivery. DB vẫn cần bảo vệ hiệu ứng nghiệp vụ.' },
+        { title: 'Có Outbox rồi bỏ idempotency được không?', answer: 'Không. Poller có thể phát trùng và Kafka có thể redelivery. Idempotent producer chỉ khử trùng lần retry nội bộ của producer trong một session, không khử được lần poller gửi lại. DB vẫn cần bảo vệ hiệu ứng nghiệp vụ.' },
         { title: 'Đặt Redis dedup trước DB có đơn giản hơn?', answer: 'Nó không atomic với DB. Marker có thể tồn tại khi DB chưa ghi, hoặc mất vì TTL/failover; chỉ dùng như tối ưu nếu DB vẫn giữ tính đúng cuối.' },
       ], sources: ['outbox', 'inbox', 'kafkaRetry', 'dbTx'],
     },
