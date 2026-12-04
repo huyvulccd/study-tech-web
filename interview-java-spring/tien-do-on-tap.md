@@ -44,14 +44,22 @@ Rải CV tuần 07/12. Ôn **rộng**: mỗi chủ đề phần kiến thức n�
 
 | Ngày | Chủ đề | Trạng thái |
 |---|---|---|
-| T3 1/12 | Proxy & `@Transactional` (câu 8), N+1, race condition, volatile, transaction | |
-| T4 2/12 | OOP, Heap/Stack, String pool, tham chiếu, DSA Stack/Queue/Linked list | |
-| T5 3/12 | Index, partition, optimistic/pessimistic lock, Redis lock, scaling DB (replica, sharding) | |
-| T6 4/12 | Kafka (kiến trúc, partition, lag, broker, acks, DLQ, hot partition), Saga & Outbox | |
-| T7 5/12 | JWT/Keycloak/Session, Caching, Load balancer, Docker Compose, K8s, ELK, Cloudinary, gRPC | |
+| T3 1/12 | Proxy & `@Transactional` (câu 8), N+1, race condition, volatile, transaction | Đã hỏi câu 8, 9; câu 10, 11 chưa hỏi |
+| T4 2/12 | OOP, Heap/Stack, String pool, tham chiếu, DSA Stack/Queue/Linked list | Chưa hỏi (câu 12–16 có trên `on-tap.html`) |
+| T5 3/12 | Index, partition, optimistic/pessimistic lock, Redis lock, scaling DB (replica, sharding) | Chưa hỏi |
+| T6 4/12 | Kafka (kiến trúc, partition, lag, broker, acks, DLQ, hot partition), Saga & Outbox | Chưa hỏi |
+| T7 5/12 | JWT/Keycloak/Session, Caching, Load balancer, Docker Compose, K8s, ELK, Cloudinary, gRPC | Chưa hỏi |
 | CN 6/12 | Kể dự án theo CV + phỏng vấn thử tổng hợp 45 phút | |
 
-Song song trước CN: người học trả lời 6 câu về case dự án trong `audit/review-2026-12-01/VIEC-DANG-DO.md` §1.
+**Đổi lịch (04/12):** người học chưa phỏng vấn thử được từ T4; chỉ rảnh **tối T7 5/12** và **CN 6/12**. Dồn lại như sau, mỗi chủ đề 1–2 câu cốt lõi, có mớm kiến thức trước, nhận xét ngắn rồi chuyển:
+
+| Buổi | Nội dung |
+|---|---|
+| Tối T7 5/12 | Câu 10 (N+1 + Pageable) → câu 11 (readOnly / REQUIRES_NEW) → Java core 2 câu (pass-by-value + String pool, ArrayDeque/LinkedList) → lock & index 2 câu (FOR UPDATE khóa gì, optimistic vs pessimistic) → Kafka + Outbox 2 câu (consumer lag/rebalance, Outbox phát trùng) |
+| CN 6/12 sáng/chiều | JWT/Keycloak/Session, caching, LB/K8s mỗi chủ đề 1 câu → kể 4 case thật (loyalty, đặt xe, tìm member, CSV) theo bản đã sửa trên web |
+| CN 6/12 tối | Phỏng vấn thử tổng hợp 45 phút, không mớm trước; chấm và ghi điểm yếu cần ôn trong tuần rải CV |
+
+6 câu về case dự án: người học đã trả lời 02/12, đã áp dụng vào web.
 
 ## Chủ đề dự kiến tiếp theo (lộ trình đào sâu, sau khi rải CV)
 
