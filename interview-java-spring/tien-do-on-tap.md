@@ -17,6 +17,8 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 | 30/11/2026 | 7 | Tắt open-in-view, `LazyInitializationException` | Cơ chế | Middle | Chưa biết → đã học; câu kiểm tra ✅ |
 | 01/12/2026 | 8 | JDK proxy và CGLIB, inject theo class | Cơ chế | Middle | Ý 1 ✅; ý 2 chưa biết; ý 3 đúng kết luận, thiếu lý do |
 | 01/12/2026 | 9 | Race condition, volatile, lock nhiều instance | Cơ chế + Thiết kế | Middle | Ý 1, 3 ✅; chưa biết đánh đổi synchronized/Atomic; nhầm “nhiều shard → distributed lock” |
+| 06/12/2026 | 10 | N+1 + Pageable với JOIN FETCH collection | Hiệu năng | Middle | Ý 1 ✅ (đọc hết vào RAM → OOM; chưa nêu cảnh báo HHH90003004); cách batch fetch ✅; tưởng @EntityGraph sửa được → sai, EntityGraph cũng là fetch join → đã dạy cách 2 bước |
+| 06/12/2026 | 11 | REQUIRES_NEW cạn pool, readOnly | Cơ chế | Middle | Ý 1: biết cần 20 connection, chưa gọi được là deadlock ở pool (timeout 30s); cách “chung transaction” ✅ nhưng chưa nêu đánh đổi; “nâng pool” thiếu công thức. Ý 2: đúng bỏ dirty checking, nhầm “Spring” với Hibernate; chưa biết setReadOnly làm MySQL từ chối UPDATE |
 
 **Điểm yếu chung:** cơ chế bên trong Spring (proxy, transaction) và công cụ cụ thể của Hibernate. Hay kết bằng “tùy tính năng” mà không nêu tiêu chí. Đi làm ít dùng JPA (30/11): hiểu cơ chế nhanh nhưng chưa quen code `@EntityGraph`, batch fetch.
 
@@ -24,19 +26,7 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 
 ## Câu đang hỏi dở — bắt đầu từ đây
 
-**Câu 10 (kiểm tra lại N+1 + phân trang, điểm hổng của câu 6)** · `Hiệu năng` · `Middle` — đã hỏi 01/12, chờ trả lời. Đã mớm lại kiến thức nền (JOIN FETCH, batch fetch, bẫy phân trang).
-
-> `GET /orders?page=0&size=20` trả đơn kèm `items` (`@OneToMany` LAZY). Dev sửa N+1 bằng:
->
-> ```java
-> @Query("select o from Order o join fetch o.items")
-> Page<Order> findAllWithItems(Pageable pageable);
-> ```
->
-> 1. Bảng có 200.000 đơn. Hibernate 6 làm gì với câu này, nguy hiểm ở đâu?
-> 2. Nêu 2 cách sửa vẫn giữ phân trang đúng và không N+1.
-
-Sau câu 10: sang lịch T4 (OOP, Heap/Stack, String pool, tham chiếu, DSA).
+**Câu 13+14 (String pool, pass-by-value)** · `Cơ chế` · `Middle` — hỏi 06/12, chờ trả lời. Đề và đáp án: `on-tap.html` tab T4. Sau đó: ArrayDeque/LinkedList → lock & index 2 câu → Kafka + Outbox 2 câu.
 
 ## Lịch ôn trước khi rải CV (chốt 01/12/2026)
 
