@@ -19,14 +19,45 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 | 01/12/2026 | 9 | Race condition, volatile, lock nhiều instance | Cơ chế + Thiết kế | Middle | Ý 1, 3 ✅; chưa biết đánh đổi synchronized/Atomic; nhầm “nhiều shard → distributed lock” |
 | 06/12/2026 | 10 | N+1 + Pageable với JOIN FETCH collection | Hiệu năng | Middle | Ý 1 ✅ (đọc hết vào RAM → OOM; chưa nêu cảnh báo HHH90003004); cách batch fetch ✅; tưởng @EntityGraph sửa được → sai, EntityGraph cũng là fetch join → đã dạy cách 2 bước |
 | 06/12/2026 | 11 | REQUIRES_NEW cạn pool, readOnly | Cơ chế | Middle | Ý 1: biết cần 20 connection, chưa gọi được là deadlock ở pool (timeout 30s); cách “chung transaction” ✅ nhưng chưa nêu đánh đổi; “nâng pool” thiếu công thức. Ý 2: đúng bỏ dirty checking, nhầm “Spring” với Hibernate; chưa biết setReadOnly làm MySQL từ chối UPDATE |
+| 06/12/2026 | 13+14 | String pool, pass-by-value, Integer cache | Cơ chế | Middle | (1)(2)(3) ✅ nhưng giải thích (3) sai cơ chế (nghĩ là tra pool lúc chạy, thực ra compiler gộp hằng số); (4) sai: nghĩ nối với biến vẫn vào pool; (5) bỏ sót; (6)(7)(8) ✅; swap ✅ (nên nói “truyền tham trị bản sao địa chỉ”, không phải “vì là reference”) |
+| 06/12/2026 | 15+16 | Stack/ArrayDeque, kiểm tra ngoặc, LinkedList chèn giữa (code review) | Code + Khái niệm | Middle | Ý 1 ✅ (thiếu: Stack lộ method Vector phá LIFO); ý 2 không viết code, O(n) ✅, viết O(2n) (chưa bỏ hằng số); ý 3 hiểu đúng “tìm vị trí mới là O(n)” nhưng tính sai: get(i) trong vòng lặp → O(n³); ListIterator vẫn O(n²), cách đúng là sort O(n log n) hoặc ORDER BY. Góp ý: câu hỏi phải có ngữ cảnh code/tình huống |
+| 06/12/2026 | 17 | FOR UPDATE không index; optimistic cho form sửa giá | Thiết kế + Cơ chế | Middle | Ý 1 ✅ (khóa hàng bị quét → nghẽn, timeout; sửa bằng index) — thiếu: nên là UNIQUE index (chỉ khóa 1 bản ghi, không gap), lỗi 1205 sau 50s, kiểm bằng EXPLAIN. Ý 2 ✅ chọn optimistic + 409 — thiếu minh họa @Version và điểm then chốt: version phải đi theo form về client và so khi lưu |
+| 06/12/2026 | 18 | Index: DATE() trên cột, thứ tự cột, đọc EXPLAIN | Hiệu năng | Middle | Ý 1 ✅ (ngắn); ý 2 đúng hướng nhưng không viết điều kiện (BETWEEN có bẫy, nên >= và <), không nói thứ tự cột cụ thể (status, pickup_time); functional index ✅ là phương án phụ; ý 3: nhầm type index là tốt (phải là range), nhầm Using index (query không covering), thiếu “không còn Using filesort” |
+| 06/12/2026 | 19 | Kafka lag + rebalance lặp do poll quá max.poll.interval | Vận hành + Cơ chế | Middle | Ý 1 đúng cơ chế; không tính được vì dữ kiện nằm rải (500 ở mớm kiến thức, 3s ở đề) — lỗi cách ra đề; ý 2: đề không nêu cơ chế chống trùng, người học đáp event_id (hợp lệ chung), cơ chế thật của dự án là unique (member_id, period, point_id) — cần nhớ khi kể dự án; ý 3 chưa biết (max.poll.records, công thức, thêm consumer quá số partition thì ngồi không). Hổng: concurrency trong Spring Kafka = số KafkaConsumer trong 1 JVM |
+| 06/12/2026 | 20 | Dual write, Outbox gửi trùng, 2 poller | Thiết kế + Cơ chế | Middle | Ý 1 ✅ cả hai kịch bản (mất workload, message ma); ý 2: biết gửi lại ✅ nhưng sai: tưởng enable.idempotence chặn được (chỉ trong 1 phiên producer); ý 3 đúng hướng “lock” nhưng chưa nêu FOR UPDATE SKIP LOCKED / claim, chưa nói lock chỉ giữ trong transaction |
 
 **Điểm yếu chung:** cơ chế bên trong Spring (proxy, transaction) và công cụ cụ thể của Hibernate. Hay kết bằng “tùy tính năng” mà không nêu tiêu chí. Đi làm ít dùng JPA (30/11): hiểu cơ chế nhanh nhưng chưa quen code `@EntityGraph`, batch fetch.
 
 **Cần hỏi người học:** công ty truy cập DB bằng gì (MyBatis, JDBC, jOOQ…) để chọn câu sát CV.
 
+## Phỏng vấn thật 08/12/2026
+
+Nhà tuyển dụng hỏi mỗi chủ đề 3 câu: SQL tuning, Gateway, đa luồng, Collection, Microservices + pattern, JWT/authentication, Bean lifecycle. Bộ ôn 21 câu dự đoán nằm ở [on-tap-7-chu-de-08-12.md](./on-tap-7-chu-de-08-12.md). Câu thật đã ghi vào bảng cuối file đó; đa luồng là phần không trả lời được. Trang ôn HTML (8 chủ đề, bài nói 1–2 phút, 88 flashcard, quiz): [on-tap-08-12/index.html](./on-tap-08-12/index.html). Phần Car Sharing của mục Authenticator còn chỗ `[điền]`.
+
 ## Câu đang hỏi dở — bắt đầu từ đây
 
-**Câu 13+14 (String pool, pass-by-value)** · `Cơ chế` · `Middle` — hỏi 06/12, chờ trả lời. Đề và đáp án: `on-tap.html` tab T4. Sau đó: ArrayDeque/LinkedList → lock & index 2 câu → Kafka + Outbox 2 câu.
+**06/12 tối: người học xin học 1:1 sâu Redis + Kafka** (câu 21 JWT tạm gác, quay lại sau). Mỗi bài: dạy một khối → 2–3 câu kiểm tra có ngữ cảnh, đủ dữ kiện trong đề → chấm → dừng chờ hỏi thêm.
+
+| Bài | Nội dung | Trạng thái |
+|---|---|---|
+| K1 | Log lưu trên đĩa (segment, index, retention) · replication, ISR, high watermark · acks + min.insync.replicas · unclean election · KRaft | Đang học |
+| K2 | Producer: batching (linger.ms, batch.size), partitioner & key, retry, idempotence, thứ tự với max.in.flight | |
+| K3 | Consumer group: poll loop, heartbeat, rebalance (eager / cooperative / giao thức mới Kafka 4.0), static membership | |
+| K4 | Offset & commit, at-least/at-most/exactly-once, transaction Kafka, idempotent consumer | |
+| K5 | Spring Kafka: container, concurrency, AckMode, DefaultErrorHandler, retry topic & DLT | |
+| K6 | Vận hành: lag, hot partition, chọn số partition, compaction, replay | |
+| R1 | Redis single-thread event loop, kiểu dữ liệu & encoding, độ phức tạp lệnh | |
+| R2 | TTL & cách xóa key hết hạn, eviction (maxmemory-policy) | |
+| R3 | Bền dữ liệu: RDB, AOF, fsync | |
+| R4 | Replication, Sentinel, Cluster (hash slot, MOVED/ASK) | |
+| R5 | Cache patterns: cache-aside, stampede, penetration, avalanche, nhất quán với DB | |
+| R6 | Distributed lock: SET NX PX, token, Lua unlock, fencing, tranh luận Redlock | |
+| R7 | Pub/Sub vs Streams, consumer group của Streams | |
+| R8 | Hiệu năng: big key, hot key, SCAN, pipeline, slowlog | |
+
+**Câu 21 (JWT mất điện thoại: access token còn hạn, chặn ngay, refresh token rotation)** · `Bảo mật + Thiết kế` · `Middle` — hỏi 06/12; người học quên chủ đề, đang đọc web trước khi trả lời (Keycloak › ba loại token, JWT & kiểm tra token, Session/refresh/logout/thu hồi; Redis › Session đăng nhập, câu redis-jwt-revoke).
+
+**Tiếp theo:** phần còn lại của khối CN (JWT/Keycloak, cache, LB/K8s, kể dự án, mock 45 phút). Chỉ hỏi khi người học bảo “tiếp”.
 
 ## Lịch ôn trước khi rải CV (chốt 01/12/2026)
 

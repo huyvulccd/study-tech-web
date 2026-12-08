@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn phỏng vấn Java Middle (08/12/2026)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn phỏng vấn Java Middle</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: hashset, deadlock, lb://…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#quick">⚡ Ôn nhanh: 8 bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+</nav>
+
+<main>
+
+<!-- ============================================================ -->
+<section id="quick" class="quick topic-like">
+  <h2>⚡ Ôn nhanh: 8 bài nói 1–2 phút</h2>
+  <p>Đọc to từng bài trước giờ phỏng vấn. Đừng học thuộc từng chữ: nhớ <b>từ khóa</b> rồi tự nói bằng lời của mình. Nói chậm, mỗi ý một câu, và kết bằng một ví dụ từ dự án.</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="sql">
+<h2>1. SQL tuning</h2>
+<div class="asked">Họ hỏi: "Có bao nhiêu cách tối ưu SQL? Trình bày chi tiết."</div>
+
+<div class="say">
+<p>"Theo em, tối ưu SQL có thể chia thành 6 nhóm cách, làm theo thứ tự từ rẻ đến đắt.</p>
+<p>Đầu tiên là <b>đo trước khi sửa</b>. Em dùng slow query log để tìm query chậm, rồi chạy EXPLAIN hoặc EXPLAIN ANALYZE để xem query có dùng index không, quét bao nhiêu dòng, có bị filesort hay tạo bảng tạm không.</p>
+<p>Thứ hai là <b>index</b>: tạo composite index đúng thứ tự, cột so sánh bằng đặt trước, cột so sánh khoảng đặt sau; dùng covering index để khỏi phải đọc lại bảng; và xóa index thừa vì index làm chậm thao tác ghi.</p>
+<p>Thứ ba là <b>viết lại query</b>: không bọc hàm lên cột trong WHERE, tránh ép kiểu ngầm, chỉ SELECT những cột cần, và phân trang sâu thì dùng keyset thay cho OFFSET.</p>
+<p>Thứ tư là <b>tầng ứng dụng</b>: bỏ N+1 query, gom insert/update theo batch, và cache những dữ liệu đọc nhiều.</p>
+<p>Thứ năm là <b>thiết kế dữ liệu</b>: chọn kiểu dữ liệu gọn, dùng bảng tổng hợp, partition theo thời gian, và chuyển dữ liệu cũ sang kho lưu trữ.</p>
+<p>Cuối cùng là <b>hạ tầng</b>: chỉnh buffer pool, connection pool, thêm read replica.</p>
+<p>Trong dự án, em từng tối ưu màn search member trên 700 nghìn bản ghi từ khoảng 4 phút xuống 0.5 giây. Nguyên nhân là index có cột bị bọc hàm <code>DATE()</code> nên query không dùng được, em sửa lại index. Em cũng tối ưu xử lý file CSV từ 3 phút xuống dưới 10 giây bằng cách gom batch và chia nhỏ để không vượt giới hạn tham số của DB."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Đo → Index → Viết lại query → Ứng dụng → Thiết kế dữ liệu → Hạ tầng · chuyện 4 phút → 0.5s · chuyện CSV</div>
+
+<h3>Nhóm 1: Đo và chẩn đoán</h3>
+<details class="block"><summary>Tìm query chậm ở đâu?</summary><div class="body">
+<ul>
+<li><b>Slow query log</b>: <code>slow_query_log=ON</code>, <code>long_query_time=1</code> (giây). Có thể bật thêm <code>log_queries_not_using_indexes</code>.</li>
+<li><b>Performance Schema / sys schema</b>: view <code>sys.statement_analysis</code> xếp các câu query theo tổng thời gian chạy.</li>
+<li><b>Từ ứng dụng</b>: APM, log thời gian chạy query, log SQL của Hibernate (chỉ bật ở môi trường dev).</li>
+</ul>
+<p>Nguyên tắc: <b>sửa query tốn nhiều tổng thời gian nhất</b> (thời gian mỗi lần × số lần gọi), không nhất thiết là query chậm nhất một lần.</p>
+</div></details>
+
+<details class="block"><summary>Đọc EXPLAIN / EXPLAIN ANALYZE</summary><div class="body">
+<table>
+<tr><th>Cột</th><th>Ý nghĩa</th><th>Cần để ý</th></tr>
+<tr><td><code>type</code></td><td>Cách truy cập bảng</td><td>Tốt → xấu: <code>const</code> &gt; <code>eq_ref</code> &gt; <code>ref</code> &gt; <code>range</code> &gt; <code>index</code> (quét <b>toàn bộ</b> index) &gt; <code>ALL</code> (quét toàn bảng)</td></tr>
+<tr><td><code>possible_keys</code> / <code>key</code></td><td>Index có thể dùng / index thực sự được chọn</td><td><code>key</code> = NULL thì không dùng index nào</td></tr>
+<tr><td><code>key_len</code></td><td>Số byte của index được dùng</td><td>Cho biết composite index được dùng tới cột thứ mấy</td></tr>
+<tr><td><code>rows</code> × <code>filtered</code></td><td>Số dòng ước lượng phải đọc × % còn lại sau khi lọc</td><td>Đọc nhiều mà giữ lại ít thì index chưa đủ chọn lọc</td></tr>
+<tr><td><code>Extra</code></td><td>Thông tin thêm</td><td>Xấu: <code>Using filesort</code>, <code>Using temporary</code>. Tốt: <code>Using index</code> (covering index), <code>Using index condition</code> (ICP)</td></tr>
+</table>
+<ul>
+<li><code>EXPLAIN</code> chỉ là <b>ước lượng</b>. <code>EXPLAIN ANALYZE</code> (MySQL 8.0.18+) <b>chạy thật</b> và cho thời gian, số dòng thật của từng bước. Cẩn thận: chạy với UPDATE/DELETE là sửa dữ liệu thật.</li>
+<li>Lệch lớn giữa số dòng ước lượng và số dòng thật thường do thống kê index cũ → <code>ANALYZE TABLE</code>.</li>
+</ul>
+</div></details>
+
+<h3>Nhóm 2: Index</h3>
+<details class="block"><summary>Index trong InnoDB hoạt động thế nào?</summary><div class="body">
+<ul>
+<li>Cấu trúc là <b>B+Tree</b>: cây cân bằng, dữ liệu nằm ở lá, các lá nối với nhau nên quét theo khoảng nhanh.</li>
+<li><b>Clustered index</b> = primary key. Lá của nó chứa <b>cả dòng dữ liệu</b>, mỗi bảng có đúng một.</li>
+<li><b>Secondary index</b>: lá chỉ chứa giá trị cột index + <b>primary key</b>. Nếu cần thêm cột khác thì phải tra lại clustered index theo PK (đọc lại bảng). Với nhiều dòng, việc này là rất nhiều lần đọc ngẫu nhiên.</li>
+<li>PK nên ngắn và tăng dần. UUID ngẫu nhiên làm dữ liệu chèn rải khắp cây nên dễ bị tách trang (page split), và mọi secondary index đều to hơn vì phải chứa PK.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Composite index: thứ tự cột và leftmost prefix</summary><div class="body">
+<ul>
+<li>Với <code>INDEX(a, b, c)</code>: điều kiện trên <code>a</code>, <code>a,b</code>, <code>a,b,c</code> đều dùng được index. Chỉ có <code>b</code> hoặc <code>c</code> thì không (vì thiếu cột đầu).</li>
+<li><b>Cột so sánh bằng (<code>=</code>, <code>IN</code>) đặt trước, cột so sánh khoảng (<code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>LIKE 'x%'</code>) đặt cuối.</b> Sau cột đầu tiên dùng so sánh khoảng, các cột phía sau không còn dùng để nhảy thẳng tới dữ liệu được nữa.</li>
+<li>Nếu thứ tự index khớp với <code>ORDER BY</code> (sau phần so sánh bằng) thì bỏ được <code>Using filesort</code>.</li>
+<li>Nên đặt cột <b>chọn lọc cao</b> lên trước khi có thể. Cột ít giá trị khác nhau (giới tính, trạng thái) đứng một mình thì hầu như vô dụng.</li>
+</ul>
+<pre><code>-- Query
+WHERE status = 'ACTIVE' AND plan_type = 2
+  AND created_at &gt;= '2026-01-01' AND created_at &lt; '2026-02-01'
+ORDER BY created_at DESC LIMIT 50;
+
+-- Index phù hợp: so sánh bằng trước, so sánh khoảng (cũng là cột ORDER BY) ở cuối
+CREATE INDEX idx_member_search ON member(status, plan_type, created_at);</code></pre>
+</div></details>
+
+<details class="block"><summary>Covering index, ICP, prefix index, invisible index</summary><div class="body">
+<ul>
+<li><b>Covering index</b>: index chứa đủ mọi cột mà query cần, nên không phải quay lại đọc bảng (<code>Extra: Using index</code>).</li>
+<li><b>Index Condition Pushdown (ICP)</b>: các điều kiện trên cột thuộc index được kiểm tra ngay trong index, trước khi đọc dòng đầy đủ (<code>Using index condition</code>).</li>
+<li><b>Prefix index</b> cho VARCHAR dài: <code>INDEX(email(20))</code>. Nhỏ hơn, nhưng không dùng làm covering index được.</li>
+<li><b>Invisible index</b> (MySQL 8): <code>ALTER TABLE t ALTER INDEX idx INVISIBLE</code>. Optimizer bỏ qua index nhưng vẫn cập nhật nó, nên thử "xóa index" an toàn, bật lại ngay được.</li>
+<li><b>Functional index</b> (MySQL 8.0.13+): <code>INDEX((DATE(created_at)))</code>. Chỉ được dùng khi query viết <b>đúng biểu thức đó</b>. Đây chính là bài học trong dự án của bạn.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Index nhiều có hại gì?</summary><div class="body">
+<ul>
+<li>Mỗi INSERT/UPDATE/DELETE phải cập nhật thêm tất cả các index → ghi chậm hơn.</li>
+<li>Tốn đĩa và tốn chỗ trong buffer pool.</li>
+<li>Index trùng phần đầu (<code>(a)</code> và <code>(a,b)</code>) thì <code>(a)</code> là thừa.</li>
+<li>Thêm index trên bảng lớn ở production: InnoDB hỗ trợ online DDL (<code>ALGORITHM=INPLACE, LOCK=NONE</code>), vẫn ghi được trong lúc build. Dù vậy nên chạy ngoài giờ cao điểm.</li>
+</ul>
+</div></details>
+
+<h3>Nhóm 3: Viết lại query</h3>
+<details class="block"><summary>Những cách viết làm index vô dụng (và cách sửa)</summary><div class="body">
+<table>
+<tr><th>Viết sai</th><th>Vì sao</th><th>Sửa</th></tr>
+<tr><td><code>WHERE DATE(created_at) = '2026-12-08'</code></td><td>Bọc hàm lên cột</td><td><code>created_at &gt;= '2026-12-08' AND created_at &lt; '2026-12-09'</code></td></tr>
+<tr><td><code>WHERE YEAR(d) = 2026</code>, <code>WHERE price*2 &gt; 100</code></td><td>Có phép tính trên cột</td><td>Chuyển phép tính sang vế hằng số</td></tr>
+<tr><td><code>WHERE phone = 971119202</code> (cột VARCHAR)</td><td>Ép kiểu ngầm từng dòng</td><td><code>phone = '0971119202'</code>, cùng kiểu dữ liệu</td></tr>
+<tr><td><code>WHERE name LIKE '%vu'</code></td><td>Wildcard ở đầu</td><td><code>LIKE 'vu%'</code>, hoặc full-text index / Elasticsearch</td></tr>
+<tr><td><code>WHERE a = 1 OR b = 2</code></td><td>OR giữa hai cột khác nhau</td><td><code>UNION ALL</code> hai query (mỗi nhánh dùng index riêng); MySQL đôi khi tự dùng index merge</td></tr>
+<tr><td>JOIN hai cột khác kiểu hoặc khác collation</td><td>Phải chuyển đổi nên không dùng được index</td><td>Thống nhất kiểu và collation</td></tr>
+</table>
+</div></details>
+
+<details class="block"><summary>Các mẹo viết query khác</summary><div class="body">
+<ul>
+<li><b>Chỉ SELECT cột cần</b>: ít dữ liệu truyền đi hơn, và có cơ hội dùng covering index.</li>
+<li><code>NOT IN (subquery)</code> có NULL sẽ cho kết quả sai hoặc rỗng → dùng <code>NOT EXISTS</code>.</li>
+<li>Subquery tương quan chạy theo từng dòng → thử viết lại bằng JOIN hoặc EXISTS. Optimizer của MySQL 8 tự xử lý được nhiều trường hợp, nên <b>đo lại</b> sau khi sửa.</li>
+<li>JOIN: cột nối ở bảng bên trong phải có index; lọc bớt dữ liệu trước khi JOIN. MySQL 8.0.18+ có hash join cho phép nối bằng mà không có index.</li>
+<li>Tránh <code>ORDER BY RAND()</code> trên bảng lớn.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Phân trang sâu: OFFSET và keyset</summary><div class="body">
+<p><code>LIMIT 20 OFFSET 500000</code>: MySQL vẫn phải <b>đọc rồi bỏ đi</b> 500.000 dòng. Trang càng sâu càng chậm.</p>
+<pre><code>-- Keyset (seek) pagination: mọi trang đều nhanh như nhau
+SELECT * FROM member WHERE id &lt; :lastId ORDER BY id DESC LIMIT 20;
+
+-- Deferred join: lấy id bằng covering index trước, rồi mới lấy dữ liệu đầy đủ
+SELECT m.* FROM member m
+JOIN (SELECT id FROM member WHERE status='ACTIVE' ORDER BY id LIMIT 20 OFFSET 500000) t USING (id);</code></pre>
+<p>Đánh đổi của keyset: không nhảy thẳng tới "trang 37" được; cột sắp xếp phải có giá trị duy nhất (hoặc thêm <code>id</code> để phân định thứ tự). <code>COUNT(*)</code> trên bảng lớn cũng chậm → cache tổng số, hoặc dùng <code>Slice</code> thay cho <code>Page</code> trong Spring Data.</p>
+</div></details>
+
+<h3>Nhóm 4: Tầng ứng dụng</h3>
+<details class="block"><summary>N+1, batch, cache, transaction</summary><div class="body">
+<ul>
+<li><b>N+1</b>: 1 query lấy danh sách + N query lấy dữ liệu liên quan cho từng dòng. Sửa bằng <code>JOIN FETCH</code> / <code>@EntityGraph</code>, <code>@BatchSize</code>, hoặc tự gom thành query <code>WHERE id IN (...)</code>.</li>
+<li><b>Batch insert/update</b>: JDBC batch theo cụm 500–1000 dòng. Với MySQL Connector/J nên bật <code>rewriteBatchedStatements=true</code> để driver gộp thành INSERT nhiều giá trị. Lưu ý: Hibernate không batch được INSERT khi id sinh bằng <code>IDENTITY</code>.</li>
+<li><b>Giới hạn tham số</b>: một prepared statement của MySQL tối đa <b>65.535 placeholder</b>. INSERT 10.000 dòng × 7 cột = 70.000 tham số → lỗi → phải <b>chia nhỏ</b>.</li>
+<li><b>Cache</b> (Redis) cho dữ liệu đọc nhiều, ít đổi: cấu hình, bảng giá, danh mục. Phải tính chuyện cache lệch với DB và TTL.</li>
+<li><b>Transaction ngắn</b>: không gọi HTTP hay gửi mail khi đang giữ transaction. Transaction dài giữ lock lâu và chiếm connection.</li>
+</ul>
+<div class="cv">CSV 3 phút → dưới 10 giây. <b>[Kiểm lại cho đúng dự án]</b>: trước đó insert từng dòng hay một câu khổng lồ? Lỗi giới hạn tham số là của MySQL (65.535) hay do <code>&lt;foreach&gt;</code> của MyBatis? Mỗi cụm bao nhiêu dòng?</div>
+</div></details>
+
+<h3>Nhóm 5: Thiết kế dữ liệu</h3>
+<details class="block"><summary>Kiểu dữ liệu, bảng tổng hợp, partition, lưu trữ dữ liệu cũ</summary><div class="body">
+<ul>
+<li><b>Kiểu dữ liệu gọn</b>: <code>INT</code> thay vì <code>BIGINT</code> nếu đủ, <code>DATETIME</code> thay vì chuỗi, VARCHAR vừa đủ độ dài. Dữ liệu nhỏ thì nhiều dòng nằm vừa trong một trang và trong RAM hơn.</li>
+<li><b>Chuẩn hóa / phi chuẩn hóa</b>: chuẩn hóa để tránh trùng dữ liệu; chấp nhận lưu trùng một chút (ví dụ lưu sẵn <code>total</code>) khi đọc nhiều hơn ghi rất nhiều.</li>
+<li><b>Bảng tổng hợp</b>: báo cáo theo ngày hoặc tháng được batch tính sẵn, thay vì GROUP BY trên hàng triệu dòng mỗi lần mở báo cáo.</li>
+<li><b>Partition</b> (ví dụ RANGE theo tháng): query có điều kiện trên cột partition sẽ chỉ quét đúng phân vùng (partition pruning), và xóa dữ liệu cũ bằng <code>DROP PARTITION</code> rất nhanh. Ràng buộc: cột partition phải nằm trong <b>mọi</b> unique key, kể cả PK.</li>
+<li><b>Lưu trữ dữ liệu cũ</b>: chuyển dữ liệu lâu năm sang bảng hoặc kho lưu trữ riêng.</li>
+<li><b>Sharding</b>: chia dữ liệu sang nhiều DB. Đây là phương án cuối cùng vì rất phức tạp (JOIN và transaction xuyên shard).</li>
+</ul>
+</div></details>
+
+<h3>Nhóm 6: Hạ tầng và cấu hình</h3>
+<details class="block"><summary>Buffer pool, connection pool, replica</summary><div class="body">
+<ul>
+<li><code>innodb_buffer_pool_size</code>: bộ nhớ đệm dữ liệu và index. Trên máy chỉ chạy DB thường đặt phần lớn RAM, khoảng 50–75%. Bật <code>innodb_dedicated_server</code> (MySQL 8) thì MySQL tự đặt 75% khi RAM &gt; 4GB. Nhiều bài viết nói "tới 80%", nhưng phải chừa đủ RAM cho hệ điều hành và connection.</li>
+<li><b>Connection pool (HikariCP)</b>: pool to không có nghĩa là nhanh hơn. Nhiều connection quá thì DB phải chuyển ngữ cảnh liên tục. Cần đo thời gian chờ lấy connection.</li>
+<li><b>Read replica</b>: tách các query đọc sang replica. Lưu ý độ trễ đồng bộ: vừa ghi xong đọc ngay ở replica có thể chưa thấy dữ liệu mới, nên các trường hợp cần đọc lại ngay dữ liệu vừa ghi thì đọc ở master.</li>
+<li><b>Lock</b>: <code>UPDATE</code> hoặc <code>FOR UPDATE</code> trên cột không có index sẽ khóa rất nhiều dòng → luôn kiểm tra EXPLAIN cho các câu ghi.</li>
+</ul>
+</div></details>
+
+<h3>Chuyện thật trong dự án</h3>
+<details class="block" open><summary>Search member: 4 phút → 0.5 giây (STAR)</summary><div class="body">
+<ul>
+<li><b>S (bối cảnh)</b>: màn search member của admin, bảng khoảng 700k member, mất khoảng 4 phút.</li>
+<li><b>T (nhiệm vụ)</b>: tìm nguyên nhân và đưa thời gian về mức dùng được.</li>
+<li><b>A (hành động)</b>:
+  <ul>
+  <li>Khoanh vùng thấy chậm nằm ở query. EXPLAIN ANALYZE cho thấy optimizer <b>không chọn composite index mới</b>.</li>
+  <li>Lý do: cột cuối của index khai báo dạng hàm <code>DATE(col)</code>, trong khi query so sánh <code>&lt;</code>, <code>&gt;</code> trên cột gốc nên biểu thức không khớp.</li>
+  <li>Hậu quả: MySQL chọn index khác kém chọn lọc, lấy ra khoảng 100k dòng rồi lọc tiếp và filesort.</li>
+  <li>Cách sửa: đổi index về cột gốc (so sánh bằng trước, so sánh khoảng cuối, khớp ORDER BY), rồi kiểm chứng trên dữ liệu cỡ production.</li>
+  </ul></li>
+<li><b>R (kết quả)</b>: khoảng 0.5 giây (nhanh hơn khoảng 480 lần). Plan chuyển sang <code>range</code> và không còn <code>Using filesort</code>.</li>
+</ul>
+<div class="warn">Chuẩn bị câu "100k dòng mà mất 4 phút?". Hãy biết thời gian tốn vào đâu: đọc lại bảng cho từng dòng, filesort tràn ra đĩa, JOIN, hay COUNT để phân trang. <b>[điền nguyên nhân thật]</b></div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Thứ tự giá trị của cột <code>type</code> trong EXPLAIN, từ tốt đến xấu?</div><div class="a"><code>const</code> &gt; <code>eq_ref</code> &gt; <code>ref</code> &gt; <code>range</code> &gt; <code>index</code> &gt; <code>ALL</code>. <code>index</code> là quét <b>toàn bộ</b> index, không phải "dùng index tốt". <code>ALL</code> là quét toàn bảng.</div></div>
+<div class="qa"><div class="q">Kể 5 trường hợp index không được dùng.</div><div class="a">Bọc hàm hoặc phép tính lên cột · <code>LIKE '%x'</code> · ép kiểu ngầm (cột VARCHAR so với số) · thiếu cột đầu của composite index · OR giữa các cột khác nhau · điều kiện khớp quá nhiều dòng nên optimizer thấy quét bảng còn rẻ hơn.</div></div>
+<div class="qa"><div class="q">Clustered index khác secondary index thế nào?</div><div class="a">Clustered (PK): lá chứa cả dòng dữ liệu, mỗi bảng có một. Secondary: lá chứa giá trị cột + PK, nên lấy thêm cột khác thì phải tra lại clustered index theo PK. Covering index tránh được việc tra lại này.</div></div>
+<div class="qa"><div class="q">Covering index là gì? Nhận biết qua EXPLAIN thế nào?</div><div class="a">Index chứa đủ mọi cột query cần (cả SELECT, WHERE, ORDER BY), nên không phải quay lại bảng. EXPLAIN hiện <code>Extra: Using index</code>.</div></div>
+<div class="qa"><div class="q">Vì sao <code>OFFSET 500000</code> chậm? Sửa thế nào?</div><div class="a">MySQL phải đọc rồi bỏ đi 500k dòng. Sửa bằng keyset (<code>WHERE id &lt; :lastId ORDER BY id DESC LIMIT 20</code>) hoặc deferred join. Đánh đổi của keyset: không nhảy thẳng tới một trang bất kỳ được.</div></div>
+<div class="qa"><div class="q">Composite index <code>(a, b, c)</code>, query <code>WHERE a=1 AND b&gt;5 AND c=3</code> dùng index tới đâu?</div><div class="a">Dùng <code>a</code> (so sánh bằng) và <code>b</code> (so sánh khoảng) để định vị. <code>c</code> sau cột so sánh khoảng thì không dùng để định vị được nữa, chỉ có thể được lọc sớm nhờ ICP. Index tốt hơn cho query này: <code>(a, c, b)</code>.</div></div>
+<div class="qa"><div class="q">Insert 10.000 dòng một lần bị lỗi quá nhiều tham số. Vì sao, sửa thế nào?</div><div class="a">Một prepared statement của MySQL tối đa 65.535 placeholder; 10k dòng × 7 cột đã vượt. Sửa: chia thành cụm (ví dụ 1000 dòng) và dùng JDBC batch, bật <code>rewriteBatchedStatements=true</code>.</div></div>
+<div class="qa"><div class="q">Thêm index vào bảng 700k dòng ở production có khóa bảng không?</div><div class="a">InnoDB tạo secondary index bằng online DDL (<code>INPLACE</code>, <code>LOCK=NONE</code>), vẫn đọc ghi được trong lúc build; chỉ có metadata lock ngắn ở đầu và cuối. Vẫn nên chạy ngoài giờ cao điểm và theo dõi độ trễ của replica.</div></div>
+<div class="qa"><div class="q">Partition khác index thế nào? Khi nào dùng partition?</div><div class="a">Index giúp tìm nhanh trong một bảng. Partition chia bảng thành nhiều phần vật lý theo một cột (thường là thời gian); query có điều kiện trên cột đó chỉ quét phần liên quan (pruning), xóa dữ liệu cũ bằng DROP PARTITION. Dùng cho bảng rất lớn chia được theo thời gian (log, lịch sử). Ràng buộc: cột partition phải nằm trong mọi unique key.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="gateway">
+<h2>2. API Gateway</h2>
+<div class="asked">Họ hỏi: "Trình bày hết về Gateway."</div>
+
+<div class="say">
+<p>"API Gateway là <b>cổng vào duy nhất</b> của hệ thống microservices. Client chỉ cần biết một địa chỉ; gateway nhận request, xem nó khớp route nào và chuyển tiếp tới đúng service.</p>
+<p>Lý do cần gateway là để <b>gom các việc dùng chung về một chỗ</b>, thay vì service nào cũng phải tự làm: xác thực token, phân quyền thô theo đường dẫn, rate limit, CORS, gắn trace id để log, cân bằng tải, timeout, retry và circuit breaker.</p>
+<p>Với Spring Cloud Gateway, mỗi <b>route</b> gồm id, uri đích, <b>predicate</b> để khớp request (ví dụ theo path hay method) và <b>filter</b> để sửa request hoặc response. Khi request vào, gateway tìm route khớp rồi chạy chuỗi filter: phần "pre" chạy trước khi gọi service, phần "post" chạy sau khi có response. Nếu uri có dạng <code>lb://order-service</code> thì gateway hỏi Eureka danh sách instance, rồi load balancer chọn một instance. Bản WebFlux chạy non-blocking trên Netty, nên trong filter tuyệt đối không gọi code blocking.</p>
+<p>Gateway phải <b>mỏng</b>, không chứa nghiệp vụ, và chạy nhiều instance phía sau load balancer để không thành điểm chết duy nhất. Service phía sau vẫn tự kiểm tra token lần nữa, vì gateway không phải lớp bảo vệ duy nhất.</p>
+<p>Trong dự án e-commerce, gateway của em route 6 service qua Eureka và kiểm tra JWT của Keycloak (chữ ký, issuer, audience). Gateway phân quyền theo role cho từng đường dẫn và chặn hẳn <code>/internal</code> từ bên ngoài. Em còn viết một global filter gắn <code>X-Trace-Id</code> và <code>X-User-Id</code> lấy từ token, đồng thời xóa header <code>X-User-Id</code> do client tự gửi để chống giả mạo."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Cổng vào duy nhất · gom việc dùng chung · Route = predicate + filter · pre/post · lb:// + Eureka · non-blocking · mỏng, nhiều instance · service vẫn kiểm tra lại · dự án: JWT, role, /internal, X-User-Id</div>
+
+<h3>Vì sao cần, gateway làm những gì</h3>
+<details class="block"><summary>Không có gateway thì sao?</summary><div class="body">
+<ul>
+<li>Client phải biết địa chỉ của từng service. Đổi cấu trúc (tách hoặc gộp service) là client phải sửa theo.</li>
+<li>Mỗi service lặp lại code xác thực, CORS, log, rate limit, và dễ làm không đồng nhất.</li>
+<li>Service nội bộ bị lộ trực tiếp ra Internet.</li>
+<li>Client mobile phải gọi nhiều API cho một màn hình.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Các nhiệm vụ của gateway</summary><div class="body">
+<table>
+<tr><th>Nhiệm vụ</th><th>Ví dụ</th></tr>
+<tr><td>Routing</td><td><code>/v1/orders/**</code> → order-service</td></tr>
+<tr><td>Xác thực / phân quyền thô</td><td>Kiểm tra JWT; <code>/v1/categories/**</code> chỉ cho ADMIN</td></tr>
+<tr><td>Cân bằng tải</td><td><code>lb://</code> + Eureka, mặc định round-robin</td></tr>
+<tr><td>Rate limiting</td><td>Mỗi user tối đa 10 request/giây, vượt thì trả 429</td></tr>
+<tr><td>Chống lỗi</td><td>Timeout, retry, circuit breaker + fallback</td></tr>
+<tr><td>Sửa request/response</td><td>Bỏ tiền tố path, đổi đường dẫn, thêm hoặc xóa header</td></tr>
+<tr><td>Quan sát</td><td>Gắn trace id, log truy cập, đo số liệu</td></tr>
+<tr><td>CORS, SSL termination</td><td>Cấu hình CORS một chỗ, HTTPS kết thúc ở gateway hoặc LB</td></tr>
+<tr><td>Gộp dữ liệu / BFF</td><td>Một API trả dữ liệu đã gộp từ nhiều service cho mobile</td></tr>
+</table>
+</div></details>
+
+<h3>Spring Cloud Gateway hoạt động thế nào</h3>
+<details class="block"><summary>Route, Predicate, Filter và luồng xử lý một request</summary><div class="body">
+<ol>
+<li>Client gửi request tới gateway.</li>
+<li><b>Gateway Handler Mapping</b> duyệt các route, tìm route có predicate khớp (Path, Method, Header, Host, Query, thời gian, Weight…).</li>
+<li><b>Gateway Web Handler</b> chạy <b>chuỗi filter</b> của route đó cùng các GlobalFilter, sắp theo thứ tự.</li>
+<li>Phần <b>pre</b> của các filter chạy trước (kiểm tra token, thêm header, ghi log) → gọi tới service đích.</li>
+<li>Có response thì phần <b>post</b> của filter chạy theo thứ tự ngược lại (thêm header response, ghi log thời gian).</li>
+</ol>
+<ul>
+<li><b>GatewayFilter</b>: gắn cho từng route, ví dụ <code>StripPrefix</code>, <code>RewritePath</code>, <code>AddRequestHeader</code>, <code>Retry</code>, <code>CircuitBreaker</code>, <code>RequestRateLimiter</code>, <code>TokenRelay</code>.</li>
+<li><b>GlobalFilter</b>: áp cho mọi route. Thứ tự chạy theo <code>Ordered</code> (số nhỏ chạy trước).</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Hai biến thể WebFlux / MVC, và tên mới từ Spring Cloud 2025</summary><div class="body">
+<ul>
+<li><b>Server WebFlux</b>: bản chạy trên Reactor Netty, non-blocking, ít thread xử lý được rất nhiều kết nối. <b>Không được gọi blocking</b> trong filter (JDBC, <code>RestTemplate</code>, <code>Thread.sleep</code>), vì chặn event-loop là cả gateway bị đứng.</li>
+<li><b>Server Web MVC</b>: chạy trên Servlet, code kiểu thông thường, hợp với virtual thread.</li>
+<li>Từ Spring Cloud 2025.0, starter và prefix cấu hình được đổi tên: <code>spring-cloud-starter-gateway-server-webflux</code>, và prefix <code>spring.cloud.gateway.server.webflux.*</code>. Dự án e-commerce của bạn dùng đúng tên mới này.</li>
+<li>Zuul 1 (Netflix) là gateway kiểu cũ, blocking. Spring Cloud đã bỏ nó và chuyển sang Spring Cloud Gateway.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>lb:// và Eureka: cân bằng tải phía client</summary><div class="body">
+<ul>
+<li>Mỗi service khi khởi động tự đăng ký với <b>Eureka Server</b> (tên + địa chỉ) và gửi heartbeat định kỳ.</li>
+<li>Gateway là Eureka client: lấy danh sách instance về và cache lại. <b>Spring Cloud LoadBalancer</b> chọn một instance (mặc định round-robin).</li>
+<li>Instance vừa chết vẫn có thể bị gọi trong một khoảng thời gian, vì Eureka và cache cần thời gian mới cập nhật → cần timeout + retry.</li>
+<li>Trên Kubernetes thường dùng Service của K8s (cân bằng tải phía server), không cần Eureka.</li>
+</ul>
+</div></details>
+
+<h3>Bảo mật ở gateway</h3>
+<details class="block"><summary>Xác thực ở gateway hay ở service? Chống giả mạo header</summary><div class="body">
+<ul>
+<li><b>Cả hai (phòng thủ nhiều lớp)</b>:
+  <ul>
+  <li>Gateway chặn sớm token sai hoặc hết hạn.</li>
+  <li><b>Service vẫn kiểm tra lại JWT</b>, phòng khi bị gọi vòng qua gateway từ mạng nội bộ.</li>
+  <li>Service tự phân quyền nghiệp vụ, ví dụ đơn hàng có phải của user này không, vì gateway không biết điều đó.</li>
+  </ul></li>
+<li>Chặn endpoint nội bộ từ bên ngoài: <code>.pathMatchers("/internal/**").denyAll()</code>.</li>
+<li><b>Chống giả mạo header</b>: nếu gateway truyền <code>X-User-Id</code> xuống service thì phải <b>xóa header client tự gửi</b> rồi gắn lại từ claim <code>sub</code> của token. Nếu không làm vậy, client chỉ cần tự gửi header là đóng giả được user khác.</li>
+<li>Gateway WebFlux dùng <code>ServerHttpSecurity</code> + <code>ReactiveJwtDecoder</code>; service servlet dùng <code>HttpSecurity</code> + <code>JwtDecoder</code>.</li>
+</ul>
+<pre><code>// Dự án e-commerce: GlobalFilter gắn trace id + user id (rút gọn)
+public Mono&lt;Void&gt; filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+    String traceId = UUID.randomUUID().toString();
+    // xóa X-User-Id client gửi, gắn lại từ jwt.getSubject()
+    return exchange.getPrincipal()
+        .filter(JwtAuthenticationToken.class::isInstance)
+        .cast(JwtAuthenticationToken.class)
+        .map(auth -&gt; withHeaders(exchange, traceId, auth.getToken().getSubject()))
+        .defaultIfEmpty(withHeaders(exchange, traceId, null))
+        .flatMap(chain::filter);
+}</code></pre>
+</div></details>
+
+<details class="block"><summary>Rate limiting: RequestRateLimiter + Redis</summary><div class="body">
+<ul>
+<li>Filter <code>RequestRateLimiter</code> + <code>RedisRateLimiter</code>, chạy thuật toán <b>token bucket</b>:
+  <ul>
+  <li><code>replenishRate</code>: số token nạp lại mỗi giây</li>
+  <li><code>burstCapacity</code>: sức chứa tối đa của xô, cho phép dồn một đợt</li>
+  <li><code>requestedTokens</code>: mỗi request tốn bao nhiêu token</li>
+  </ul></li>
+<li><code>KeyResolver</code> quyết định giới hạn theo cái gì: user, IP hay API key.</li>
+<li>Dùng Redis để <b>nhiều instance gateway đếm chung</b> một bộ đếm.</li>
+<li>Vượt ngưỡng thì trả <b>429 Too Many Requests</b>.</li>
+</ul>
+<pre><code>filters:
+  - name: RequestRateLimiter
+    args:
+      redis-rate-limiter.replenishRate: 10
+      redis-rate-limiter.burstCapacity: 20
+      key-resolver: "#{@userKeyResolver}"</code></pre>
+</div></details>
+
+<h3>Chống lỗi, triển khai, so sánh</h3>
+<details class="block"><summary>Timeout, retry, circuit breaker ở gateway</summary><div class="body">
+<ul>
+<li><b>Timeout</b>: cấu hình chung cho HTTP client (connect-timeout, response-timeout), hoặc riêng từng route qua metadata.</li>
+<li><b>Retry filter</b>: mặc định chỉ retry <b>GET</b>. Chỉ nên retry request idempotent, vì retry một POST tạo đơn có thể tạo ra 2 đơn.</li>
+<li><b>CircuitBreaker filter</b> (Resilience4j): service lỗi nhiều thì ngắt mạch, chuyển sang <code>fallbackUri: forward:/fallback</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Gateway khác Load Balancer, Nginx, Service Mesh thế nào?</summary><div class="body">
+<table>
+<tr><th></th><th>Làm gì</th></tr>
+<tr><td>Load Balancer (L4/L7, ALB, Nginx)</td><td>Chia tải tới các bản sao của <b>cùng</b> dịch vụ, kết thúc SSL. Không hiểu nghiệp vụ API.</td></tr>
+<tr><td>API Gateway</td><td>Route tới <b>nhiều</b> service khác nhau theo API, và chạy các việc dùng chung: xác thực, rate limit, sửa request…</td></tr>
+<tr><td>Ingress (K8s)</td><td>Cửa vào cluster, route theo host/path. Ingress controller (Nginx, Traefik) gần với một gateway đơn giản.</td></tr>
+<tr><td>Service Mesh (Istio)</td><td>Quản lý lưu lượng <b>giữa các service với nhau</b> (đông–tây) qua sidecar: mTLS, retry, trace. Gateway lo lưu lượng từ ngoài vào (bắc–nam).</td></tr>
+</table>
+<p>Thực tế thường xếp nhiều lớp: <b>Client → LB/Ingress → nhiều instance gateway → services</b>.</p>
+</div></details>
+
+<details class="block"><summary>Lỗi thiết kế hay gặp, và BFF</summary><div class="body">
+<ul>
+<li>Nhét logic nghiệp vụ vào gateway → gateway thành một "monolith" mới.</li>
+<li>Gọi blocking trong filter của gateway WebFlux.</li>
+<li>Chỉ chạy một instance gateway → điểm chết duy nhất.</li>
+<li>Một gateway cố phục vụ mọi loại client → <b>BFF (Backend for Frontend)</b>: mỗi loại client (web, mobile) có một gateway hoặc lớp gộp dữ liệu riêng, trả đúng dữ liệu màn hình đó cần.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Cấu hình thật trong dự án e-commerce</summary><div class="body">
+<pre><code>spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/v1/order/**,/v1/orders/**
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+            # … user, product, payment, flashsale
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}</code></pre>
+<pre><code>// SecurityConfig của gateway (rút gọn)
+http.csrf(CsrfSpec::disable)
+    .securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // stateless
+    .authorizeExchange(ex -&gt; ex
+        .pathMatchers("/internal/**").denyAll()
+        .pathMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/otp/**" /* … */).permitAll()
+        .pathMatchers(HttpMethod.GET, "/v1/products/**").permitAll()
+        .pathMatchers("/v1/categories/**").hasRole("ADMIN")
+        .anyExchange().authenticated())
+    .oauth2ResourceServer(o -&gt; o.jwt(j -&gt; j.jwtAuthenticationConverter(jwtAuthConverter)));</code></pre>
+<p><code>ReactiveJwtDecoder</code> kiểm tra chữ ký qua JWKS, thời hạn, issuer, và <code>aud</code> có chứa <code>backend</code>. <code>JwtAuthConverter</code> chuyển <code>realm_access.roles</code> thành <code>ROLE_*</code>.</p>
+<div class="tip">Điểm có thể tự nhận là cần cải thiện, nói ra cho thấy bạn hiểu sâu: dự án chưa có rate limit, timeout hay circuit breaker ở gateway. Nếu được hỏi, nói được bạn sẽ thêm <code>RequestRateLimiter</code> + Redis và <code>CircuitBreaker</code> như thế nào.</div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">API Gateway khác Load Balancer thế nào?</div><div class="a">LB chia tải tới các bản sao của cùng một dịch vụ, không hiểu nghiệp vụ API. Gateway route tới nhiều service khác nhau theo API và chạy các việc dùng chung (xác thực, rate limit, sửa request). Thường dùng cả hai: LB đứng trước nhiều instance gateway.</div></div>
+<div class="qa"><div class="q">Route trong Spring Cloud Gateway gồm những gì? Pre filter và post filter?</div><div class="a">Route = id + uri + predicates + filters. Pre chạy trước khi gọi service (kiểm tra token, thêm header); post chạy khi đã có response (header trả về, log thời gian), theo thứ tự ngược lại.</div></div>
+<div class="qa"><div class="q">GatewayFilter khác GlobalFilter?</div><div class="a">GatewayFilter gắn vào từng route trong cấu hình. GlobalFilter là bean áp cho mọi route, thứ tự chạy theo <code>Ordered.getOrder()</code>. Ví dụ trong dự án: <code>RequestContextFilter</code> là GlobalFilter có order -1.</div></div>
+<div class="qa"><div class="q">Tại sao không được gọi JDBC hay RestTemplate trong filter của gateway?</div><div class="a">Bản WebFlux chạy trên vài event-loop thread của Netty. Gọi blocking sẽ chặn thread đó, mọi request khác dùng chung thread bị treo theo. Phải dùng client reactive (WebClient, R2DBC, Redis reactive).</div></div>
+<div class="qa"><div class="q"><code>lb://order-service</code> hoạt động thế nào? Instance vừa chết thì sao?</div><div class="a">Gateway lấy danh sách instance từ Eureka (có cache), Spring Cloud LoadBalancer chọn một (round-robin). Instance chết vẫn có thể bị chọn cho đến khi Eureka và cache cập nhật → cần timeout và retry cho request idempotent.</div></div>
+<div class="qa"><div class="q">Gateway đã kiểm tra JWT rồi, service có cần kiểm tra lại không?</div><div class="a">Có. Phòng thủ nhiều lớp: service có thể bị gọi vòng qua gateway từ mạng nội bộ. Service còn phải phân quyền nghiệp vụ (chủ sở hữu tài nguyên), việc mà gateway không biết.</div></div>
+<div class="qa"><div class="q">Client tự gửi header <code>X-User-Id: 123</code> để giả làm user khác thì sao?</div><div class="a">Gateway phải xóa header đó rồi gắn lại từ claim <code>sub</code> của JWT đã kiểm tra. Dự án e-commerce làm đúng như vậy trong <code>RequestContextFilter</code>, và service vẫn lấy userId từ <code>jwt.getSubject()</code> chứ không tin header.</div></div>
+<div class="qa"><div class="q">Rate limit ở gateway làm thế nào khi có nhiều instance gateway?</div><div class="a"><code>RequestRateLimiter</code> + <code>RedisRateLimiter</code> (token bucket: replenishRate, burstCapacity). Bộ đếm nằm trong Redis nên mọi instance dùng chung. Key theo user/IP qua <code>KeyResolver</code>, vượt ngưỡng trả 429.</div></div>
+<div class="qa"><div class="q">Gateway có phải là điểm chết duy nhất (SPOF) không? Xử lý thế nào?</div><div class="a">Có, nếu chỉ chạy một instance. Gateway nên stateless, chạy nhiều instance phía sau LB hoặc Ingress, có health check và tự scale. Giữ gateway mỏng để ít lỗi.</div></div>
+<div class="qa"><div class="q">BFF là gì?</div><div class="a">Backend for Frontend: mỗi loại client (web, mobile) có một lớp backend riêng, gộp và cắt dữ liệu đúng nhu cầu màn hình của client đó, thay vì một gateway chung cho tất cả.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="thread">
+<h2>3. Xử lý đa luồng trong Java</h2>
+<div class="asked">Lần trước bạn chưa trả lời được → học từ nền tảng lên</div>
+
+<div class="say">
+<p>"Đa luồng là chạy <b>nhiều luồng trong cùng một process</b>. Các luồng dùng chung heap nhưng mỗi luồng có stack riêng, nhờ vậy tận dụng được nhiều core CPU và không bị đứng khi chờ I/O.</p>
+<p>Trong Java em không tạo Thread thủ công mà dùng <b>thread pool</b> qua ExecutorService hoặc ThreadPoolExecutor, để tái sử dụng thread và giới hạn tài nguyên. Pool có core size, max size và hàng đợi: chưa đủ core thì tạo thread mới, đủ core thì đưa task vào hàng đợi, hàng đợi đầy mới tạo thêm tới max, vượt nữa thì từ chối. Vì vậy em luôn dùng hàng đợi có giới hạn để tránh tràn bộ nhớ. Muốn lấy kết quả bất đồng bộ thì em dùng CompletableFuture.</p>
+<p>Vấn đề lớn nhất của đa luồng là <b>race condition</b>, khi nhiều luồng cùng đọc–sửa–ghi một dữ liệu chung, ví dụ <code>count++</code>. Cách xử lý:</p>
+<ul>
+<li><b>synchronized</b> hoặc <b>ReentrantLock</b> cho đoạn code cần độc quyền,</li>
+<li><b>AtomicInteger</b> cho bộ đếm,</li>
+<li><b>volatile</b> cho cờ trạng thái, khi chỉ cần các luồng nhìn thấy giá trị mới nhất,</li>
+<li>collection an toàn như <b>ConcurrentHashMap</b>.</li>
+</ul>
+<p>Khi dùng nhiều lock phải tránh <b>deadlock</b> bằng cách luôn khóa theo một thứ tự cố định, hoặc dùng tryLock có timeout.</p>
+<p>Cuối cùng, các lock này chỉ có tác dụng trong <b>một JVM</b>. Hệ thống chạy nhiều instance thì phải khóa ở database hoặc dùng distributed lock. Ở dự án Car Sharing, luồng đặt xe em dùng pessimistic lock ở DB để chống đặt trùng, còn batch tích điểm thì chia việc qua Kafka để nhiều consumer xử lý song song."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Chung heap, riêng stack · Thread pool: core → queue → max → reject · queue có giới hạn · CompletableFuture · race condition (count++) · synchronized/Lock · Atomic · volatile · ConcurrentHashMap · deadlock: thứ tự khóa · nhiều instance → khóa ở DB / distributed lock</div>
+
+<h3>Nền tảng</h3>
+<details class="block"><summary>Process và Thread</summary><div class="body">
+<table>
+<tr><th></th><th>Process</th><th>Thread</th></tr>
+<tr><td>Là gì</td><td>Chương trình đang chạy, có vùng nhớ riêng</td><td>Luồng thực thi bên trong một process</td></tr>
+<tr><td>Bộ nhớ</td><td>Tách biệt với process khác</td><td><b>Chung heap</b> (object, biến static); <b>riêng stack</b> (biến cục bộ, lời gọi hàm) và program counter</td></tr>
+<tr><td>Chi phí tạo, chuyển đổi</td><td>Đắt</td><td>Rẻ hơn, nhưng platform thread vẫn tốn khoảng MB bộ nhớ cho stack</td></tr>
+<tr><td>Giao tiếp</td><td>Qua IPC (socket, file)</td><td>Qua bộ nhớ chung → dễ có race condition</td></tr>
+</table>
+<p>Biến cục bộ nằm trên stack nên <b>an toàn tự nhiên</b>. Rủi ro nằm ở field của object dùng chung và biến static.</p>
+</div></details>
+
+<details class="block"><summary>Tạo thread: Thread, Runnable, Callable. <code>start()</code> khác <code>run()</code></summary><div class="body">
+<pre><code>// 1. Runnable: không trả kết quả, không ném checked exception
+Thread t = new Thread(() -&gt; System.out.println("chạy ở " + Thread.currentThread().getName()));
+t.start();     // tạo luồng MỚI rồi luồng đó gọi run()
+// t.run();    // chỉ là gọi hàm bình thường, chạy trên luồng hiện tại!
+
+// 2. Callable: có kết quả, được ném exception → dùng với ExecutorService
+ExecutorService pool = Executors.newFixedThreadPool(4);
+Future&lt;Integer&gt; f = pool.submit(() -&gt; 1 + 1);
+Integer result = f.get();   // chặn luồng hiện tại tới khi có kết quả</code></pre>
+<ul>
+<li>Gọi <code>start()</code> hai lần trên cùng một Thread → <code>IllegalThreadStateException</code>.</li>
+<li>Thực tế <b>không tự new Thread</b>, mà giao task cho thread pool.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>6 trạng thái của thread; <code>sleep</code> khác <code>wait</code></summary><div class="body">
+<table>
+<tr><th>Trạng thái</th><th>Khi nào</th></tr>
+<tr><td>NEW</td><td>Đã new nhưng chưa <code>start()</code></td></tr>
+<tr><td>RUNNABLE</td><td>Đang chạy hoặc sẵn sàng chạy (chờ CPU)</td></tr>
+<tr><td>BLOCKED</td><td>Chờ lấy monitor của <code>synchronized</code> đang bị luồng khác giữ</td></tr>
+<tr><td>WAITING</td><td>Chờ không thời hạn: <code>wait()</code>, <code>join()</code>, <code>LockSupport.park()</code></td></tr>
+<tr><td>TIMED_WAITING</td><td>Chờ có thời hạn: <code>sleep(ms)</code>, <code>wait(ms)</code>, <code>join(ms)</code></td></tr>
+<tr><td>TERMINATED</td><td>Đã chạy xong</td></tr>
+</table>
+<table>
+<tr><th></th><th><code>Thread.sleep()</code></th><th><code>Object.wait()</code></th></tr>
+<tr><td>Nhả lock?</td><td><b>Không</b></td><td><b>Có</b> nhả monitor</td></tr>
+<tr><td>Gọi ở đâu</td><td>Bất kỳ đâu</td><td>Bắt buộc trong <code>synchronized</code> của chính object đó</td></tr>
+<tr><td>Được đánh thức bởi</td><td>Hết thời gian / interrupt</td><td><code>notify()</code> / <code>notifyAll()</code> / hết thời gian / interrupt</td></tr>
+</table>
+<p>Nên gọi <code>wait()</code> trong vòng <code>while (!condition)</code>, vì luồng có thể tự thức dậy mà không ai gọi notify (spurious wakeup).</p>
+</div></details>
+
+<h3>Thread pool</h3>
+<details class="block"><summary>ThreadPoolExecutor: tham số và luồng xử lý một task</summary><div class="body">
+<pre><code>new ThreadPoolExecutor(
+    4,                                   // corePoolSize
+    8,                                   // maximumPoolSize
+    60, TimeUnit.SECONDS,                // keepAliveTime cho các thread vượt quá core
+    new ArrayBlockingQueue&lt;&gt;(1000),      // hàng đợi CÓ GIỚI HẠN
+    Executors.defaultThreadFactory(),    // nên đặt tên thread để dễ đọc log
+    new ThreadPoolExecutor.CallerRunsPolicy());</code></pre>
+<p><b>Khi có task mới:</b></p>
+<ol>
+<li>Số thread &lt; core → tạo thread mới chạy task.</li>
+<li>Đã đủ core → đưa task vào <b>hàng đợi</b>.</li>
+<li>Hàng đợi đầy và số thread &lt; max → tạo thêm thread.</li>
+<li>Đã đủ max → <b>từ chối</b> theo policy:
+  <ul>
+  <li><code>AbortPolicy</code> (mặc định): ném <code>RejectedExecutionException</code></li>
+  <li><code>CallerRunsPolicy</code>: luồng gửi task tự chạy task → tự làm chậm bên gửi lại</li>
+  <li><code>DiscardPolicy</code>: bỏ task mới</li>
+  <li><code>DiscardOldestPolicy</code>: bỏ task cũ nhất trong hàng đợi</li>
+  </ul></li>
+</ol>
+<div class="warn">Bẫy của <code>Executors</code>:
+<ul>
+<li><code>newFixedThreadPool</code> dùng <code>LinkedBlockingQueue</code> <b>không giới hạn</b> → task dồn mãi → OOM. Vì hàng đợi không bao giờ đầy nên max cũng không bao giờ có tác dụng.</li>
+<li><code>newCachedThreadPool</code> tạo thread <b>không giới hạn</b>.</li>
+</ul>
+Ở production nên tự tạo <code>ThreadPoolExecutor</code>, hoặc dùng <code>ThreadPoolTaskExecutor</code> của Spring có cấu hình.</div>
+<ul>
+<li><b>Chọn số thread</b>:
+  <ul>
+  <li>Việc nặng CPU: ≈ số core (+1).</li>
+  <li>Việc chủ yếu chờ I/O: ≈ <code>số core × (1 + thời gian chờ / thời gian tính)</code>, và còn bị giới hạn bởi tài nguyên phía sau (ví dụ số DB connection).</li>
+  </ul></li>
+<li><b>Tắt pool</b>: <code>shutdown()</code> không nhận task mới, chạy nốt task đang có; <code>shutdownNow()</code> interrupt các thread và trả lại các task chưa chạy. Sau đó gọi <code>awaitTermination</code> để chờ.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Future và CompletableFuture</summary><div class="body">
+<pre><code>CompletableFuture&lt;User&gt; userF   = CompletableFuture.supplyAsync(() -&gt; userClient.get(id), ioPool);
+CompletableFuture&lt;List&lt;Order&gt;&gt; ordersF = CompletableFuture.supplyAsync(() -&gt; orderClient.list(id), ioPool);
+
+UserDetail detail = userF
+    .thenCombine(ordersF, UserDetail::new)          // gộp 2 kết quả chạy song song
+    .orTimeout(2, TimeUnit.SECONDS)                 // Java 9+
+    .exceptionally(ex -&gt; UserDetail.fallback(id))   // xử lý lỗi
+    .join();</code></pre>
+<ul>
+<li><code>Future.get()</code> chỉ có thể <b>chặn</b> để chờ, không nối tiếp được. <code>CompletableFuture</code> nối chuỗi được: <code>thenApply</code> (biến đổi kết quả), <code>thenCompose</code> (nối thêm một tác vụ async khác), <code>thenCombine</code>, <code>allOf</code>, <code>exceptionally</code>/<code>handle</code>.</li>
+<li>Không truyền executor thì mặc định chạy trên <b><code>ForkJoinPool.commonPool()</code></b>, pool dùng chung và nhỏ (≈ số core − 1). Việc gọi I/O nên <b>truyền executor riêng</b>.</li>
+</ul>
+</div></details>
+
+<h3>Race condition và các công cụ đồng bộ</h3>
+<details class="block"><summary>Race condition, Java Memory Model, happens-before</summary><div class="body">
+<ul>
+<li><b>Race condition</b>: kết quả phụ thuộc vào thứ tự chạy xen kẽ của các luồng. <code>count++</code> thực ra là 3 bước <b>đọc → cộng → ghi</b>; hai luồng cùng đọc giá trị 5 thì cả hai ghi 6, mất một lần cộng.</li>
+<li>Dạng <b>check-then-act</b>: <code>if (!map.containsKey(k)) map.put(k, v)</code>. Giữa lúc kiểm tra và lúc ghi, luồng khác đã chen vào.</li>
+<li><b>Visibility</b>: mỗi CPU có cache riêng, và compiler hay CPU được phép <b>sắp xếp lại lệnh</b>. Vì vậy một luồng ghi giá trị mới chưa chắc luồng khác đã thấy.</li>
+<li><b>Happens-before</b> (Java Memory Model): quy tắc đảm bảo một luồng thấy được những gì luồng khác đã ghi.
+  <ul>
+  <li>Unlock một monitor → lần lock sau trên cùng monitor đó</li>
+  <li>Ghi biến <code>volatile</code> → lần đọc sau của biến đó</li>
+  <li><code>Thread.start()</code> → mọi lệnh trong thread mới</li>
+  <li>Mọi lệnh trong thread → <code>join()</code> của thread đó trả về</li>
+  </ul></li>
+</ul>
+</div></details>
+
+<details class="block"><summary>synchronized, volatile, Atomic, Lock</summary><div class="body">
+<table>
+<tr><th></th><th>Đảm bảo</th><th>Dùng khi</th></tr>
+<tr><td><code>synchronized</code></td><td>Chỉ một luồng chạy đoạn găng tại một thời điểm + visibility; reentrant; tự nhả lock khi có exception</td><td>Đoạn code ngắn, đơn giản</td></tr>
+<tr><td><code>volatile</code></td><td>Visibility + chống sắp xếp lại lệnh. <b>KHÔNG atomic</b></td><td>Cờ dừng <code>running</code>, trạng thái do một luồng ghi, nhiều luồng đọc</td></tr>
+<tr><td><code>AtomicInteger</code>/<code>AtomicLong</code></td><td>Thao tác atomic bằng <b>CAS</b> (compare-and-swap), không khóa</td><td>Bộ đếm, cập nhật một biến</td></tr>
+<tr><td><code>LongAdder</code></td><td>Chia bộ đếm thành nhiều ô nhỏ, cộng lại khi đọc</td><td>Bộ đếm bị ghi rất nhiều từ nhiều luồng</td></tr>
+<tr><td><code>ReentrantLock</code></td><td>Như synchronized, thêm <code>tryLock(timeout)</code>, khóa ngắt được, fair, nhiều <code>Condition</code></td><td>Cần timeout hoặc tránh deadlock. <b>Bắt buộc <code>unlock()</code> trong <code>finally</code></b></td></tr>
+<tr><td><code>ReentrantReadWriteLock</code></td><td>Nhiều luồng đọc cùng lúc được, ghi thì độc quyền</td><td>Đọc nhiều, ghi ít</td></tr>
+</table>
+<pre><code>synchronized void a() {}          // khóa trên this
+static synchronized void b() {}   // khóa trên Xxx.class → khác lock với a()
+void c() { synchronized (lock) { /* ... */ } }  // khóa trên object riêng, phạm vi hẹp</code></pre>
+<ul>
+<li>CAS có vấn đề <b>ABA</b> (giá trị A → B → A, CAS tưởng không có gì thay đổi). Xử lý bằng <code>AtomicStampedReference</code> (kèm số phiên bản).</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Deadlock, livelock, starvation</summary><div class="body">
+<ul>
+<li><b>Deadlock</b>: luồng 1 giữ A chờ B, luồng 2 giữ B chờ A → chờ nhau mãi. Cần <b>đủ 4 điều kiện</b> cùng lúc: tài nguyên độc quyền, giữ tài nguyên này trong khi chờ tài nguyên khác, không bị cướp tài nguyên, chờ vòng tròn.</li>
+<li><b>Phòng tránh</b>:
+  <ul>
+  <li><b>Khóa theo thứ tự cố định</b> (ví dụ luôn khóa id nhỏ trước) → phá điều kiện chờ vòng tròn</li>
+  <li><code>tryLock(timeout)</code></li>
+  <li>Giữ lock ngắn, không gọi HTTP hay I/O khi đang giữ lock</li>
+  </ul></li>
+<li><b>Phát hiện</b>: <code>jstack &lt;pid&gt;</code> lấy thread dump, JVM in luôn "Found one Java-level deadlock". Trong MySQL, InnoDB tự phát hiện deadlock và rollback một transaction (lỗi 1213) → ứng dụng nên <b>retry</b>.</li>
+<li><b>Livelock</b>: các luồng vẫn chạy nhưng cứ nhường nhau mãi nên không luồng nào tiến được. <b>Starvation</b>: một luồng mãi không được cấp tài nguyên (ví dụ lock không fair).</li>
+</ul>
+<div class="cv">E-commerce: sắp xếp productId trước khi <code>SELECT … FOR UPDATE</code> nhiều dòng tồn kho (khóa theo thứ tự cố định) để không deadlock.</div>
+</div></details>
+
+<h3>Công cụ có sẵn</h3>
+<details class="block"><summary>Concurrent collections</summary><div class="body">
+<table>
+<tr><th>Thay cho</th><th>Dùng</th><th>Ghi chú</th></tr>
+<tr><td>HashMap</td><td><code>ConcurrentHashMap</code></td><td>CAS + khóa từng bucket; dùng <code>computeIfAbsent</code>/<code>merge</code> cho thao tác ghép</td></tr>
+<tr><td>ArrayList</td><td><code>CopyOnWriteArrayList</code></td><td>Mỗi lần ghi copy cả mảng; hợp khi đọc rất nhiều, ghi rất ít (danh sách listener)</td></tr>
+<tr><td>Queue giữa producer và consumer</td><td><code>ArrayBlockingQueue</code>, <code>LinkedBlockingQueue</code></td><td><code>put()</code> chờ khi đầy, <code>take()</code> chờ khi rỗng</td></tr>
+<tr><td>Queue không chặn</td><td><code>ConcurrentLinkedQueue</code></td><td>Không khóa, dùng CAS</td></tr>
+</table>
+</div></details>
+
+<details class="block"><summary>CountDownLatch, CyclicBarrier, Semaphore</summary><div class="body">
+<ul>
+<li><b>CountDownLatch(n)</b>: một luồng chờ cho tới khi n việc khác xong (<code>countDown()</code> n lần → <code>await()</code> mới qua). Chỉ dùng một lần.</li>
+<li><b>CyclicBarrier(n)</b>: n luồng chờ nhau tại một điểm rồi cùng đi tiếp. Dùng lại được.</li>
+<li><b>Semaphore(k)</b>: chỉ cho tối đa k luồng vào cùng lúc, ví dụ giới hạn 5 lời gọi đồng thời tới API bên thứ ba.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>ThreadLocal và rò rỉ trong thread pool</summary><div class="body">
+<ul>
+<li>Mỗi luồng có một bản giá trị riêng. Spring dùng ThreadLocal cho <code>SecurityContextHolder</code> và cho transaction đang chạy.</li>
+<li><b>Bẫy</b>: thread trong pool được <b>dùng lại</b>, nên nếu không <code>remove()</code> thì request sau đọc được dữ liệu của request trước (lẫn user), và giữ object lâu gây rò rỉ bộ nhớ → luôn <code>remove()</code> trong <code>finally</code>.</li>
+<li>Task chạy async (<code>@Async</code>, CompletableFuture) không tự mang theo ThreadLocal của luồng gọi (ví dụ SecurityContext); phải tự truyền sang.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Virtual thread (Java 21)</summary><div class="body">
+<ul>
+<li>Thread nhẹ do JVM quản lý, được gắn lên một vài <b>carrier thread</b> (platform thread). Khi gặp thao tác chờ I/O, virtual thread được tháo ra để carrier đi chạy việc khác.</li>
+<li>Tạo được hàng triệu virtual thread. Hợp với kiểu <b>một request một thread, chủ yếu chờ I/O</b>. Không giúp gì cho việc nặng CPU.</li>
+<li><b>Không cần pool</b> virtual thread: <code>Executors.newVirtualThreadPerTaskExecutor()</code>. Nhưng tài nguyên phía sau (DB connection) vẫn có hạn → giới hạn bằng Semaphore hoặc pool connection.</li>
+<li>Spring Boot 3.2+: <code>spring.threads.virtual.enabled=true</code>.</li>
+<li>Lưu ý <b>pinning</b>: ở Java 21, virtual thread chờ I/O bên trong <code>synchronized</code> sẽ bị dính chặt vào carrier. JDK 24 (JEP 491) đã sửa vấn đề này, và Java 25 LTS cũng có bản sửa. Gọi code native (JNI) thì vẫn bị pinning.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Spring <code>@Async</code> và chạy nhiều instance</summary><div class="body">
+<ul>
+<li>Cần <code>@EnableAsync</code>. <code>@Async</code> hoạt động qua <b>proxy</b>, nên gọi method <code>@Async</code> trong cùng class (<code>this.x()</code>) sẽ <b>không chạy async</b>.</li>
+<li>Nên khai báo executor riêng (<code>ThreadPoolTaskExecutor</code>) với hàng đợi có giới hạn.</li>
+<li>Exception trong method <code>void</code> có <code>@Async</code> không tới được bên gọi → xử lý bằng <code>AsyncUncaughtExceptionHandler</code>. Method trả <code>CompletableFuture</code> thì lỗi nằm trong future đó.</li>
+<li><b>Nhiều instance</b>: <code>synchronized</code> hay <code>ReentrantLock</code> chỉ khóa trong một JVM → dùng <code>SELECT … FOR UPDATE</code>, optimistic <code>@Version</code>, hoặc Redis lock (Redisson).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Gọi <code>start()</code> khác gọi <code>run()</code> thế nào?</div><div class="a"><code>start()</code> tạo luồng mới và JVM gọi <code>run()</code> trên luồng đó. Gọi thẳng <code>run()</code> chỉ là gọi hàm bình thường trên luồng hiện tại, không có luồng mới nào.</div></div>
+<div class="qa"><div class="q"><code>sleep()</code> khác <code>wait()</code>?</div><div class="a"><code>sleep</code> không nhả lock, gọi ở đâu cũng được. <code>wait</code> nhả monitor, phải gọi trong <code>synchronized</code> của chính object đó, được đánh thức bằng <code>notify</code>/<code>notifyAll</code>. Nên gọi <code>wait</code> trong vòng <code>while</code>.</div></div>
+<div class="qa"><div class="q"><code>volatile int count; count++</code> từ nhiều luồng có đúng không?</div><div class="a">Không. volatile chỉ đảm bảo các luồng nhìn thấy giá trị mới nhất, không đảm bảo atomic. <code>count++</code> gồm đọc–cộng–ghi nên vẫn mất cập nhật. Dùng <code>AtomicInteger.incrementAndGet()</code>, <code>LongAdder</code> hoặc <code>synchronized</code>.</div></div>
+<div class="qa"><div class="q">Thread pool core=4, max=8, queue=100. Task thứ 5 và task thứ 105 được xử lý thế nào?</div><div class="a">Task 1–4 được 4 thread core chạy. Task 5–104 vào hàng đợi. Task 105 đến khi hàng đợi đã đầy nên pool tạo thêm thread thứ 5 (vẫn ≤ max 8). Khi đủ 8 thread mà hàng đợi vẫn đầy thì task mới bị từ chối theo policy.</div></div>
+<div class="qa"><div class="q">Vì sao không nên dùng <code>Executors.newFixedThreadPool</code> ở production?</div><div class="a">Nó dùng <code>LinkedBlockingQueue</code> không giới hạn: task dồn mãi gây OOM, và không có tín hiệu nào báo hệ thống đang quá tải. Nên tự tạo ThreadPoolExecutor với hàng đợi có giới hạn và rejection policy rõ ràng.</div></div>
+<div class="qa"><div class="q">Chọn số thread cho pool như thế nào?</div><div class="a">Việc nặng CPU: ≈ số core. Việc chờ I/O: ≈ cores × (1 + thời gian chờ / thời gian tính), nhưng bị giới hạn bởi tài nguyên phía sau (DB pool). Cuối cùng phải đo bằng load test.</div></div>
+<div class="qa"><div class="q"><code>CompletableFuture.supplyAsync()</code> không truyền executor thì chạy trên pool nào? Có vấn đề gì?</div><div class="a"><code>ForkJoinPool.commonPool()</code>: dùng chung cho cả JVM và nhỏ (≈ số core − 1). Gọi I/O chặn trên pool này sẽ làm nghẽn mọi chỗ khác cũng dùng nó → truyền executor riêng.</div></div>
+<div class="qa"><div class="q">4 điều kiện của deadlock và cách phòng tránh?</div><div class="a">Tài nguyên độc quyền, giữ tài nguyên trong khi chờ, không bị cướp, chờ vòng tròn. Phòng tránh: khóa theo thứ tự cố định, tryLock có timeout, giữ lock ngắn. Phát hiện bằng jstack/thread dump; với DB thì xem <code>SHOW ENGINE INNODB STATUS</code> và retry.</div></div>
+<div class="qa"><div class="q"><code>synchronized</code> khác <code>ReentrantLock</code>?</div><div class="a">Cả hai đều reentrant và đảm bảo visibility. ReentrantLock có thêm tryLock có timeout, lockInterruptibly, chế độ fair, nhiều Condition, nhưng phải tự unlock trong finally. synchronized gọn hơn và tự nhả lock.</div></div>
+<div class="qa"><div class="q">ThreadLocal trong thread pool có rủi ro gì?</div><div class="a">Thread được dùng lại, nên giá trị cũ còn sót: request sau thấy dữ liệu của request trước (lẫn user) và giữ object lâu gây rò rỉ bộ nhớ. Luôn <code>remove()</code> trong <code>finally</code>.</div></div>
+<div class="qa"><div class="q">CountDownLatch khác CyclicBarrier?</div><div class="a">Latch: một hoặc nhiều luồng chờ N sự kiện xong, chỉ dùng một lần. Barrier: N luồng chờ nhau tại một điểm rồi cùng đi tiếp, dùng lại được.</div></div>
+<div class="qa"><div class="q">Virtual thread là gì, khi nào dùng?</div><div class="a">Thread nhẹ (Java 21), JVM gắn lên vài carrier thread và tháo ra khi chờ I/O. Hợp với ứng dụng nhiều request chờ I/O. Không pool chúng, nhưng vẫn phải giới hạn tài nguyên phía sau. Không giúp cho việc nặng CPU.</div></div>
+<div class="qa"><div class="q">Gọi method <code>@Async</code> từ method khác trong cùng class có chạy async không?</div><div class="a">Không. <code>@Async</code> chạy qua proxy, còn <code>this.method()</code> đi thẳng vào object gốc, bỏ qua proxy. Phải tách method sang bean khác, hoặc gọi qua chính proxy.</div></div>
+<div class="qa"><div class="q">App chạy 3 instance, <code>synchronized</code> chống được đặt xe trùng không?</div><div class="a">Không, vì lock chỉ có hiệu lực trong một JVM. Dùng <code>SELECT … FOR UPDATE</code> (dự án Car Sharing đang làm), optimistic lock <code>@Version</code>, unique constraint, hoặc Redis distributed lock.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="collection">
+<h2>4. Java Collection: List và Set</h2>
+<div class="asked">Họ hỏi: "List và Set hoạt động thế nào, cấu trúc ra sao?"</div>
+
+<div class="say">
+<p>"Collection framework có ba nhánh chính kế thừa interface Collection là <b>List, Set, Queue</b>; còn Map là nhánh riêng.</p>
+<p><b>List</b> là tập có thứ tự, cho phép trùng, truy cập theo chỉ số.</p>
+<ul>
+<li><b>ArrayList</b> bên trong là một <b>mảng Object</b>. <code>get(i)</code> là O(1), thêm vào cuối O(1) khấu hao. Khi mảng đầy thì tăng lên khoảng 1.5 lần và copy sang mảng mới. Chèn hoặc xóa ở giữa là O(n) vì phải dịch các phần tử phía sau.</li>
+<li><b>LinkedList</b> là <b>danh sách liên kết đôi</b>: <code>get(i)</code> là O(n) vì phải đi từng node, chèn hoặc xóa là O(1) khi đã đứng ở node đó, nhưng mỗi node tốn thêm hai con trỏ. Nên thực tế em gần như luôn dùng ArrayList, cần queue hay stack thì dùng ArrayDeque.</li>
+</ul>
+<p><b>Set</b> là tập không trùng.</p>
+<ul>
+<li><b>HashSet bên trong chính là một HashMap</b>: phần tử là key, value là một object hằng dùng chung. Vì vậy kiểm tra trùng dựa vào <b>hashCode rồi equals</b>, thao tác trung bình O(1), không đảm bảo thứ tự.</li>
+<li><b>LinkedHashSet</b> giữ thứ tự chèn nhờ thêm một danh sách liên kết đôi.</li>
+<li><b>TreeSet</b> dựa trên <b>TreeMap</b>, là cây đỏ–đen: phần tử luôn được sắp xếp, thao tác O(log n), và nó coi hai phần tử là trùng khi <b>compareTo bằng 0</b> chứ không dùng equals.</li>
+</ul>
+<p>Lưu ý quan trọng: object đưa vào HashSet phải override <b>cả equals và hashCode</b>, và không được sửa các field tham gia tính hashCode sau khi đã add, nếu không sẽ không tìm hay xóa được nữa. Cả ArrayList và HashSet đều không thread-safe, và xóa phần tử trong vòng for-each sẽ bị ConcurrentModificationException, phải dùng <code>iterator.remove()</code> hoặc <code>removeIf</code>."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> List/Set/Queue ⊂ Collection, Map riêng · ArrayList = mảng, grow ×1.5, giữa O(n) · LinkedList = liên kết đôi, get O(n) · HashSet = HashMap (PRESENT) · hashCode → equals · LinkedHashSet = thứ tự chèn · TreeSet = cây đỏ–đen, compareTo · equals + hashCode · fail-fast</div>
+
+<h3>Sơ đồ phân cấp</h3>
+<details class="block" open><summary>Cây interface và class</summary><div class="body">
+<pre><code>Iterable
+ └─ Collection
+     ├─ List ─────────── ArrayList · LinkedList · Vector ─ Stack (cũ) · CopyOnWriteArrayList
+     ├─ Set ──────────── HashSet ─ LinkedHashSet · EnumSet · CopyOnWriteArraySet
+     │   └─ SortedSet ─ NavigableSet ─ TreeSet · ConcurrentSkipListSet
+     └─ Queue ────────── PriorityQueue · ConcurrentLinkedQueue · BlockingQueue…
+         └─ Deque ────── ArrayDeque · LinkedList
+
+Map (không kế thừa Collection)
+ ├─ HashMap ─ LinkedHashMap
+ ├─ SortedMap ─ NavigableMap ─ TreeMap
+ ├─ Hashtable (cũ) · ConcurrentHashMap</code></pre>
+<p>Java 21 (JEP 431) thêm <code>SequencedCollection</code>/<code>SequencedSet</code> với các method <code>getFirst()</code>, <code>getLast()</code>, <code>reversed()</code> cho List, Deque, LinkedHashSet, TreeSet.</p>
+</div></details>
+
+<h3>List</h3>
+<details class="block"><summary>ArrayList bên trong</summary><div class="body">
+<ul>
+<li>Field chính: <code>Object[] elementData</code> và <code>int size</code>.</li>
+<li><code>new ArrayList&lt;&gt;()</code> ban đầu dùng một mảng rỗng chung; lần <code>add</code> đầu tiên mới cấp mảng <b>10 phần tử</b>.</li>
+<li>Khi đầy: <code>newCapacity = oldCapacity + (oldCapacity &gt;&gt; 1)</code> (≈ ×1.5) rồi <code>Arrays.copyOf</code>. Biết trước số lượng thì nên <code>new ArrayList&lt;&gt;(n)</code> để tránh copy nhiều lần.</li>
+<li><code>add(index, e)</code> / <code>remove(index)</code>: dịch phần tử bằng <code>System.arraycopy</code> → O(n), nhưng copy một khối bộ nhớ liền nên vẫn nhanh.</li>
+<li>Cài đặt interface đánh dấu <code>RandomAccess</code> (truy cập theo chỉ số nhanh).</li>
+</ul>
+<div class="warn"><code>List&lt;Integer&gt; list = [10, 20, 30]; list.remove(1)</code> xóa phần tử <b>ở vị trí 1</b> (là 20), vì gọi vào <code>remove(int index)</code>. Muốn xóa giá trị 1 thì viết <code>list.remove(Integer.valueOf(1))</code>.</div>
+</div></details>
+
+<details class="block"><summary>LinkedList bên trong</summary><div class="body">
+<ul>
+<li>Mỗi <code>Node</code> có <code>item</code>, <code>next</code>, <code>prev</code>; list giữ tham chiếu <code>first</code>, <code>last</code>, <code>size</code>.</li>
+<li><code>get(i)</code>: đi từ đầu nếu <code>i &lt; size/2</code>, ngược lại đi từ cuối → vẫn O(n).</li>
+<li>Thêm hoặc xóa ở đầu, cuối: O(1). Ở giữa: O(n) để <b>đi tới</b> node đó, rồi O(1) để nối lại.</li>
+<li>Cài đặt cả <code>List</code> và <code>Deque</code>.</li>
+<li>Nhược điểm: mỗi phần tử là một object riêng có 2 con trỏ, nằm rải rác trong bộ nhớ nên không tận dụng được cache CPU. Trên thực tế ArrayList thường nhanh hơn ngay cả khi chèn ở giữa với n vừa phải.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Vector, Stack, CopyOnWriteArrayList, các List không sửa được</summary><div class="body">
+<ul>
+<li><code>Vector</code>: mọi method đều <code>synchronized</code>, đầy thì tăng ×2. Đây là lớp cũ. <code>Stack extends Vector</code> nên lộ cả các method của Vector (chèn hay xóa ở giữa được), phá vỡ tính LIFO → dùng <code>ArrayDeque</code> (<code>push</code>/<code>pop</code>).</li>
+<li><code>CopyOnWriteArrayList</code>: mỗi lần ghi tạo một bản copy của mảng; đọc không cần khóa. Hợp khi đọc rất nhiều, ghi rất ít.</li>
+<li><code>List.of(...)</code> (Java 9): không sửa được, <b>không cho phần tử null</b>.</li>
+<li><code>Arrays.asList(arr)</code>: kích thước cố định, dùng chung mảng gốc. <code>set</code> được, nhưng <code>add</code>/<code>remove</code> ném <code>UnsupportedOperationException</code>.</li>
+<li><code>Collections.unmodifiableList(list)</code>: chỉ là một "lớp nhìn" chặn sửa; list gốc đổi thì nó đổi theo.</li>
+<li><code>stream().toList()</code> (Java 16): không sửa được, nhưng cho phép null.</li>
+</ul>
+</div></details>
+
+<h3>Set</h3>
+<details class="block"><summary>HashSet bên trong = HashMap</summary><div class="body">
+<pre><code>// Rút gọn từ mã nguồn JDK
+public class HashSet&lt;E&gt; {
+    private transient HashMap&lt;E, Object&gt; map;
+    private static final Object PRESENT = new Object();
+    public boolean add(E e) { return map.put(e, PRESENT) == null; }   // null = trước đó chưa có
+    public boolean contains(Object o) { return map.containsKey(o); }
+}</code></pre>
+<p><b>HashMap hoạt động thế nào</b> (cũng là cách HashSet hoạt động):</p>
+<ol>
+<li>Tính <code>hash = h ^ (h &gt;&gt;&gt; 16)</code> với <code>h = key.hashCode()</code> (trộn bit cao xuống bit thấp).</li>
+<li>Vị trí bucket = <code>(n - 1) &amp; hash</code>, với n (số bucket) luôn là lũy thừa của 2.</li>
+<li>Bucket trống thì đặt vào. Đã có phần tử thì duyệt các phần tử trong bucket, so <b>hash rồi <code>equals</code></b>: trùng thì ghi đè value (với HashSet là không thêm), không trùng thì nối vào cuối.</li>
+<li>Một bucket có <b>≥ 8 phần tử và tổng số bucket ≥ 64</b> → đổi danh sách thành <b>cây đỏ–đen</b> (tìm O(log n) thay vì O(n)). Nếu số bucket &lt; 64 thì resize thay vì đổi sang cây. Còn ≤ 6 phần tử thì đổi lại thành danh sách.</li>
+<li><code>size &gt; capacity × 0.75</code> (load factor) → <b>resize gấp đôi</b> và chia lại phần tử. Mỗi phần tử hoặc giữ nguyên vị trí, hoặc dời thêm đúng <code>oldCap</code>.</li>
+</ol>
+<ul>
+<li>Cho phép <b>một</b> phần tử null (hash của null là 0). Không đảm bảo thứ tự duyệt. Không thread-safe.</li>
+<li>Set thread-safe: <code>ConcurrentHashMap.newKeySet()</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>LinkedHashSet, TreeSet, EnumSet</summary><div class="body">
+<ul>
+<li><b>LinkedHashSet</b>: bên trong là <code>LinkedHashMap</code>. Như HashSet, cộng thêm danh sách liên kết đôi nối các phần tử theo <b>thứ tự chèn</b>, nên duyệt ra đúng thứ tự đã thêm. Tốn thêm chút bộ nhớ.</li>
+<li><b>TreeSet</b>: bên trong là <code>TreeMap</code>, cây đỏ–đen tự cân bằng. Thêm, xóa, tìm O(log n). Phần tử phải <code>Comparable</code> hoặc truyền <code>Comparator</code>. Có các method theo thứ tự và khoảng: <code>first</code>, <code>last</code>, <code>floor</code>, <code>ceiling</code>, <code>headSet</code>, <code>tailSet</code>, <code>subSet</code>.
+  <div class="warn">TreeSet coi hai phần tử là trùng khi <b><code>compareTo</code>/<code>compare</code> trả về 0</b>, không dùng equals. Comparator chỉ so theo <code>name</code> thì hai member trùng tên sẽ bị coi là một, phần tử sau "biến mất". Với thứ tự tự nhiên, thêm null sẽ ném NullPointerException.</div></li>
+<li><b>EnumSet</b>: lưu bằng dãy bit, cực nhanh và gọn, dùng cho tập các giá trị enum.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Hợp đồng equals / hashCode, và key bị sửa sau khi add</summary><div class="body">
+<ul>
+<li>Hai object <code>equals</code> nhau thì <b>bắt buộc</b> có cùng <code>hashCode</code>. Ngược lại không cần (cùng hash vẫn có thể khác nhau, gọi là va chạm).</li>
+<li>Override equals mà không override hashCode → hai object "bằng nhau" có hash khác nhau, rơi vào hai bucket khác nhau → HashSet chứa <b>cả hai</b>, coi như không lọc trùng.</li>
+<li>Sửa field tham gia hashCode <b>sau khi đã add</b> → phần tử nằm ở bucket ứng với hash cũ → <code>contains</code> và <code>remove</code> không tìm thấy nữa (rò rỉ). Phần tử của Set hoặc key của Map nên là bất biến (String, record).</li>
+<li>Với JPA entity: không dùng id tự sinh trong hashCode khi entity chưa lưu (lúc đó id là null), vì sau khi lưu id đổi → hashCode đổi.</li>
+</ul>
+<pre><code>record MemberKey(String email, int tenantId) {}   // record tự sinh equals/hashCode theo các field</code></pre>
+</div></details>
+
+<h3>So sánh và cách chọn</h3>
+<details class="block"><summary>Bảng độ phức tạp</summary><div class="body">
+<table>
+<tr><th></th><th>get(i)</th><th>add cuối</th><th>chèn/xóa giữa</th><th>contains</th><th>Thứ tự</th><th>null</th></tr>
+<tr><td>ArrayList</td><td>O(1)</td><td>O(1)*</td><td>O(n)</td><td>O(n)</td><td>Thứ tự chèn</td><td>Có</td></tr>
+<tr><td>LinkedList</td><td>O(n)</td><td>O(1)</td><td>O(n) để tìm + O(1) để nối</td><td>O(n)</td><td>Thứ tự chèn</td><td>Có</td></tr>
+<tr><td>HashSet</td><td>—</td><td>O(1) TB</td><td>—</td><td>O(1) TB</td><td>Không</td><td>Một null</td></tr>
+<tr><td>LinkedHashSet</td><td>—</td><td>O(1) TB</td><td>—</td><td>O(1) TB</td><td>Thứ tự chèn</td><td>Một null</td></tr>
+<tr><td>TreeSet</td><td>—</td><td>O(log n)</td><td>—</td><td>O(log n)</td><td>Đã sắp xếp</td><td>Không (thứ tự tự nhiên)</td></tr>
+</table>
+<p>* khấu hao (thỉnh thoảng phải grow). TB = trung bình; trường hợp xấu nhất của bucket là O(log n) nhờ đổi sang cây.</p>
+<p><b>Chọn:</b> cần thứ tự hoặc truy cập theo chỉ số → ArrayList · không trùng, tìm nhanh → HashSet · không trùng và giữ thứ tự chèn → LinkedHashSet · cần sắp xếp hoặc tìm theo khoảng → TreeSet · queue hoặc stack → ArrayDeque.</p>
+</div></details>
+
+<details class="block"><summary>Duyệt và xóa: fail-fast, ConcurrentModificationException</summary><div class="body">
+<pre><code>for (String s : list) { if (s.isBlank()) list.remove(s); }   // ❌ ConcurrentModificationException
+
+Iterator&lt;String&gt; it = list.iterator();
+while (it.hasNext()) { if (it.next().isBlank()) it.remove(); }  // ✅
+list.removeIf(String::isBlank);                                  // ✅ gọn nhất</code></pre>
+<ul>
+<li>Collection đếm số lần bị sửa cấu trúc trong <code>modCount</code>; iterator so với giá trị nó đã ghi nhớ, lệch thì ném lỗi. Đây là cơ chế <b>fail-fast</b>, chỉ là "cố gắng phát hiện", không đảm bảo bắt được mọi trường hợp đa luồng.</li>
+<li>Collection trong gói concurrent có iterator <b>weakly consistent</b>, không ném lỗi này.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">ArrayList tăng kích thước thế nào? Dung lượng mặc định?</div><div class="a">Lần add đầu tiên cấp mảng 10 phần tử. Đầy thì dung lượng mới = cũ + cũ/2 (≈ ×1.5), rồi copy sang mảng mới. Biết trước kích thước thì truyền capacity vào constructor.</div></div>
+<div class="qa"><div class="q">ArrayList và LinkedList: khi nào chọn cái nào?</div><div class="a">Gần như luôn ArrayList: truy cập O(1), dữ liệu nằm liền nhau nên tận dụng cache CPU, tốn ít bộ nhớ. LinkedList chỉ có lợi khi chèn hoặc xóa liên tục qua iterator đang đứng sẵn ở vị trí đó. Cần queue hay stack thì dùng ArrayDeque.</div></div>
+<div class="qa"><div class="q">HashSet kiểm tra phần tử trùng thế nào?</div><div class="a">HashSet là HashMap với phần tử làm key. Tính hashCode → tìm bucket → so hash rồi so <code>equals</code> với các phần tử trong bucket đó. Khớp thì <code>add</code> trả về false.</div></div>
+<div class="qa"><div class="q">Override equals mà không override hashCode, đưa vào HashSet thì sao?</div><div class="a">Hai object bằng nhau theo equals nhưng hash khác nhau, nên rơi vào hai bucket khác nhau và không bao giờ được so với nhau. Set chứa cả hai, mất tác dụng lọc trùng.</div></div>
+<div class="qa"><div class="q">TreeSet xác định phần tử trùng bằng gì? Có bẫy gì?</div><div class="a">Bằng <code>compareTo</code>/<code>compare</code> trả về 0, không dùng equals. Comparator so thiếu field thì phần tử khác nhau vẫn bị coi là trùng và bị bỏ. Với thứ tự tự nhiên thì không thêm được null.</div></div>
+<div class="qa"><div class="q">HashSet, LinkedHashSet, TreeSet khác nhau ở đâu?</div><div class="a">HashSet: HashMap, O(1), không thứ tự. LinkedHashSet: LinkedHashMap, O(1), giữ thứ tự chèn. TreeSet: TreeMap (cây đỏ–đen), O(log n), luôn sắp xếp, có các thao tác theo khoảng.</div></div>
+<div class="qa"><div class="q">Bucket của HashMap đổi sang cây khi nào?</div><div class="a">Khi một bucket có ≥ 8 phần tử VÀ tổng số bucket ≥ 64. Nếu số bucket &lt; 64 thì resize thay vì đổi sang cây. Giảm xuống ≤ 6 phần tử thì đổi lại thành danh sách.</div></div>
+<div class="qa"><div class="q">Xóa phần tử trong vòng for-each bị lỗi gì? Sửa thế nào?</div><div class="a"><code>ConcurrentModificationException</code> (modCount thay đổi giữa chừng). Dùng <code>iterator.remove()</code> hoặc <code>removeIf</code>.</div></div>
+<div class="qa"><div class="q"><code>List.of</code> khác <code>Arrays.asList</code> thế nào?</div><div class="a"><code>List.of</code>: không sửa được gì, không cho null. <code>Arrays.asList</code>: kích thước cố định, dùng chung mảng gốc, <code>set</code> được, còn add/remove ném UnsupportedOperationException, và cho null.</div></div>
+<div class="qa"><div class="q">Lọc trùng 100k mã member trong một List, cách nào nhanh?</div><div class="a">Đưa vào <code>HashSet</code> (hoặc <code>LinkedHashSet</code> nếu cần giữ thứ tự) → O(n). Đừng dùng <code>list.contains</code> trong vòng lặp → O(n²).</div></div>
+<div class="qa"><div class="q">Sửa field của một object sau khi đã add vào HashSet thì sao?</div><div class="a">Nếu field đó tham gia tính hashCode: object vẫn nằm ở bucket ứng với hash cũ, nên <code>contains</code>/<code>remove</code> tìm ở bucket mới và không thấy → rò rỉ. Phần tử của Set nên là bất biến.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="micro">
+<h2>5. Microservices và các pattern</h2>
+<div class="asked">Họ hỏi: "Nói chung về microservices và các pattern"</div>
+
+<div class="say">
+<p>"Microservices là cách chia ứng dụng thành <b>nhiều service nhỏ</b>, mỗi service phụ trách một mảng nghiệp vụ, có <b>database riêng</b>, deploy và scale độc lập, giao tiếp qua mạng bằng REST hoặc gRPC, hoặc qua message như Kafka.</p>
+<p><b>Lợi ích</b>: các team làm độc lập, scale đúng chỗ đang tải cao, lỗi một service không kéo sập cả hệ thống. <b>Cái giá</b>: gọi qua mạng có thể chậm hoặc lỗi, transaction xuyên nhiều service, dữ liệu chỉ nhất quán sau một khoảng thời gian, vận hành và debug khó hơn. Vì vậy có một bộ pattern đi kèm:</p>
+<ul>
+<li><b>Cửa vào</b>: API Gateway, BFF.</li>
+<li><b>Tìm nhau và cấu hình</b>: Service Discovery như Eureka, Config Server.</li>
+<li><b>Dữ liệu</b>: Database per service; Saga cho transaction xuyên service; Transactional Outbox để ghi DB và gửi event không bị lệch nhau; CQRS khi phía đọc và phía ghi khác nhau nhiều.</li>
+<li><b>Chống lỗi dây chuyền</b>: timeout, retry có backoff, circuit breaker, bulkhead, và API idempotent.</li>
+<li><b>Quan sát</b>: log tập trung, distributed tracing, metrics, health check.</li>
+<li><b>Chuyển đổi</b>: Strangler Fig để tách dần từ monolith.</li>
+</ul>
+<p>Em cũng không nghĩ dự án nào cũng nên dùng microservices: team nhỏ hoặc sản phẩm mới thì modular monolith thường hợp lý hơn.</p>
+<p>Trong dự án e-commerce, em dùng Gateway, Eureka, Saga choreography qua Kafka giữa Order, Inventory và Payment có hành động bù khi thanh toán lỗi, cùng Outbox và consumer idempotent."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Service nhỏ theo nghiệp vụ, DB riêng, deploy độc lập · lợi / giá · 6 nhóm pattern: cửa vào · tìm nhau · dữ liệu (Saga, Outbox, CQRS) · chống lỗi · quan sát · chuyển đổi · không phải lúc nào cũng nên · dự án e-commerce</div>
+
+<h3>Tổng quan</h3>
+<details class="block"><summary>Monolith và Microservices</summary><div class="body">
+<table>
+<tr><th></th><th>Monolith</th><th>Microservices</th></tr>
+<tr><td>Deploy</td><td>Một khối, sửa nhỏ cũng deploy lại cả hệ thống</td><td>Từng service độc lập</td></tr>
+<tr><td>Scale</td><td>Nhân bản cả khối</td><td>Scale riêng service đang tải cao</td></tr>
+<tr><td>Dữ liệu</td><td>Một DB, transaction ACID dễ</td><td>Mỗi service một DB, cần Saga, dữ liệu nhất quán sau</td></tr>
+<tr><td>Gọi nhau</td><td>Gọi hàm trong cùng process (nhanh, không lỗi mạng)</td><td>Gọi qua mạng (chậm hơn, có thể lỗi)</td></tr>
+<tr><td>Lỗi</td><td>Một lỗi có thể kéo sập cả khối</td><td>Cô lập được, nếu có pattern chống lỗi</td></tr>
+<tr><td>Vận hành</td><td>Đơn giản</td><td>Cần CI/CD, container, monitoring, tracing</td></tr>
+</table>
+<p><b>Khi nào không nên</b>: team nhỏ, sản phẩm chưa rõ nghiệp vụ, chưa có năng lực DevOps. Có thể bắt đầu bằng <b>modular monolith</b> (chia module rõ ràng bên trong một ứng dụng) rồi tách dần.</p>
+</div></details>
+
+<details class="block"><summary>Tách service thế nào? Distributed monolith là gì?</summary><div class="body">
+<ul>
+<li>Tách theo <b>năng lực nghiệp vụ / bounded context</b> (DDD): Order, Inventory, Payment, User. Không tách theo tầng kỹ thuật (service controller, service DAO).</li>
+<li>Mỗi service <b>sở hữu dữ liệu của mình</b>. Cần dữ liệu của service khác thì gọi API, nghe event, hoặc giữ một bản copy chỉ đọc.</li>
+<li><b>Distributed monolith</b> (phản mẫu): đã tách thành nhiều service nhưng vẫn phải deploy cùng nhau, gọi qua lại dày đặc, dùng chung DB. Gánh cả cái giá của microservices lẫn nhược điểm của monolith.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Giao tiếp đồng bộ và bất đồng bộ</summary><div class="body">
+<table>
+<tr><th></th><th>Đồng bộ (REST, gRPC)</th><th>Bất đồng bộ (Kafka, RabbitMQ)</th></tr>
+<tr><td>Phụ thuộc</td><td>Bên gọi phải chờ, bên kia chết thì bên gọi lỗi theo</td><td>Lỏng: bên nhận chết thì message vẫn nằm chờ</td></tr>
+<tr><td>Độ trễ</td><td>Có kết quả ngay</td><td>Kết quả đến sau</td></tr>
+<tr><td>Dùng khi</td><td>Cần câu trả lời ngay (kiểm tra giá, lấy thông tin)</td><td>Thông báo sự kiện, luồng dài, cần chịu tải đột biến</td></tr>
+<tr><td>Khó khăn</td><td>Lỗi dây chuyền, độ trễ cộng dồn</td><td>Trùng message, thứ tự, theo dõi luồng, nhất quán sau</td></tr>
+</table>
+<p>gRPC dùng HTTP/2 + Protobuf (nhị phân, có schema), nhanh hơn JSON; hợp với gọi nội bộ giữa các service.</p>
+</div></details>
+
+<h3>Các pattern theo nhóm</h3>
+<details class="block"><summary>① Cửa vào: API Gateway, BFF</summary><div class="body">
+<p>Xem chi tiết ở <a href="#gateway">mục Gateway</a>. BFF: mỗi loại client có một lớp backend riêng.</p>
+</div></details>
+
+<details class="block"><summary>② Tìm nhau và cấu hình: Service Discovery, Config Server</summary><div class="body">
+<ul>
+<li><b>Service Registry / Discovery</b>: service đăng ký địa chỉ của mình; bên gọi tra theo tên.
+  <ul>
+  <li><b>Phía client</b> (Eureka + LoadBalancer): client tự lấy danh sách instance và tự chọn.</li>
+  <li><b>Phía server</b> (K8s Service, AWS ALB): client gọi một tên cố định, hạ tầng tự chia tải.</li>
+  </ul></li>
+<li><b>Cấu hình tách khỏi code</b>: Spring Cloud Config, K8s ConfigMap/Secret. Cùng một image chạy được ở mọi môi trường, đổi cấu hình không cần build lại.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>③ Dữ liệu: Database per service, Saga</summary><div class="body">
+<ul>
+<li><b>Database per service</b>: không service nào đọc thẳng DB của service khác. <b>Dùng chung DB</b> là phản mẫu vì sửa schema ảnh hưởng nhiều service, các service bị ràng buộc chặt, khó scale riêng.</li>
+<li><b>Vì sao không dùng 2PC</b>: giữ khóa trong suốt thời gian chờ, coordinator là điểm chết duy nhất, Kafka và REST không tham gia được 2PC.</li>
+<li><b>Saga</b> = một chuỗi transaction cục bộ; bước nào lỗi thì chạy <b>compensating action</b> (hành động bù) cho các bước đã làm xong.
+  <ul>
+  <li><b>Choreography</b>: các service nghe event của nhau, không có ai điều phối. Ít phụ thuộc, nhưng luồng dài thì khó nhìn ra toàn cảnh và dễ thành vòng event.</li>
+  <li><b>Orchestration</b>: một orchestrator gửi lệnh từng bước và giữ trạng thái. Dễ theo dõi và debug, nhưng tập trung logic vào một chỗ.</li>
+  </ul></li>
+</ul>
+<pre><code>Order: tạo đơn PENDING ──OrderCreated──▶ Inventory: khóa tồn kho (FOR UPDATE, khóa theo thứ tự id)
+                                           │ thành công ──▶ Payment: trừ tiền
+                                           │                 ├─ thành công ──▶ Order: CONFIRMED
+                                           │                 └─ thất bại ────▶ Inventory: TRẢ LẠI hàng (bù) ─▶ Order: CANCELLED
+                                           └ hết hàng ───────────────────────▶ Order: CANCELLED</code></pre>
+<p>Hành động bù không phải là rollback: dữ liệu đã được commit, nên bù bằng một nghiệp vụ ngược lại (hoàn tiền, trả hàng về kho). Trong lúc Saga đang chạy, dữ liệu tạm thời chưa nhất quán, nên dùng trạng thái trung gian (<code>PENDING</code>) để người dùng thấy được.</p>
+</div></details>
+
+<details class="block"><summary>③ Dữ liệu: Outbox, idempotent consumer, CQRS, Event Sourcing, gộp dữ liệu qua API</summary><div class="body">
+<ul>
+<li><b>Dual write</b>: <code>save(order)</code> rồi <code>kafka.send()</code>. Có thể commit DB xong nhưng gửi lỗi (mất event), hoặc gửi xong nhưng DB rollback (event "ma").</li>
+<li><b>Transactional Outbox</b>:
+  <ul>
+  <li>Ghi event vào bảng <code>outbox</code> <b>trong cùng transaction</b> với dữ liệu nghiệp vụ.</li>
+  <li>Một relay đọc bảng outbox rồi gửi sang Kafka: poller định kỳ, hoặc CDC như Debezium đọc binlog.</li>
+  <li>Nhiều poller chạy song song thì dùng <code>SELECT … FOR UPDATE SKIP LOCKED</code> để không lấy trùng dòng.</li>
+  <li>Đảm bảo <b>at-least-once</b>: không mất event, nhưng có thể gửi trùng.</li>
+  </ul></li>
+<li><b>Idempotent consumer</b>: vì có thể nhận trùng, consumer lưu <code>event_id</code> đã xử lý (unique) hoặc dựa vào unique key nghiệp vụ, nhận lại lần nữa thì bỏ qua.</li>
+<li><b>CQRS</b>: tách mô hình ghi (command) và mô hình đọc (query, thường là view phi chuẩn hóa được cập nhật bằng event). Dùng khi đọc và ghi khác nhau nhiều. Đổi lại: phía đọc có độ trễ.</li>
+<li><b>Event Sourcing</b>: lưu chuỗi sự kiện thay vì lưu trạng thái hiện tại; trạng thái được tính lại từ các sự kiện. Mạnh về lịch sử và audit nhưng phức tạp, chỉ cần biết khái niệm.</li>
+<li><b>API Composition</b>: cần "JOIN" dữ liệu của 2 service → gọi cả hai rồi gộp ở tầng ứng dụng (hoặc ở BFF), hoặc dựng sẵn một view bằng CQRS.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>④ Chống lỗi dây chuyền: Timeout, Retry, Circuit Breaker, Bulkhead</summary><div class="body">
+<ul>
+<li><b>Timeout</b>: luôn đặt connect timeout và read timeout. Không có timeout thì thread của bên gọi bị treo dần tới khi hết sạch.</li>
+<li><b>Retry + exponential backoff + jitter</b>: chỉ retry lỗi tạm thời, và chỉ với thao tác <b>idempotent</b>. Retry dồn dập làm service đang yếu chết hẳn.</li>
+<li><b>Circuit Breaker</b> (Resilience4j):
+  <ul>
+  <li><b>CLOSED</b>: gọi bình thường, đếm tỉ lệ lỗi.</li>
+  <li>Tỉ lệ lỗi vượt ngưỡng → <b>OPEN</b>: trả lỗi hoặc fallback ngay, không gọi nữa.</li>
+  <li>Sau một thời gian chờ → <b>HALF_OPEN</b>: cho vài request thử. Thành công thì về CLOSED, lỗi thì quay lại OPEN.</li>
+  </ul></li>
+<li><b>Bulkhead</b>: giới hạn số thread hoặc lời gọi dành riêng cho từng service phụ thuộc, để một service chậm không chiếm hết tài nguyên.</li>
+<li><b>Rate limiter</b>, <b>fallback</b> (trả dữ liệu cache hoặc giá trị mặc định).</li>
+<li><b>Idempotency key</b> cho API thanh toán hoặc tạo đơn: client gửi kèm một key duy nhất, server nhận trùng key thì trả lại kết quả cũ.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>⑤ Quan sát và ⑥ Triển khai, chuyển đổi</summary><div class="body">
+<ul>
+<li><b>Log tập trung</b>: ELK (Elasticsearch, Logstash, Kibana) hoặc Loki. Log có traceId.</li>
+<li><b>Distributed tracing</b>: một traceId đi theo request qua mọi service, mỗi bước là một span. Spring Boot 3 dùng Micrometer Tracing, gửi tới Zipkin, Jaeger hoặc OpenTelemetry.</li>
+<li><b>Metrics</b>: Prometheus + Grafana (độ trễ, tỉ lệ lỗi, lag của Kafka).</li>
+<li><b>Health check</b>: Actuator <code>/actuator/health</code>, phân biệt liveness (còn sống không) và readiness (sẵn sàng nhận request chưa) trên K8s.</li>
+<li><b>Triển khai</b>: mỗi service một container image, chạy trên Docker Compose (dev) hoặc K8s. Sidecar / service mesh lo mTLS và retry thay cho code.</li>
+<li><b>Strangler Fig</b>: đặt gateway trước monolith, tách dần từng chức năng sang service mới và chuyển route sang, tới khi monolith không còn gì.</li>
+<li><b>Anti-corruption layer</b>: lớp dịch giữa hệ thống mới và hệ thống cũ, để mô hình cũ không "lây" sang mô hình mới.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Khi nào KHÔNG nên dùng microservices?</div><div class="a">Team nhỏ, nghiệp vụ chưa ổn định, chưa có CI/CD và monitoring, tải chưa cần scale riêng. Khi đó modular monolith rẻ hơn, và có thể tách dần về sau bằng Strangler Fig.</div></div>
+<div class="qa"><div class="q">Vì sao các service không nên dùng chung một database?</div><div class="a">Ràng buộc chặt: sửa schema ảnh hưởng nhiều service, không deploy độc lập được, không scale riêng được, và không rõ ai sở hữu dữ liệu. Thành distributed monolith.</div></div>
+<div class="qa"><div class="q">Saga choreography khác orchestration?</div><div class="a">Choreography: các service nghe event của nhau, không có điều phối, ít phụ thuộc nhưng khó theo dõi. Orchestration: một orchestrator ra lệnh từng bước và giữ trạng thái, dễ theo dõi nhưng tập trung logic. Luồng ngắn (3 service) thì choreography; luồng dài, nhiều nhánh thì orchestration.</div></div>
+<div class="qa"><div class="q">Compensating action là gì? Cho ví dụ.</div><div class="a">Nghiệp vụ ngược lại để "hủy" một bước đã commit, vì không rollback được nữa. Ví dụ: thanh toán lỗi → Inventory trả lại hàng đã giữ → Order chuyển CANCELLED. Hành động bù cũng phải idempotent.</div></div>
+<div class="qa"><div class="q">Outbox giải quyết vấn đề gì? Đảm bảo mức nào?</div><div class="a">Giải quyết dual write (DB và Kafka lệch nhau): ghi event vào bảng outbox trong cùng transaction với dữ liệu, relay gửi sau. Đảm bảo at-least-once: không mất nhưng có thể trùng, nên consumer phải idempotent.</div></div>
+<div class="qa"><div class="q">Làm consumer idempotent bằng cách nào?</div><div class="a">Lưu <code>event_id</code> đã xử lý vào bảng có unique (trong cùng transaction với việc xử lý), hoặc dựa vào unique key nghiệp vụ, hoặc thao tác vốn idempotent (set trạng thái chứ không cộng dồn). Nhận trùng thì bỏ qua.</div></div>
+<div class="qa"><div class="q">Circuit breaker có mấy trạng thái, chuyển đổi thế nào?</div><div class="a">CLOSED (gọi bình thường, đếm lỗi) → lỗi vượt ngưỡng → OPEN (trả lỗi hoặc fallback ngay) → hết thời gian chờ → HALF_OPEN (cho vài request thử) → ổn thì CLOSED, lỗi thì OPEN.</div></div>
+<div class="qa"><div class="q">Retry nguy hiểm khi nào?</div><div class="a">Với thao tác không idempotent (tạo đơn, trừ tiền) thì có thể chạy hai lần. Retry dồn dập không backoff làm service đang yếu sập hẳn (retry storm). Cần backoff, jitter, giới hạn số lần, kết hợp circuit breaker.</div></div>
+<div class="qa"><div class="q">Làm sao theo dõi một request đi qua 5 service?</div><div class="a">Distributed tracing: traceId sinh ở cửa vào, truyền qua header (W3C <code>traceparent</code>) và qua header của message Kafka; mỗi service ghi span và gắn traceId vào log. Xem trên Zipkin, Jaeger, hoặc tìm theo traceId trong Kibana.</div></div>
+<div class="qa"><div class="q">Cần hiển thị đơn hàng kèm tên user (dữ liệu ở 2 service) thì làm sao?</div><div class="a">API Composition: gọi cả hai rồi gộp (gọi theo lô danh sách id để tránh N+1), hoặc Order lưu sẵn bản copy tên user nhận qua event, hoặc dựng view đọc riêng (CQRS).</div></div>
+<div class="qa"><div class="q">CQRS là gì, khi nào dùng?</div><div class="a">Tách mô hình ghi và mô hình đọc; phía đọc là view tối ưu cho query, được cập nhật bằng event. Dùng khi đọc nhiều và phức tạp hơn ghi rất nhiều. Đổi lại: phía đọc có độ trễ, và tốn thêm hạ tầng.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="jwt">
+<h2>6. JWT</h2>
+<div class="asked">Họ hỏi: "Nói chung về JWT"</div>
+
+<div class="say">
+<p>"JWT, JSON Web Token, là chuẩn token dạng chuỗi gồm ba phần <b>header.payload.signature</b>, mỗi phần mã hóa Base64URL và nối bằng dấu chấm.</p>
+<ul>
+<li><b>Header</b> chứa thuật toán ký và <code>kid</code>, mã của khóa dùng để ký.</li>
+<li><b>Payload</b> chứa các claim như <code>sub</code> là user, <code>iss</code> là nơi phát hành, <code>aud</code> là token dành cho ai, <code>exp</code> là hạn dùng, cùng role của user.</li>
+<li><b>Signature</b> là chữ ký trên hai phần đầu.</li>
+</ul>
+<p>Điểm quan trọng: JWT thường <b>chỉ được ký, không được mã hóa</b>. Ai cầm token cũng đọc được payload, nên không được để dữ liệu nhạy cảm trong đó.</p>
+<p>Ưu điểm lớn nhất là <b>stateless</b>: service tự kiểm tra chữ ký bằng public key, không phải tra DB hay gọi server xác thực, rất hợp microservices. Khi kiểm tra token phải: xác minh chữ ký, chỉ chấp nhận đúng thuật toán đã cấu hình, kiểm tra <code>exp</code>, <code>iss</code> và <code>aud</code>.</p>
+<p>Nhược điểm lớn nhất là <b>khó thu hồi</b>: token đã phát ra hợp lệ cho tới khi hết hạn. Cách xử lý: access token ngắn hạn, khoảng 5–15 phút; refresh token dài hạn được lưu và quản lý phía server, mỗi lần refresh thì xoay vòng sang token mới; khi cần chặn ngay thì đưa <code>jti</code> vào blacklist trên Redis, TTL bằng thời gian sống còn lại của token.</p>
+<p>Ở phía client web, lưu token trong cookie HttpOnly an toàn hơn localStorage vì tránh bị đánh cắp qua XSS.</p>
+<p>Trong dự án e-commerce, Keycloak ký token bằng RS256; gateway và từng service tự kiểm tra bằng public key lấy từ endpoint JWKS của Keycloak."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> header.payload.signature · Base64URL ≠ mã hóa · claim: sub, iss, aud, exp · stateless · kiểm tra: chữ ký + thuật toán + exp + iss + aud · khó thu hồi → access ngắn + refresh xoay vòng + blacklist jti · cookie HttpOnly · RS256 + JWKS</div>
+
+<h3>Cấu trúc</h3>
+<details class="block"><summary>Ba phần và các claim</summary><div class="body">
+<pre><code>// Header
+{ "alg": "RS256", "typ": "JWT", "kid": "abc123" }
+
+// Payload (ví dụ token của Keycloak, rút gọn)
+{
+  "iss": "http://localhost:8080/realms/commerce",   // nơi phát hành
+  "sub": "5f1c…",                                   // id user
+  "aud": ["backend"],                               // token dành cho ai
+  "exp": 1765190000, "iat": 1765189700,             // hết hạn / thời điểm phát hành (giây)
+  "jti": "e2b1…",                                   // id duy nhất của token
+  "azp": "web-client",                              // client đã xin token
+  "scope": "openid profile email",
+  "realm_access": { "roles": ["CUSTOMER"] },
+  "preferred_username": "vu"
+}
+
+// Signature
+RSASSA-SHA256( base64url(header) + "." + base64url(payload), privateKey )</code></pre>
+<ul>
+<li>Các claim đăng ký sẵn (RFC 7519): <code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code> (chưa dùng được trước thời điểm), <code>iat</code>, <code>jti</code>.</li>
+<li><b>Base64URL là cách mã hóa ký tự, không phải mã hóa bảo mật</b>; ai cũng decode được. Cần giấu nội dung thì dùng JWE (JWT mã hóa), nhưng hiếm khi dùng.</li>
+<li>Token càng nhiều claim càng to, và nó đi kèm <b>mọi request</b> → đừng nhét quá nhiều dữ liệu.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Thuật toán ký: HS256, RS256, ES256 và JWKS</summary><div class="body">
+<table>
+<tr><th></th><th>HS256 (HMAC)</th><th>RS256 / ES256 (khóa bất đối xứng)</th></tr>
+<tr><td>Khóa</td><td>Một secret dùng chung để ký và kiểm tra</td><td>Private key để ký, public key để kiểm tra</td></tr>
+<tr><td>Rủi ro</td><td>Service nào kiểm tra được token thì cũng <b>ký giả được</b> token</td><td>Chỉ auth server ký được; public key công khai thoải mái</td></tr>
+<tr><td>Hợp với</td><td>Một ứng dụng tự phát và tự kiểm tra token</td><td>Microservices, Keycloak, OAuth2</td></tr>
+</table>
+<ul>
+<li><b>JWKS</b>: endpoint công bố các public key (Keycloak: <code>/realms/{realm}/protocol/openid-connect/certs</code>). Service tải về rồi cache, chọn đúng key nhờ <code>kid</code> trong header. Nhờ vậy <b>xoay key</b> không cần deploy lại service.</li>
+<li>HS256 thì secret phải dài và ngẫu nhiên. Secret yếu có thể bị dò ra từ một token bất kỳ.</li>
+</ul>
+</div></details>
+
+<h3>Kiểm tra và vòng đời token</h3>
+<details class="block"><summary>Kiểm tra JWT gồm những bước nào?</summary><div class="body">
+<ol>
+<li>Tách 3 phần, decode header.</li>
+<li><b>Chỉ chấp nhận thuật toán đã cấu hình sẵn</b>, không tin trường <code>alg</code> trong token. Chặn <code>alg: none</code> và trò lừa đổi RS256 sang HS256 (dùng public key làm secret HMAC).</li>
+<li>Xác minh chữ ký bằng key đúng (theo <code>kid</code>).</li>
+<li>Kiểm tra <code>exp</code>, <code>nbf</code> (cho phép lệch giờ vài giây nếu cần).</li>
+<li><code>iss</code> đúng auth server.</li>
+<li><code>aud</code> có chứa service hiện tại. Không kiểm tra aud thì token xin cho service A cũng dùng được ở service B.</li>
+<li>Sau đó mới tới phân quyền: role, scope, chủ sở hữu tài nguyên.</li>
+</ol>
+</div></details>
+
+<details class="block"><summary>Access token, refresh token, ID token</summary><div class="body">
+<table>
+<tr><th></th><th>Dùng để</th><th>Hạn</th><th>Gửi tới đâu</th></tr>
+<tr><td>Access token</td><td>Gọi API</td><td>Ngắn (5–15 phút)</td><td>Resource server (các API)</td></tr>
+<tr><td>Refresh token</td><td>Xin access token mới</td><td>Dài (giờ đến ngày)</td><td><b>Chỉ</b> gửi tới auth server</td></tr>
+<tr><td>ID token (OIDC)</td><td>Cho client biết user là ai</td><td>Ngắn</td><td>Client dùng, <b>không</b> dùng để gọi API</td></tr>
+</table>
+<pre><code>Đăng nhập → nhận access + refresh
+   → gọi API với "Authorization: Bearer &lt;access&gt;"
+   → access hết hạn (401) → gửi refresh tới auth server → nhận access + refresh MỚI (rotation)
+   → refresh cũng hết hạn hoặc bị thu hồi → đăng nhập lại</code></pre>
+</div></details>
+
+<details class="block"><summary>JWT và Session</summary><div class="body">
+<table>
+<tr><th></th><th>Session (stateful)</th><th>JWT (stateless)</th></tr>
+<tr><td>Lưu ở đâu</td><td>Server lưu, client chỉ giữ session id</td><td>Client giữ token chứa sẵn thông tin</td></tr>
+<tr><td>Kiểm tra</td><td>Tra session store mỗi request</td><td>Tự kiểm tra chữ ký, không cần tra DB</td></tr>
+<tr><td>Thu hồi</td><td><b>Dễ</b>: xóa session</td><td><b>Khó</b>: hợp lệ tới khi hết hạn</td></tr>
+<tr><td>Scale</td><td>Cần session store chung (Redis) hoặc sticky session</td><td>Dễ, mọi service tự kiểm tra</td></tr>
+<tr><td>Hợp với</td><td>Web truyền thống, một hệ thống</td><td>API, mobile, microservices, SSO</td></tr>
+</table>
+<p>Ngoài ra có <b>opaque token</b>: chuỗi ngẫu nhiên, server tra Redis/DB hoặc gọi introspection (RFC 7662) để biết là ai. Thu hồi được ngay nhưng phải tra cứu ở mỗi request. Đây là kiểu "token lưu trong Redis" giống trong dự án Car Sharing.</p>
+</div></details>
+
+<details class="block"><summary>Thu hồi JWT, logout, đổi quyền</summary><div class="body">
+<ul>
+<li><b>Access token ngắn hạn</b>: giới hạn thời gian token bị lộ còn dùng được.</li>
+<li><b>Refresh token lưu phía server</b> → thu hồi được. <b>Rotation</b>: mỗi lần refresh cấp token mới và vô hiệu token cũ. Nếu token cũ bị dùng lại → coi như đã bị lộ → thu hồi cả chuỗi (reuse detection).</li>
+<li><b>Chặn ngay</b>: blacklist <code>jti</code> trong Redis với <b>TTL = exp − thời điểm hiện tại</b>. Bị đánh đổi: mỗi request phải tra Redis một lần, mất một phần tính stateless.</li>
+<li><b>Logout mọi thiết bị</b>: lưu <code>token_version</code> (hoặc thời điểm logout gần nhất) theo user; token có version cũ hơn (hoặc <code>iat</code> cũ hơn) thì từ chối.</li>
+<li><b>Đổi role</b>: token cũ vẫn mang role cũ tới khi hết hạn → chấp nhận độ trễ bằng thời gian sống của access token, hoặc buộc refresh hay revoke.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Lưu token ở đâu, các kiểu tấn công</summary><div class="body">
+<ul>
+<li><b>Web</b>: <code>localStorage</code> bị script độc đọc được nếu dính XSS. An toàn hơn: access token để trong bộ nhớ, refresh token trong <b>cookie HttpOnly + Secure + SameSite</b>; dùng cookie thì phải tính tới CSRF.</li>
+<li><b>Mobile</b>: Keychain (iOS) / Keystore (Android).</li>
+<li><b>Các kiểu tấn công</b>:
+  <ul>
+  <li><code>alg: none</code>; đổi thuật toán RS sang HS</li>
+  <li>Secret HS256 yếu</li>
+  <li>Token lộ qua log, URL, Referer → không đặt token trong URL, che token khi ghi log</li>
+  <li>Không kiểm tra <code>aud</code></li>
+  <li>Dùng lại token bị đánh cắp → hạn ngắn + HTTPS</li>
+  </ul></li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">JWT có được mã hóa không? Để mật khẩu hay số điện thoại vào payload được không?</div><div class="a">Không. JWT (JWS) chỉ được ký; Base64URL ai cũng decode được. Không để dữ liệu nhạy cảm vào. Cần giấu nội dung thì dùng JWE, hoặc dùng opaque token.</div></div>
+<div class="qa"><div class="q">HS256 khác RS256? Microservices nên dùng cái nào?</div><div class="a">HS256: một secret dùng chung, service nào kiểm tra được token thì cũng ký giả được. RS256: private key ký, public key (JWKS) kiểm tra, xoay key qua <code>kid</code>. Microservices dùng RS256/ES256.</div></div>
+<div class="qa"><div class="q">Kiểm tra một JWT gồm những bước nào?</div><div class="a">Thuật toán nằm trong danh sách cho phép → chữ ký đúng key (kid) → exp/nbf → iss → aud → sau đó mới phân quyền (role, scope, chủ sở hữu).</div></div>
+<div class="qa"><div class="q">Vì sao phải kiểm tra <code>aud</code>?</div><div class="a">Để token xin cho service hay client khác không dùng được ở service mình. Cùng một Keycloak phát token cho nhiều client; thiếu kiểm tra aud thì token của ứng dụng A gọi được API của B.</div></div>
+<div class="qa"><div class="q">Logout khi dùng JWT làm thế nào?</div><div class="a">Thu hồi refresh token ở auth server; access token thì hoặc chờ hết hạn (hạn ngắn), hoặc blacklist <code>jti</code> trên Redis với TTL bằng thời gian sống còn lại. Logout mọi thiết bị: token_version theo user.</div></div>
+<div class="qa"><div class="q">Refresh token rotation là gì?</div><div class="a">Mỗi lần refresh, auth server cấp refresh token mới và vô hiệu token cũ. Nếu token cũ bị dùng lại thì chắc chắn có ai đó đánh cắp → thu hồi cả chuỗi, bắt đăng nhập lại.</div></div>
+<div class="qa"><div class="q">Access token khác ID token?</div><div class="a">Access token để gọi API (resource server kiểm tra). ID token (OIDC) để client biết user là ai (tên, email); không dùng để gọi API.</div></div>
+<div class="qa"><div class="q">Admin vừa gỡ role ADMIN của user, nhưng token cũ vẫn có role đó. Xử lý thế nào?</div><div class="a">Token cũ còn hiệu lực tới khi hết hạn. Chấp nhận độ trễ bằng thời gian sống của access token (giữ hạn ngắn), hoặc thu hồi session hay refresh token, blacklist jti, hay tăng token_version để buộc lấy token mới.</div></div>
+<div class="qa"><div class="q">Lưu JWT ở đâu trên trình duyệt?</div><div class="a">Tránh localStorage (bị đọc qua XSS). Access token để trong bộ nhớ, refresh token trong cookie HttpOnly + Secure + SameSite, kèm biện pháp chống CSRF.</div></div>
+<div class="qa"><div class="q">Khi nào chọn session hay opaque token thay vì JWT?</div><div class="a">Khi cần thu hồi ngay lập tức (ngân hàng, đăng xuất từ xa), và chỉ có một hoặc vài backend nên tra Redis rẻ. JWT hợp khi nhiều service cần tự kiểm tra token, không muốn tra cứu chung.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="auth">
+<h2>7. Authenticator: dự án dùng như thế nào?</h2>
+<div class="asked">Họ hỏi: "Trong dự án, phần xác thực được làm thế nào?"</div>
+
+<div class="say">
+<p>"Trong dự án e-commerce, em dùng <b>Keycloak</b> làm nơi quản lý user và phát token theo chuẩn OAuth2 / OpenID Connect. Có một <b>auth-service</b> đứng trước Keycloak, cung cấp API đăng ký, đăng nhập, refresh và đăng nhập bằng OTP; auth-service gọi token endpoint của Keycloak rồi trả access token và refresh token cho client.</p>
+<p>Mọi request sau đó mang access token dạng JWT, đi qua <b>gateway</b>. Gateway là OAuth2 Resource Server:</p>
+<ul>
+<li>kiểm tra chữ ký bằng public key lấy từ JWKS của Keycloak,</li>
+<li>kiểm tra hạn, issuer và audience,</li>
+<li>chuyển role trong claim <code>realm_access</code> thành <code>ROLE_</code> của Spring để phân quyền theo đường dẫn,</li>
+<li>chặn <code>/internal</code> từ bên ngoài,</li>
+<li>xóa header <code>X-User-Id</code> do client gửi và gắn lại từ claim <code>sub</code> của token.</li>
+</ul>
+<p>Mỗi <b>service phía sau</b> cũng là resource server: tự kiểm tra token lần nữa và <b>phân quyền theo chủ sở hữu</b>. Ví dụ user chỉ xem và hủy được đơn của chính mình, còn admin thì được tất cả.</p>
+<p>Phần em làm kỹ nhất là <b>đăng nhập không mật khẩu bằng OTP email</b>:</p>
+<ul>
+<li>Mã 6 số tạo bằng SecureRandom. Trong Redis chỉ lưu <b>HMAC</b> của mã, TTL 60 giây, không lưu mã gốc.</li>
+<li>Rate limit 3 lần trong 60 giây làm bằng <b>Lua script</b> để atomic.</li>
+<li>Khi đăng nhập, Keycloak chạy một <b>Authenticator em tự viết theo SPI</b>, gọi ngược auth-service để kiểm tra mã. Mã đúng thì bị xóa ngay nên <b>chỉ dùng được một lần</b>, rồi Keycloak mới phát token.</li>
+</ul>
+<p>Ở dự án Car Sharing thì <b>[điền: cách cấp access token qua Redis và cách chuyển phiên đăng nhập từ app sang web bằng Spring Security]</b>."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Keycloak phát token · auth-service đứng trước · gateway = resource server (JWKS, exp, iss, aud, role) · chặn /internal · X-User-Id từ sub · service kiểm tra lại + chủ sở hữu · OTP: SecureRandom, HMAC trong Redis, TTL 60s, Lua rate limit, SPI Authenticator, dùng một lần · Car Sharing: [điền]</div>
+
+<h3>E-commerce: kiến trúc xác thực (theo code thật)</h3>
+<details class="block" open><summary>Các thành phần và luồng tổng</summary><div class="body">
+<pre><code>                ┌──────────── Keycloak (realm, client, role; ký RS256, công bố JWKS)
+                │                  ▲ token endpoint            ▲ gọi lại /internal/auth/otp/consume
+ Client ──▶ Gateway (8888) ──▶ auth-service (đăng ký, login, refresh, đổi mật khẩu, OTP; Redis, SMTP)
+   │          │ Resource Server: kiểm tra JWT, phân quyền theo path, chặn /internal/**, X-Trace-Id/X-User-Id
+   │          └──▶ order / product / user / payment / flashsale  (mỗi service cũng là Resource Server)
+   └ Authorization: Bearer &lt;access_token&gt;</code></pre>
+<table>
+<tr><th>Thành phần</th><th>Vai trò</th></tr>
+<tr><td>Keycloak</td><td>Lưu user và role, phát access, refresh, ID token, công bố public key qua JWKS</td></tr>
+<tr><td>auth-service</td><td>API thân thiện cho client: <code>/api/auth/register</code>, <code>login</code>, <code>refresh</code>, <code>otp/request</code>, <code>otp/login</code>; gọi Keycloak (token endpoint + Admin API)</td></tr>
+<tr><td>gateway-service</td><td>Resource server WebFlux: kiểm tra JWT, phân quyền theo path và role, GlobalFilter gắn trace và user id</td></tr>
+<tr><td>Các service</td><td>Resource server servlet: kiểm tra lại JWT, mặc định từ chối hết (<code>anyRequest().denyAll()</code>), phân quyền theo chủ sở hữu</td></tr>
+<tr><td>keycloak-otp-provider</td><td>File jar SPI đặt vào <code>/opt/keycloak/providers</code>: <code>OtpAuthenticator</code> + <code>OtpAuthenticatorFactory</code></td></tr>
+</table>
+</div></details>
+
+<details class="block"><summary>Đăng nhập bằng mật khẩu và refresh</summary><div class="body">
+<ol>
+<li>Client gọi <code>POST /api/auth/login {username, password}</code> → gateway <code>permitAll</code> → auth-service.</li>
+<li>auth-service gửi tới <code>/realms/{realm}/protocol/openid-connect/token</code> với <code>grant_type=password</code>, <code>client_id</code>, <code>client_secret</code>, <code>scope=openid profile email</code>.</li>
+<li>Keycloak kiểm tra mật khẩu, trả access token và refresh token. auth-service đổi lỗi 400/401 của Keycloak thành 401 với thông báo thân thiện.</li>
+<li><code>/api/auth/refresh</code> dùng <code>grant_type=refresh_token</code>.</li>
+<li>Đổi mật khẩu: lấy userinfo từ access token → xác minh mật khẩu cũ bằng cách xin token thử → gọi Admin API <code>resetPassword</code>.</li>
+</ol>
+<div class="warn"><b>Câu dễ bị vặn: "Sao dùng password grant? Grant đó đã bị khuyến nghị bỏ."</b> Trả lời thật:
+<ul>
+<li>Em chọn password grant (ROPC) để client đăng nhập qua API của mình, không cần chuyển hướng sang trang login của Keycloak, và client là ứng dụng của chính hệ thống.</li>
+<li>Em biết điểm yếu: ứng dụng chạm vào mật khẩu người dùng, khó gắn thêm MFA hay đăng nhập qua mạng xã hội, và tài liệu bảo mật OAuth 2.0 hiện nay (RFC 9700) nói không nên dùng.</li>
+<li>Nếu lên production, em sẽ chuyển sang <b>Authorization Code + PKCE</b>, để Keycloak hiển thị trang đăng nhập.</li>
+</ul></div>
+</div></details>
+
+<details class="block"><summary>Kiểm tra token ở gateway và ở service</summary><div class="body">
+<pre><code>// Gateway (WebFlux) và mỗi service (servlet) đều cấu hình validator giống nhau
+var decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwks).build();   // service: NimbusJwtDecoder
+decoder.setJwtValidator(new DelegatingOAuth2TokenValidator&lt;&gt;(
+    new JwtTimestampValidator(Duration.ZERO),                 // exp/nbf, không cho lệch giờ
+    new JwtIssuerValidator(issuer),                           // iss đúng realm
+    new JwtClaimValidator&lt;Instant&gt;("exp", Objects::nonNull),  // bắt buộc có exp
+    new JwtClaimValidator&lt;List&lt;String&gt;&gt;("aud", aud -&gt; aud != null &amp;&amp; aud.contains(audience)))); // aud = "backend"</code></pre>
+<ul>
+<li><code>JwtAuthConverter</code>: lấy quyền từ <code>scope</code> + <code>realm_access.roles</code>, thêm tiền tố <code>ROLE_</code> để dùng được <code>hasRole("ADMIN")</code>.</li>
+<li>Gateway stateless: tắt CSRF (vì API dùng Bearer token, không dùng cookie), <code>NoOpServerSecurityContextRepository</code> (không lưu session).</li>
+<li>Service: <code>SessionCreationPolicy.STATELESS</code>, chỉ mở <code>/actuator/health</code> và các API của mình, <b>còn lại <code>denyAll()</code></b>.</li>
+<li><b>Phân quyền theo chủ sở hữu</b> (OrderController/OrderService): <code>userId = jwt.getSubject()</code>; <code>verifyOwner</code>: không phải admin và <code>order.userId != userId</code> → <code>AccessDeniedException</code> → <b>403</b>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Đăng nhập không mật khẩu bằng OTP email (Keycloak SPI + Redis Lua)</summary><div class="body">
+<p><b>Bước 1: <code>POST /api/auth/otp/request {email}</code></b></p>
+<ul>
+<li>Chuẩn hóa email; <b>rate limit</b> bằng Lua: sorted set đếm trong cửa sổ trượt 60 giây, tối đa 3 lần, quá thì trả 429. Key là <b>SHA-256 của email</b>, không lưu email trần.</li>
+<li>Tìm user đang enabled trong Keycloak. Nếu có: sinh mã 6 số bằng <code>SecureRandom</code>, lưu Redis hash <code>auth:otp:challenge:{requestId}</code> = {userId, <b>HMAC-SHA256(requestId:code)</b>} với <b>TTL 60 giây</b>, rồi gửi mail.</li>
+<li><b>Luôn trả cùng một câu trả lời</b> ("nếu tài khoản tồn tại, mã đã được gửi") để kẻ xấu không dò ra email nào có tài khoản (chống user enumeration), và không bao giờ trả mã về.</li>
+</ul>
+<p><b>Bước 2: <code>POST /api/auth/otp/login {email, requestId, code}</code></b></p>
+<ul>
+<li>Rate limit → auth-service gọi token endpoint của Keycloak bằng <b>client riêng cho OTP</b> (<code>backend-otp</code>), gửi kèm <code>otp_request_id</code> và <code>otp_code</code>.</li>
+<li>Luồng đăng nhập của client đó có <b><code>OtpAuthenticator</code></b> (custom SPI):
+  <ul>
+  <li>Kiểm tra đúng client, user đang enabled, định dạng requestId (UUID) và code (6 số).</li>
+  <li>Gọi <code>POST /internal/auth/otp/consume</code> kèm header <code>X-Internal-Key</code>, timeout 5 giây.</li>
+  </ul></li>
+<li>auth-service:
+  <ul>
+  <li>So API key bằng <code>MessageDigest.isEqual</code> (thời gian so sánh không đổi, tránh dò key qua thời gian phản hồi).</li>
+  <li>Kiểm tra realm, rate limit lượt "consume".</li>
+  <li>Chạy Lua: userId và digest khớp thì <b><code>DEL</code> key</b> rồi trả 1. Mã chỉ dùng được <b>một lần</b>, và việc kiểm tra + xóa là atomic nên hai request cùng lúc không thể cùng dùng một mã.</li>
+  </ul></li>
+<li>Trả 204 → <code>context.success()</code> → Keycloak phát token. Sai thì trả 401 <code>invalid_grant</code>.</li>
+</ul>
+<pre><code>-- otp-consume.lua
+if redis.call('HGET', KEYS[1], 'userId') ~= ARGV[1] then return 0 end
+if redis.call('HGET', KEYS[1], 'digest') ~= ARGV[2] then return 0 end
+redis.call('DEL', KEYS[1])
+return 1</code></pre>
+<p><b>Vì sao làm như vậy:</b></p>
+<ul>
+<li><b>HMAC</b> thay vì lưu mã gốc: lộ Redis cũng không đọc được mã. Mã 6 số chỉ có 1 triệu khả năng, nên hash thường (không có secret) thì dò ngược rất nhanh; HMAC có secret nên không dò được.</li>
+<li><b>Lua</b>: Redis chạy cả script như một thao tác atomic, nên không có race giữa bước kiểm tra và bước xóa (hay giữa đếm và thêm khi rate limit).</li>
+<li><b>Keycloak SPI</b>: token vẫn do Keycloak phát, với cùng định dạng, cùng chữ ký và cùng cách kiểm tra như đăng nhập mật khẩu. Các service không phải biết gì về OTP.</li>
+<li><code>/internal/**</code> bị gateway <code>denyAll</code>, và controller vẫn tự kiểm tra API key (phòng thủ nhiều lớp).</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Điểm tự nhận cần cải thiện (nói ra sẽ được cộng điểm)</summary><div class="body">
+<ul>
+<li>Đổi password grant sang Authorization Code + PKCE.</li>
+<li>Gọi nội bộ (Keycloak → auth-service) đang dùng API key tĩnh → có thể chuyển sang mTLS hoặc token client-credentials của service.</li>
+<li>Chưa có rate limit chung ở gateway; chưa có cách chặn ngay access token khi logout (đang dựa vào token hạn ngắn).</li>
+</ul>
+</div></details>
+
+<h3>Car Sharing: khung để bạn tự điền</h3>
+<details class="block" open><summary>Theo CV: Access Token cấp qua Redis + chuyển phiên đăng nhập từ mobile sang web</summary><div class="body">
+<div class="warn">Mình không có code dự án này. Phần dưới chỉ là <b>khung câu hỏi</b> bạn cần trả lời được. Hãy điền đúng những gì dự án làm thật, đừng nói theo mẫu nếu không phải vậy.</div>
+<ol>
+<li><b>Token là loại gì?</b> Chuỗi ngẫu nhiên (opaque) lưu trong Redis, hay JWT? Sinh bằng gì? <b>[điền]</b></li>
+<li><b>Redis lưu gì?</b> Key và value (token → userId, thiết bị…), TTL bao lâu, có gia hạn khi user còn hoạt động không? <b>[điền]</b></li>
+<li><b>Mỗi request được kiểm tra thế nào?</b> Filter của Spring Security đọc header, tra Redis, đặt Authentication vào SecurityContext? <b>[điền]</b></li>
+<li><b>Logout / thu hồi?</b> Xóa key trong Redis, nên có hiệu lực ngay lập tức. <b>[điền]</b></li>
+<li><b>Chuyển phiên từ app sang web:</b> app xin một mã ngắn hạn, dùng một lần → mở trình duyệt hoặc webview kèm mã → web đổi mã lấy session của Spring Security (cookie JSESSIONID / Spring Session)? Mã sống bao lâu, bị xóa sau khi dùng? <b>[điền]</b></li>
+<li><b>Rủi ro bảo mật bạn đã xử lý</b> (theo CV: "reduce authentication-related security risks"): mã lộ qua URL hay log, dùng lại mã, session fixation (đổi session id sau khi đăng nhập), CSRF ở phía web? <b>[điền]</b></li>
+</ol>
+<p><b>Vì sao dùng token lưu trong Redis thay vì JWT</b> (nếu đúng là vậy): thu hồi ngay được (logout, khóa tài khoản), ít service cần kiểm tra token, Redis tra cứu rất nhanh. Đổi lại: mỗi request phải gọi Redis một lần, và Redis phải luôn sẵn sàng.</p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Tại sao dùng Keycloak thay vì tự viết phần xác thực?</div><div class="a">Có sẵn OAuth2/OIDC chuẩn, quản lý user, role và client, SSO, MFA, xoay key qua JWKS, giao diện admin. Tự viết dễ sai về bảo mật. Mở rộng được bằng SPI (dự án đã viết Authenticator OTP).</div></div>
+<div class="qa"><div class="q">Role trong Keycloak được chuyển thành quyền của Spring thế nào?</div><div class="a">Role nằm trong claim <code>realm_access.roles</code>. <code>JwtAuthConverter</code> đọc claim này, thêm tiền tố <code>ROLE_</code> rồi gộp với scope, tạo <code>JwtAuthenticationToken</code>; nhờ vậy dùng được <code>hasRole("ADMIN")</code>.</div></div>
+<div class="qa"><div class="q">User A gọi <code>GET /v1/orders/{id}</code> với id đơn của user B thì sao?</div><div class="a">Service lấy userId từ <code>jwt.getSubject()</code> (không tin tham số hay header), <code>verifyOwner</code> thấy không phải admin và không phải chủ đơn → <code>AccessDeniedException</code> → 403.</div></div>
+<div class="qa"><div class="q">401 khác 403? Trong dự án, khi nào trả cái nào?</div><div class="a">401: chưa xác thực được (thiếu token, sai chữ ký, hết hạn, sai aud; OTP sai thì trả 401 invalid_grant). 403: đã biết là ai nhưng không có quyền (sai role, hoặc không phải chủ đơn).</div></div>
+<div class="qa"><div class="q">Tại sao Redis chỉ lưu HMAC của OTP, không lưu mã gốc?</div><div class="a">Lộ Redis cũng không đọc được mã. Mã 6 số chỉ có 10⁶ khả năng nên hash thường dò ngược rất nhanh; HMAC dùng secret phía server nên không dò được.</div></div>
+<div class="qa"><div class="q">Làm sao OTP chỉ dùng được một lần, kể cả khi 2 request đến cùng lúc?</div><div class="a">Lua script kiểm tra userId và digest rồi <code>DEL</code> key trong cùng một lần chạy. Redis chạy script atomic nên request thứ hai thấy key đã bị xóa.</div></div>
+<div class="qa"><div class="q">Tại sao request OTP luôn trả cùng một thông báo, dù email không tồn tại?</div><div class="a">Chống dò tài khoản (user enumeration): nếu trả lời khác nhau thì kẻ xấu biết được email nào đã đăng ký.</div></div>
+<div class="qa"><div class="q">Rate limit OTP làm thế nào? Vì sao dùng Lua?</div><div class="a">Sorted set theo key = SHA-256(email): xóa các mốc cũ hơn 60 giây, đếm số còn lại, ≥ 3 thì từ chối, chưa đủ thì thêm mốc hiện tại (giờ lấy từ <code>TIME</code> của Redis). Lua đảm bảo đếm và thêm là atomic, không bị nhiều request chen vào giữa.</div></div>
+<div class="qa"><div class="q">Custom Authenticator SPI của Keycloak gồm những gì?</div><div class="a"><code>Authenticator</code> (logic <code>authenticate</code>/<code>action</code>, gọi <code>context.success()</code> hoặc <code>failure()</code>) + <code>AuthenticatorFactory</code> (id, tên hiển thị, các mức REQUIRED/DISABLED). Đóng gói jar, đặt vào thư mục providers, rồi gắn vào luồng đăng nhập của client OTP.</div></div>
+<div class="qa"><div class="q">Endpoint <code>/internal/auth/otp/consume</code> được bảo vệ thế nào?</div><div class="a">Gateway <code>denyAll</code> cho <code>/internal/**</code>, nên từ ngoài không gọi được. Controller còn tự kiểm tra <code>X-Internal-Key</code> bằng phép so sánh thời gian không đổi, kiểm tra realm và rate limit. Hướng cải thiện: mTLS hoặc token của service.</div></div>
+<div class="qa"><div class="q">Password grant có vấn đề gì? Sao dự án vẫn dùng?</div><div class="a">Ứng dụng chạm vào mật khẩu, khó thêm MFA hay đăng nhập mạng xã hội, và bị chuẩn bảo mật OAuth 2.0 (RFC 9700) khuyến nghị không dùng. Dự án chọn để đăng nhập qua API của chính mình cho đơn giản; production nên dùng Authorization Code + PKCE.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="bean">
+<h2>8. Bean và lifecycle</h2>
+<div class="asked">Họ hỏi: Bean là gì, vòng đời của bean</div>
+
+<div class="say">
+<p>"Bean là <b>object do Spring IoC container tạo và quản lý vòng đời</b>. Thay vì code tự new object, container đọc cấu hình (component scan với <code>@Component</code>, <code>@Service</code>, hoặc <code>@Bean</code> trong <code>@Configuration</code>), tạo BeanDefinition, rồi tạo object và tiêm phụ thuộc vào. Đó là IoC và DI. Em dùng <b>constructor injection</b> để field là final, dễ viết test và lỗi ngay khi khởi động nếu thiếu phụ thuộc.</p>
+<p><b>Vòng đời</b> của một singleton bean:</p>
+<ol>
+<li>Tạo instance qua constructor.</li>
+<li>Inject phụ thuộc.</li>
+<li>Gọi các Aware callback.</li>
+<li>BeanPostProcessor <i>before initialization</i>; <code>@PostConstruct</code> chạy ở đây.</li>
+<li><code>afterPropertiesSet</code>, rồi init-method.</li>
+<li>BeanPostProcessor <i>after initialization</i>: <b>đây là chỗ Spring bọc proxy</b> cho <code>@Transactional</code>, <code>@Async</code>.</li>
+<li>Bean sẵn sàng sử dụng.</li>
+<li>Khi tắt context: <code>@PreDestroy</code>, rồi <code>destroy()</code>.</li>
+</ol>
+<p><b>Scope</b> mặc định là singleton, một instance cho cả container, nên bean phải stateless vì nhiều request dùng chung. Prototype thì mỗi lần lấy tạo mới và Spring không quản lý việc hủy.</p>
+<p>Có hai lỗi hay gặp. Thứ nhất, gọi method <code>@Transactional</code> trong cùng class, hoặc trong <code>@PostConstruct</code>, sẽ không đi qua proxy nên không có transaction. Thứ hai, phụ thuộc vòng tròn mặc định bị cấm từ Spring Boot 2.6, và cách sửa đúng là thiết kế lại."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Container tạo + quản lý · IoC/DI · constructor injection · constructor → inject → Aware → BPP before (@PostConstruct) → afterPropertiesSet → init-method → BPP after (proxy) → dùng → @PreDestroy → destroy · singleton phải stateless · prototype · self-invocation · vòng tròn (Boot 2.6)</div>
+
+<h3>Khái niệm</h3>
+<details class="block"><summary>IoC, DI, ApplicationContext và BeanFactory</summary><div class="body">
+<ul>
+<li><b>IoC (đảo ngược điều khiển)</b>: việc tạo object và nối các phụ thuộc được giao cho container, thay vì code tự làm.</li>
+<li><b>DI</b>: cách thực hiện IoC. Phụ thuộc được "tiêm" vào qua constructor, setter hoặc field.</li>
+<li><b>BeanFactory</b>: interface gốc, tạo bean khi có người cần (lazy).</li>
+<li><b>ApplicationContext</b>: mở rộng của BeanFactory, thêm event, i18n, tích hợp AOP, tự đăng ký BeanPostProcessor, và <b>tạo sẵn các singleton ngay khi khởi động</b> (lỗi cấu hình lộ ra sớm). Thực tế luôn dùng ApplicationContext.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Khai báo bean</summary><div class="body">
+<ul>
+<li><b>Stereotype + component scan</b>: <code>@Component</code>, <code>@Service</code>, <code>@Repository</code> (thêm dịch exception của tầng dữ liệu sang exception của Spring), <code>@Controller</code>/<code>@RestController</code>.</li>
+<li><b><code>@Bean</code> trong <code>@Configuration</code></b>: cho class của thư viện mà bạn không sửa được, hoặc khi cần logic khởi tạo. Ví dụ trong dự án: <code>@Bean(destroyMethod = "shutdown") RedissonClient</code>.</li>
+<li><b><code>@Configuration</code> và <code>@Component</code> chứa <code>@Bean</code></b>:
+  <ul>
+  <li><code>@Configuration</code> (mặc định <code>proxyBeanMethods = true</code>) được bọc bằng CGLIB, nên gọi method <code>@Bean</code> khác bên trong vẫn trả về <b>đúng bean singleton</b>.</li>
+  <li>Trong <code>@Component</code> (chế độ "lite") thì gọi như vậy sẽ <b>tạo object mới</b>.</li>
+  </ul></li>
+<li><b>Auto-configuration</b> của Spring Boot: các class cấu hình có điều kiện như <code>@ConditionalOnClass</code>, <code>@ConditionalOnMissingBean</code>. Bạn tự khai báo bean cùng loại thì Boot sẽ lùi lại, không tạo bean mặc định nữa.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Cách inject; nhiều bean cùng kiểu</summary><div class="body">
+<table>
+<tr><th></th><th>Constructor (nên dùng)</th><th>Setter</th><th>Field <code>@Autowired</code></th></tr>
+<tr><td>final, bất biến</td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td>Thiếu phụ thuộc thì lỗi ngay</td><td>✅</td><td>Không</td><td>Không</td></tr>
+<tr><td>Test không cần Spring</td><td>✅ cứ new và truyền mock vào</td><td>Được</td><td>Phải dùng reflection</td></tr>
+<tr><td>Lộ ra quá nhiều phụ thuộc</td><td>✅ constructor dài là dấu hiệu class làm quá nhiều việc</td><td>—</td><td>Bị giấu đi</td></tr>
+</table>
+<ul>
+<li>Class chỉ có một constructor thì không cần <code>@Autowired</code>.</li>
+<li>Nhiều bean cùng kiểu: <code>@Primary</code> (bean mặc định), <code>@Qualifier("name")</code> (chọn rõ ràng). Inject <code>List&lt;PaymentGateway&gt;</code> hoặc <code>Map&lt;String, PaymentGateway&gt;</code> để lấy <b>tất cả</b> bean cùng kiểu (hợp với strategy pattern).</li>
+<li>Phụ thuộc không bắt buộc: <code>ObjectProvider&lt;T&gt;</code> / <code>Optional&lt;T&gt;</code>.</li>
+</ul>
+</div></details>
+
+<h3>Vòng đời</h3>
+<details class="block" open><summary>Các pha khởi động context</summary><div class="body">
+<ol>
+<li><b>Đọc cấu hình → BeanDefinition</b> (component scan, <code>@Bean</code>, auto-config). Lúc này chưa có object nào.</li>
+<li><b>BeanFactoryPostProcessor</b> sửa BeanDefinition. Ví dụ <code>PropertySourcesPlaceholderConfigurer</code> thay giá trị cho <code>${...}</code>; <code>ConfigurationClassPostProcessor</code> xử lý <code>@Configuration</code>.</li>
+<li>Đăng ký các <b>BeanPostProcessor</b>.</li>
+<li><b>Tạo các singleton</b> (trừ bean <code>@Lazy</code>), mỗi bean đi qua vòng đời ở mục dưới.</li>
+<li>Context sẵn sàng → <code>ContextRefreshedEvent</code>. Với Spring Boot: <code>ApplicationStartedEvent</code> → chạy các <code>CommandLineRunner</code>/<code>ApplicationRunner</code> → <code>ApplicationReadyEvent</code>.</li>
+</ol>
+</div></details>
+
+<details class="block" open><summary>Vòng đời một bean (thứ tự chuẩn)</summary><div class="body">
+<pre><code>1. Instantiate              → gọi constructor (constructor injection xảy ra ở đây)
+2. Populate properties      → inject qua setter / field
+3. Aware callbacks          → BeanNameAware, BeanFactoryAware, ApplicationContextAware…
+4. BPP.postProcessBeforeInitialization   ← @PostConstruct chạy ở bước này
+5. InitializingBean.afterPropertiesSet()
+6. init-method tự khai báo  → @Bean(initMethod = "init")
+7. BPP.postProcessAfterInitialization    ← tạo PROXY AOP (@Transactional, @Async, @Cacheable…)
+8. ✅ Sẵn sàng sử dụng
+— khi context đóng —
+9. @PreDestroy → DisposableBean.destroy() → destroy-method</code></pre>
+<ul>
+<li>Trong constructor, các field inject bằng setter hay field <b>chưa có giá trị</b>. Logic khởi tạo cần đến phụ thuộc thì đặt trong <code>@PostConstruct</code>.</li>
+<li>Bean <b>prototype</b>: Spring không gọi các callback hủy (bước 9).</li>
+<li><code>@Bean</code> tự đoán destroy method: method public tên <code>close</code> hoặc <code>shutdown</code> sẽ được gọi khi đóng context.</li>
+</ul>
+<div class="warn"><b>Bẫy hay hỏi</b>: gọi method <code>@Transactional</code> trong <code>@PostConstruct</code> thì không có transaction, vì:
+<ul>
+<li>Proxy chỉ được tạo ở bước 7, sau <code>@PostConstruct</code>.</li>
+<li>Lời gọi là <code>this.method()</code> (self-invocation), đi thẳng vào object gốc nên bỏ qua proxy.</li>
+</ul>
+Muốn chạy logic có transaction khi khởi động thì dùng <code>ApplicationRunner</code> hoặc <code>@EventListener(ApplicationReadyEvent.class)</code> trên một bean khác.</div>
+</div></details>
+
+<details class="block"><summary>BeanPostProcessor và BeanFactoryPostProcessor</summary><div class="body">
+<table>
+<tr><th></th><th>BeanFactoryPostProcessor</th><th>BeanPostProcessor</th></tr>
+<tr><td>Tác động lên</td><td><b>BeanDefinition</b> (bản mô tả, trước khi tạo object)</td><td><b>Instance</b> của bean (sau khi đã tạo)</td></tr>
+<tr><td>Khi nào</td><td>Một lần, trước khi tạo bất kỳ bean nào</td><td>Với từng bean, trước và sau bước khởi tạo</td></tr>
+<tr><td>Ví dụ</td><td>Thay giá trị <code>${}</code>, xử lý <code>@Configuration</code></td><td>Xử lý <code>@Autowired</code>, <code>@PostConstruct</code>; tạo proxy AOP; kiểm tra <code>@Validated</code></td></tr>
+</table>
+</div></details>
+
+<h3>Scope, proxy, phụ thuộc vòng tròn</h3>
+<details class="block"><summary>Các scope và tính thread-safe của singleton</summary><div class="body">
+<table>
+<tr><th>Scope</th><th>Số instance</th></tr>
+<tr><td>singleton (mặc định)</td><td>Một cho mỗi container</td></tr>
+<tr><td>prototype</td><td>Mỗi lần <code>getBean</code> hay mỗi lần inject tạo một cái mới; Spring không gọi destroy</td></tr>
+<tr><td>request / session / application / websocket</td><td>Theo request, theo session HTTP, theo ServletContext, theo session WebSocket (chỉ có trong web app)</td></tr>
+</table>
+<ul>
+<li><b>Singleton không tự thread-safe</b>: mọi request dùng chung một instance. Không lưu trạng thái riêng của từng request vào field; nếu cần thì dùng biến cục bộ hoặc truyền tham số.</li>
+<li><b>Inject prototype vào singleton</b>: prototype chỉ được tạo <b>một lần</b> lúc singleton được inject. Muốn có cái mới mỗi lần dùng: <code>ObjectProvider&lt;T&gt;.getObject()</code>, <code>@Lookup</code>, hoặc scoped proxy (<code>proxyMode = TARGET_CLASS</code>). Bean request scope inject vào singleton cũng dùng scoped proxy.</li>
+<li><b>Singleton bean ≠ Singleton pattern</b>: singleton bean là một instance <b>mỗi container</b> (vẫn có thể tự <code>new</code> thêm); Singleton pattern là một instance <b>mỗi ClassLoader</b>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Proxy: JDK dynamic proxy và CGLIB, self-invocation</summary><div class="body">
+<ul>
+<li><b>JDK dynamic proxy</b>: chỉ proxy được theo <b>interface</b>. <b>CGLIB</b>: tạo class con của class gốc, nên không proxy được class hoặc method <code>final</code>, và method <code>private</code> cũng không bị chặn.</li>
+<li>Spring Boot mặc định <code>proxyTargetClass = true</code> → dùng CGLIB.</li>
+<li><b>Self-invocation</b>: <code>this.save()</code> bên trong cùng bean thì bỏ qua proxy → không có <code>@Transactional</code>, <code>@Async</code>, <code>@Cacheable</code>. Sửa bằng cách tách sang bean khác.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Phụ thuộc vòng tròn (A cần B, B cần A)</summary><div class="body">
+<ul>
+<li><b>Constructor injection</b>: không giải được, vì muốn tạo A phải có B và ngược lại → <code>BeanCurrentlyInCreationException</code>.</li>
+<li><b>Setter hoặc field injection</b>: Spring từng giải được nhờ <b>3 tầng cache</b> (<code>singletonObjects</code>, <code>earlySingletonObjects</code>, <code>singletonFactories</code>), bằng cách đưa ra tham chiếu "sớm" của A trước khi A khởi tạo xong.</li>
+<li>Từ <b>Spring Boot 2.6</b>: <b>cấm mặc định</b> (<code>spring.main.allow-circular-references=false</code>), app sẽ không khởi động được.</li>
+<li><b>Sửa đúng</b>: thiết kế lại. Tách phần A và B cùng cần ra class C, hoặc dùng event. <code>@Lazy</code> trên tham số constructor chỉ là chữa cháy.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Bean là gì? IoC khác DI?</div><div class="a">Bean là object do IoC container tạo và quản lý. IoC là nguyên lý: giao việc tạo object và nối phụ thuộc cho container. DI là cách thực hiện: phụ thuộc được tiêm vào qua constructor, setter hoặc field.</div></div>
+<div class="qa"><div class="q">Vì sao nên dùng constructor injection?</div><div class="a">Field final (bất biến), thiếu phụ thuộc thì lỗi ngay khi khởi động, test chỉ cần new và truyền mock, lộ ra class có quá nhiều phụ thuộc, và vòng tròn bị phát hiện ngay.</div></div>
+<div class="qa"><div class="q">Có 2 bean cùng implement <code>PaymentGateway</code>, inject thế nào?</div><div class="a"><code>@Primary</code> cho bean mặc định, <code>@Qualifier</code> để chọn rõ ràng, hoặc inject <code>List</code>/<code>Map&lt;String, PaymentGateway&gt;</code> để lấy tất cả và chọn theo tên (strategy pattern).</div></div>
+<div class="qa"><div class="q">Kể thứ tự vòng đời của bean.</div><div class="a">Constructor → inject phụ thuộc → Aware → BPP before (<code>@PostConstruct</code>) → <code>afterPropertiesSet</code> → init-method → BPP after (tạo proxy) → sử dụng → <code>@PreDestroy</code> → <code>destroy()</code> → destroy-method.</div></div>
+<div class="qa"><div class="q">Logic khởi tạo đặt trong constructor hay <code>@PostConstruct</code>?</div><div class="a"><code>@PostConstruct</code>, khi logic cần đến phụ thuộc inject bằng setter hay field, vì lúc chạy constructor chúng chưa có. Với constructor injection thì phụ thuộc đã có sẵn, nhưng logic nặng hoặc gọi ra ngoài vẫn nên để ở <code>@PostConstruct</code> hoặc <code>ApplicationRunner</code>.</div></div>
+<div class="qa"><div class="q">Gọi method <code>@Transactional</code> trong <code>@PostConstruct</code> có transaction không?</div><div class="a">Không. Proxy được tạo ở <code>postProcessAfterInitialization</code>, sau <code>@PostConstruct</code>, và lời gọi là <code>this.x()</code> nên bỏ qua proxy. Dùng <code>ApplicationRunner</code> hoặc <code>@EventListener(ApplicationReadyEvent.class)</code> gọi sang một bean khác.</div></div>
+<div class="qa"><div class="q">BeanPostProcessor khác BeanFactoryPostProcessor?</div><div class="a">BFPP sửa BeanDefinition trước khi tạo bất kỳ bean nào (thay giá trị <code>${}</code>). BPP can thiệp vào từng instance trước và sau bước khởi tạo (<code>@Autowired</code>, <code>@PostConstruct</code>, tạo proxy AOP).</div></div>
+<div class="qa"><div class="q">Singleton bean có thread-safe không?</div><div class="a">Không tự động. Một instance phục vụ mọi request, nên bean phải stateless: không lưu dữ liệu riêng của request vào field. Trạng thái dùng chung thì dùng cấu trúc thread-safe.</div></div>
+<div class="qa"><div class="q">Inject bean prototype vào singleton thì sao?</div><div class="a">Chỉ tạo một lần lúc inject, nên thực tế giống singleton. Muốn có cái mới mỗi lần thì dùng <code>ObjectProvider.getObject()</code>, <code>@Lookup</code>, hoặc scoped proxy.</div></div>
+<div class="qa"><div class="q">Phụ thuộc vòng tròn: Spring xử lý thế nào?</div><div class="a">Constructor injection: lỗi. Setter/field: từng giải bằng 3 tầng cache (tham chiếu sớm), nhưng từ Boot 2.6 bị cấm mặc định. Cách đúng là thiết kế lại (tách ra class C, hoặc dùng event); <code>@Lazy</code> chỉ là chữa cháy.</div></div>
+<div class="qa"><div class="q"><code>@Configuration</code> khác <code>@Component</code> chứa <code>@Bean</code> thế nào?</div><div class="a"><code>@Configuration</code> được bọc CGLIB (proxyBeanMethods=true), nên gọi method <code>@Bean</code> bên trong trả về đúng singleton. Trong <code>@Component</code> (chế độ lite), gọi như vậy là gọi Java thường, tạo object mới.</div></div>
+<div class="qa"><div class="q">Muốn chạy một đoạn code ngay sau khi app khởi động xong?</div><div class="a"><code>CommandLineRunner</code>/<code>ApplicationRunner</code>, hoặc <code>@EventListener(ApplicationReadyEvent.class)</code>. Lúc này mọi bean và proxy đã sẵn sàng.</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

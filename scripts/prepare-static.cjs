@@ -18,6 +18,10 @@ if (fs.existsSync(oldManifest)) fs.unlinkSync(oldManifest);
 for (const file of [...files, ...content.map(name => `content/${name}`)]) {
   fs.copyFileSync(path.join(root, file), path.join(output, file));
 }
+// Standalone review pages: copy the whole folder as-is.
+for (const dir of ['interview-java-spring/on-tap-08-12']) {
+  fs.cpSync(path.join(root, dir), path.join(output, path.basename(dir)), { recursive: true });
+}
 const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
 for (const match of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   const target = path.resolve(output, match[1]);
