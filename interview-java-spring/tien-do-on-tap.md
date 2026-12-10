@@ -25,6 +25,8 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 | 06/12/2026 | 18 | Index: DATE() trên cột, thứ tự cột, đọc EXPLAIN | Hiệu năng | Middle | Ý 1 ✅ (ngắn); ý 2 đúng hướng nhưng không viết điều kiện (BETWEEN có bẫy, nên >= và <), không nói thứ tự cột cụ thể (status, pickup_time); functional index ✅ là phương án phụ; ý 3: nhầm type index là tốt (phải là range), nhầm Using index (query không covering), thiếu “không còn Using filesort” |
 | 06/12/2026 | 19 | Kafka lag + rebalance lặp do poll quá max.poll.interval | Vận hành + Cơ chế | Middle | Ý 1 đúng cơ chế; không tính được vì dữ kiện nằm rải (500 ở mớm kiến thức, 3s ở đề) — lỗi cách ra đề; ý 2: đề không nêu cơ chế chống trùng, người học đáp event_id (hợp lệ chung), cơ chế thật của dự án là unique (member_id, period, point_id) — cần nhớ khi kể dự án; ý 3 chưa biết (max.poll.records, công thức, thêm consumer quá số partition thì ngồi không). Hổng: concurrency trong Spring Kafka = số KafkaConsumer trong 1 JVM |
 | 06/12/2026 | 20 | Dual write, Outbox gửi trùng, 2 poller | Thiết kế + Cơ chế | Middle | Ý 1 ✅ cả hai kịch bản (mất workload, message ma); ý 2: biết gửi lại ✅ nhưng sai: tưởng enable.idempotence chặn được (chỉ trong 1 phiên producer); ý 3 đúng hướng “lock” nhưng chưa nêu FOR UPDATE SKIP LOCKED / claim, chưa nói lock chỉ giữ trong transaction |
+| 09/12/2026 | C1 | Batch 80 thread, HikariCP 20 connection, nuốt InterruptedException | Cơ chế + Vận hành | Middle | Công thức core × (1 + W/C) ✅, đặt số thread ≤ pool ✅; sai trạng thái: thread chờ connection là TIMED_WAITING (nói RUNNABLE), queue rỗng ở take() là WAITING (nói NEW); shutdownNow chưa ra nguyên nhân (catch nuốt cờ + while(true) không lối thoát) → đã dạy: khôi phục cờ + return, poll(timeout)/poison pill |
+| 09/12/2026 | C2 | wait/notify, `if` thay `while`, sleep trong synchronized | Cơ chế | Middle | A3 BLOCKED ✅; nhầm A1 (trong wait() → WAITING, đã nhả monitor) và B (sleep → TIMED_WAITING, vẫn giữ monitor); thấy hậu quả 2 khách 1 xe ✅ nhưng sửa sai hướng (thêm sync) → đúng là đổi if thành while; tưởng sleep mất monitor → ngược lại, sleep giữ lock nên chặn cả hệ thống |
 
 **Điểm yếu chung:** cơ chế bên trong Spring (proxy, transaction) và công cụ cụ thể của Hibernate. Hay kết bằng “tùy tính năng” mà không nêu tiêu chí. Đi làm ít dùng JPA (30/11): hiểu cơ chế nhanh nhưng chưa quen code `@EntityGraph`, batch fetch.
 
@@ -34,7 +36,25 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 
 Nhà tuyển dụng hỏi mỗi chủ đề 3 câu: SQL tuning, Gateway, đa luồng, Collection, Microservices + pattern, JWT/authentication, Bean lifecycle. Bộ ôn 21 câu dự đoán nằm ở [on-tap-7-chu-de-08-12.md](./on-tap-7-chu-de-08-12.md). Câu thật đã ghi vào bảng cuối file đó; đa luồng là phần không trả lời được. Trang ôn HTML (8 chủ đề, bài nói 1–2 phút, 88 flashcard, quiz): [on-tap-08-12/index.html](./on-tap-08-12/index.html). Phần Car Sharing của mục Authenticator còn chỗ `[điền]`.
 
+## Kế hoạch 5 ngày sau phỏng vấn 08/12 (chốt 09/12/2026)
+
+Sau 2 buổi phỏng vấn, người học thấy nhà tuyển dụng kỳ vọng concurrency/parallelism. Ôn đủ mọi chủ đề nhưng nhấn mạnh **concurrency** và **JPA + SQL**. Mỗi ngày 2–3 giờ, tổng khoảng 13,5 giờ. Mỗi ngày: 15 phút quiz bài hôm trước → học → 20 phút nói to bài 2 phút + câu tự kiểm.
+
+Chiến lược trả lời (mentor góp ý, đã chỉnh): họ hỏi thread thì **trả lời thread trước**, rồi mới nối "trong dự án em gặp vấn đề này ở tầng Kafka". Không nói "em mạnh Kafka hơn thread", và không nói quá số năm làm Kafka.
+
+Trang ôn: [on-tap-concurrency/index.html](./on-tap-concurrency/index.html) (10 mục, 63 flashcard, quiz, phần cầu nối Kafka ↔ thread, 5 bài code).
+
+| Ngày | Giờ | Nội dung | Trạng thái |
+|---|---|---|---|
+| T4 9/12 | 2,5h | Concurrency nền tảng: race condition, JMM, volatile/synchronized/Atomic, Lock, deadlock, ConcurrentHashMap, BlockingQueue, CountDownLatch, Semaphore (trang concurrency mục 1, 2, 5) | Dở: xong mục 1 (câu C1, C2); chưa học mục 2, 5 → học bù |
+| T5 10/12 | 2,5h | ThreadPoolExecutor, @Async, CompletableFuture, ForkJoin/parallel stream, virtual threads; code bài 2, 5 (mục 3, 4, 6, 7, 10) | |
+| T6 11/12 | 2,5h | SQL: EXPLAIN, index, keyset; isolation, MVCC, gap lock, FOR UPDATE, optimistic/pessimistic, HikariCP (trang 08-12 mục SQL + web MySQL) | |
+| T7 12/12 | 3h | JPA: persistence context, N+1, phân trang, OSIV; transaction (câu 4, 5, 8, 11); cầu nối Kafka ↔ thread (mục 8, 9) | |
+| CN 13/12 | 3h | Code bài 1, 3, 4; các chủ đề còn lại (quiz trang 08-12); phỏng vấn thử 45 phút | |
+
 ## Câu đang hỏi dở — bắt đầu từ đây
+
+**10/12: đang theo kế hoạch 5 ngày ở trên.** Học tiếp từ **mục 2 trang concurrency** (race condition, JMM, volatile, synchronized/Atomic/Lock, deadlock), rồi mục 5. Cách học: mớm kiến thức → 1 câu có code/tình huống, đủ dữ kiện → chấm + câu trả lời mẫu → dừng chờ hỏi thêm. Phần Redis/Kafka 1:1 bên dưới tạm gác.
 
 **06/12 tối: người học xin học 1:1 sâu Redis + Kafka** (câu 21 JWT tạm gác, quay lại sau). Mỗi bài: dạy một khối → 2–3 câu kiểm tra có ngữ cảnh, đủ dữ kiện trong đề → chấm → dừng chờ hỏi thêm.
 
@@ -98,6 +118,6 @@ Thứ tự gợi ý, ưu tiên các câu hay gặp ở phỏng vấn middle và 
 
 ## Cách tiếp tục
 
-Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Thư mục này không nằm trong website; `scripts/prepare-static.cjs` chỉ build `index.html`, CSS, JS và `content/*.js`.
+Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Các file .md không nằm trong website. Riêng hai trang ôn `on-tap-08-12/` và `on-tap-concurrency/` được `scripts/prepare-static.cjs` copy lên Pages: https://huyvulccd.github.io/study-tech-web/on-tap-08-12/ và https://huyvulccd.github.io/study-tech-web/on-tap-concurrency/.
 
 Mở Claude Code ở `D:\life-os` và nói: **“tiếp tục ôn phỏng vấn”**. Claude sẽ đọc file này và hỏi tiếp từ câu đang dở.

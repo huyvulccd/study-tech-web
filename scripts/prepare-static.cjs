@@ -19,7 +19,7 @@ for (const file of [...files, ...content.map(name => `content/${name}`)]) {
   fs.copyFileSync(path.join(root, file), path.join(output, file));
 }
 // Standalone review pages: copy the whole folder as-is.
-for (const dir of ['interview-java-spring/on-tap-08-12']) {
+for (const dir of ['interview-java-spring/on-tap-08-12', 'interview-java-spring/on-tap-concurrency']) {
   fs.cpSync(path.join(root, dir), path.join(output, path.basename(dir)), { recursive: true });
 }
 const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
