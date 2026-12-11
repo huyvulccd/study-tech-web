@@ -34,7 +34,7 @@ Bộ [32 câu RESTful/Web MVC](./restful-api-web-mvc-intern-fresher.md) là tài
 
 ## Phỏng vấn thật 08/12/2026
 
-Nhà tuyển dụng hỏi mỗi chủ đề 3 câu: SQL tuning, Gateway, đa luồng, Collection, Microservices + pattern, JWT/authentication, Bean lifecycle. Bộ ôn 21 câu dự đoán nằm ở [on-tap-7-chu-de-08-12.md](./on-tap-7-chu-de-08-12.md). Câu thật đã ghi vào bảng cuối file đó; đa luồng là phần không trả lời được. Trang ôn HTML (8 chủ đề, bài nói 1–2 phút, 88 flashcard, quiz): [on-tap-08-12/index.html](./on-tap-08-12/index.html). Phần Car Sharing của mục Authenticator còn chỗ `[điền]`.
+Nhà tuyển dụng hỏi mỗi chủ đề 3 câu: SQL tuning, Gateway, đa luồng, Collection, Microservices + pattern, JWT/authentication, Bean lifecycle. Bộ ôn 21 câu dự đoán nằm ở [on-tap-7-chu-de-08-12.md](./on-tap-7-chu-de-08-12.md). Câu thật đã ghi vào bảng cuối file đó; đa luồng là phần không trả lời được. Trang ôn HTML 8 chủ đề của buổi này đã được tách vào các trang theo công nghệ (12/12, xem danh sách bên dưới). Phần Car Sharing của mục Authenticator (nay ở trang JWT, mục 10) còn chỗ `[điền]`.
 
 ## Kế hoạch 5 ngày sau phỏng vấn 08/12 (chốt 09/12/2026)
 
@@ -44,11 +44,15 @@ Chiến lược trả lời (mentor góp ý, đã chỉnh): họ hỏi thread th
 
 Trang ôn: [on-tap-concurrency/index.html](./on-tap-concurrency/index.html) (10 mục, 63 flashcard, quiz, phần cầu nối Kafka ↔ thread, 5 bài code).
 
-Thêm 11/12/2026, 4 trang cùng khung (bài nói, flashcard, quiz):
-- [on-tap-sql/](./on-tap-sql/index.html): 9 mục, 50 thẻ. Index, EXPLAIN, keyset, isolation, MVCC, lock InnoDB/deadlock, optimistic/pessimistic, HikariCP, scale DB.
-- [on-tap-jpa/](./on-tap-jpa/index.html): 8 mục, 37 thẻ. Persistence context, lazy/OSIV, N+1, phân trang + fetch collection, proxy, propagation, rollback/readOnly, batch.
-- [on-tap-jwt/](./on-tap-jwt/index.html): 10 mục, 40 thẻ. Có đáp án câu 21 (mất điện thoại).
-- [on-tap-redis-kafka/](./on-tap-redis-kafka/index.html): 14 mục K1–K6, R1–R8, 59 thẻ.
+Từ 12/12/2026, mọi bài ôn nằm trong 8 trang theo công nghệ (bài nói, flashcard, quiz). Trang 08-12 và hai tab 1/12, 2/12 của `on-tap.html` đã được tách vào đây; `on-tap.html` giờ chỉ còn danh sách các trang (trang chủ → “Trang ôn phỏng vấn →”):
+- [on-tap-java-core/](./on-tap-java-core/index.html): câu 12–16 (OOP, bộ nhớ, tham trị, Stack/Queue, Linked list) + Collection.
+- [on-tap-concurrency/](./on-tap-concurrency/index.html): như cũ + câu 9 và 2 thẻ đa luồng của trang 08-12.
+- [on-tap-spring/](./on-tap-spring/index.html): Bean và lifecycle + câu 8 (proxy).
+- [on-tap-jpa/](./on-tap-jpa/index.html): như cũ + câu 10, 11.
+- [on-tap-sql/](./on-tap-sql/index.html): mục 1 là “6 nhóm tối ưu SQL” của trang 08-12, sau đó 9 mục cũ.
+- [on-tap-jwt/](./on-tap-jwt/index.html): có đáp án câu 21; mục 10 là Authenticator dự án.
+- [on-tap-microservices/](./on-tap-microservices/index.html): API Gateway + Microservices và các pattern.
+- [on-tap-redis-kafka/](./on-tap-redis-kafka/index.html): K1–K6, R1–R8.
 
 | Ngày | Giờ | Nội dung | Trạng thái |
 |---|---|---|---|
@@ -92,7 +96,7 @@ Rải CV tuần 07/12. Ôn **rộng**: mỗi chủ đề phần kiến thức n�
 | Ngày | Chủ đề | Trạng thái |
 |---|---|---|
 | T3 1/12 | Proxy & `@Transactional` (câu 8), N+1, race condition, volatile, transaction | Đã hỏi câu 8, 9; câu 10, 11 chưa hỏi |
-| T4 2/12 | OOP, Heap/Stack, String pool, tham chiếu, DSA Stack/Queue/Linked list | Chưa hỏi (câu 12–16 có trên `on-tap.html`) |
+| T4 2/12 | OOP, Heap/Stack, String pool, tham chiếu, DSA Stack/Queue/Linked list | Chưa hỏi (câu 12–16 nay ở trang on-tap-java-core) |
 | T5 3/12 | Index, partition, optimistic/pessimistic lock, Redis lock, scaling DB (replica, sharding) | Chưa hỏi |
 | T6 4/12 | Kafka (kiến trúc, partition, lag, broker, acks, DLQ, hot partition), Saga & Outbox | Chưa hỏi |
 | T7 5/12 | JWT/Keycloak/Session, Caching, Load balancer, Docker Compose, K8s, ELK, Cloudinary, gRPC | Chưa hỏi |
@@ -124,6 +128,6 @@ Thứ tự gợi ý, ưu tiên các câu hay gặp ở phỏng vấn middle và 
 
 ## Cách tiếp tục
 
-Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Các file .md không nằm trong website. Riêng các trang ôn `on-tap-08-12/`, `on-tap-concurrency/`, `on-tap-sql/`, `on-tap-jpa/`, `on-tap-jwt/`, `on-tap-redis-kafka/` được `scripts/prepare-static.cjs` copy lên Pages, ví dụ https://huyvulccd.github.io/study-tech-web/on-tap-concurrency/ (thay tên thư mục cho trang khác).
+Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Các file .md không nằm trong website. Riêng 8 trang ôn `on-tap-*/` được `scripts/prepare-static.cjs` copy lên Pages, ví dụ https://huyvulccd.github.io/study-tech-web/on-tap-concurrency/ (thay tên thư mục cho trang khác).
 
 Mở Claude Code ở `D:\life-os` và nói: **“tiếp tục ôn phỏng vấn”**. Claude sẽ đọc file này và hỏi tiếp từ câu đang dở.

@@ -25,10 +25,9 @@
   <a href="#plan">🗓️ Kế hoạch 5 ngày</a>
   <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
-  <div class="overall" style="margin-top:18px"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
-  <div class="overall"><a href="../on-tap-08-12/index.html" style="padding:0">← Trang ôn 8 chủ đề (08/12)</a></div>
-  <div class="overall"><a href="../on-tap-sql/index.html" style="padding:0">→ SQL</a> · <a href="../on-tap-jpa/index.html" style="padding:0">JPA</a> · <a href="../on-tap-jwt/index.html" style="padding:0">JWT</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0">Kafka + Redis</a></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-java-core/index.html" style="padding:0;display:inline">Java Core</a> · <a href="../on-tap-spring/index.html" style="padding:0;display:inline">Spring core</a> · <a href="../on-tap-jpa/index.html" style="padding:0;display:inline">JPA + Transaction</a> · <a href="../on-tap-sql/index.html" style="padding:0;display:inline">SQL</a> · <a href="../on-tap-jwt/index.html" style="padding:0;display:inline">JWT · Keycloak</a> · <a href="../on-tap-microservices/index.html" style="padding:0;display:inline">Microservices + Gateway</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
 </nav>
 
 <main>
@@ -41,9 +40,9 @@
 <tr><th>Ngày</th><th>Học</th><th>Trang này</th></tr>
 <tr><td>T4 9/12 · 2,5h</td><td>Concurrency nền tảng: race condition, JMM, volatile/synchronized/Atomic, Lock, deadlock, ConcurrentHashMap, BlockingQueue, CountDownLatch, Semaphore</td><td>Mục 1, 2, 5</td></tr>
 <tr><td>T5 10/12 · 2,5h</td><td>ThreadPoolExecutor, @Async, CompletableFuture, ForkJoin/parallel stream, virtual threads · code bài 2 và 5</td><td>Mục 3, 4, 6, 7, 10</td></tr>
-<tr><td>T6 11/12 · 2,5h</td><td>SQL: EXPLAIN, index, keyset · isolation, MVCC, gap lock, FOR UPDATE, optimistic/pessimistic, HikariCP</td><td>Trang 08-12 mục SQL + web phần MySQL</td></tr>
+<tr><td>T6 11/12 · 2,5h</td><td>SQL: EXPLAIN, index, keyset · isolation, MVCC, gap lock, FOR UPDATE, optimistic/pessimistic, HikariCP</td><td>Trang SQL</td></tr>
 <tr><td>T7 12/12 · 3h</td><td>JPA: persistence context, N+1, phân trang, OSIV · transaction (câu 4, 5, 8, 11) · <b>cầu nối Kafka ↔ thread</b></td><td>Mục 8, 9 + web phần Spring/JPA</td></tr>
-<tr><td>CN 13/12 · 3h</td><td>Code bài 1, 3, 4 · các chủ đề còn lại (quiz trang 08-12) · phỏng vấn thử 45 phút</td><td>Mục 10 + trang 08-12</td></tr>
+<tr><td>CN 13/12 · 3h</td><td>Code bài 1, 3, 4 · các chủ đề còn lại (quiz các trang ôn khác) · phỏng vấn thử 45 phút</td><td>Mục 10 + các trang ôn khác</td></tr>
 </table>
 </section>
 
@@ -130,6 +129,7 @@
 
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
+<div class="qa"><div class="q">Gọi <code>start()</code> khác gọi <code>run()</code> thế nào?</div><div class="a"><code>start()</code> tạo luồng mới và JVM gọi <code>run()</code> trên luồng đó. Gọi thẳng <code>run()</code> chỉ là gọi hàm bình thường trên luồng hiện tại, không có luồng mới nào.</div></div>
 <div class="qa"><div class="q">Concurrency khác parallelism? Một core có concurrency không?</div><div class="a">Concurrency là nhiều việc tiến triển xen kẽ trong cùng khoảng thời gian; parallelism là chạy cùng lúc trên nhiều core. Một core vẫn concurrent được (chia thời gian), nhưng không parallel.</div></div>
 <div class="qa"><div class="q">Server 8 core, mỗi request chờ DB 90ms, tính 10ms. Pool nên bao nhiêu thread? DB pool chỉ có 20 connection thì sao?</div><div class="a">Theo công thức 8 × (1 + 90/10) = 80. Nhưng DB pool 20 thì chỉ 20 thread làm được việc, số còn lại chờ connection → đặt quanh mức DB chịu được, rồi đo. Thread không phải tài nguyên khan hiếm duy nhất.</div></div>
 <div class="qa"><div class="q">BLOCKED khác WAITING?</div><div class="a">BLOCKED: chờ lấy monitor để vào <code>synchronized</code>. WAITING: tự nguyện chờ qua <code>wait()</code>, <code>join()</code>, <code>park()</code>, kể cả khi chờ <code>ReentrantLock</code>.</div></div>
@@ -247,8 +247,85 @@ void transfer(Account from, Account to, long amt) {
 </ol>
 </div></details>
 
+<details class="block"><summary>Câu 9: đề đầy đủ và đáp án (Cơ chế + Thiết kế · Middle · đã hỏi 1/12)</summary><div class="body">
+<p><b>Đề</b></p>
+<pre><code>@Service
+class TicketService {
+    private int remaining = 100;
+    private volatile boolean soldOut = false;
+    public boolean book() {
+        if (soldOut) return false;
+        if (remaining &gt; 0) {
+            remaining--;
+            if (remaining == 0) soldOut = true;
+            return true;
+        }
+        return false;
+    }
+}</code></pre>
+<ol><li>1 instance, 200 request cùng lúc: lỗi gì? <code>volatile</code> giúp gì, không giúp gì?</li><li>Sửa trong một JVM: 2 cách và đánh đổi.</li><li>3 instance, số vé ở cột <code>event.remaining</code>. Sửa thế nào? Chỉ <code>@Transactional</code> có đủ không?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>Check-then-act và <code>remaining--</code> không nguyên tử → bán quá 100 vé / đếm sai. <code>volatile</code> chỉ giúp thread khác thấy <code>soldOut = true</code>, không làm kiểm tra + trừ thành một khối.</li>
+<li><div class="tbl"><table><thead><tr><th></th><th><code>synchronized</code></th><th><code>AtomicInteger</code></th></tr></thead><tbody>
+<tr><th>Cơ chế</th><td>Khóa, thread khác <b>chờ</b></td><td>CAS: thử ghi, bị đổi thì <b>thử lại</b>, không khóa</td></tr>
+<tr><th>Ưu</th><td>Đơn giản; bảo vệ <b>nhiều biến</b> cùng lúc</td><td>Nhanh khi tranh chấp thấp/vừa</td></tr>
+<tr><th>Nhược</th><td>Tranh chấp cao → xếp hàng; không giữ lock khi gọi DB/HTTP</td><td>Chỉ nguyên tử cho <b>một biến</b>; tranh chấp rất cao → retry nhiều</td></tr>
+</tbody></table></div>
+<b>Bẫy:</b> <code>if (c.get() &gt; 0) c.decrementAndGet();</code> <b>vẫn race</b>. Dùng <code>getAndUpdate(x -&gt; x &gt; 0 ? x - 1 : x)</code> rồi kiểm tra giá trị cũ <code>&gt; 0</code>.</li>
+<li>Các instance dùng chung DB → khóa ở DB, <b>không cần distributed lock</b>. Ưu tiên: <code>UPDATE event SET remaining = remaining - 1 WHERE id = ? AND remaining &gt; 0</code>, số dòng = 1 là đặt được. Logic phức tạp: <code>SELECT … FOR UPDATE</code> (tranh chấp cao) hoặc <code>@Version</code> (thấp). Chỉ <code>@Transactional</code> <b>không đủ</b>: <code>SELECT</code> thường không khóa dòng (MySQL REPEATABLE READ / PostgreSQL READ COMMITTED) → lost update. Distributed lock (Redis) dùng khi tài nguyên <b>không</b> nằm trong DB có transaction.</li></ol>
+<p class="model">“Service là singleton nên remaining dùng chung; check-then-act sẽ bán quá vé. volatile chỉ cho visibility, không cho atomicity. Trong một JVM tôi dùng synchronized nếu bảo vệ nhiều biến, AtomicInteger với thao tác có điều kiện nếu một biến. Nhưng 3 instance thì lock JVM vô dụng, tôi dùng UPDATE … WHERE remaining > 0 rồi kiểm tra số dòng. Chỉ @Transactional không đủ vì SELECT thường không khóa.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4">JLS 21 §17.4</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html">AtomicInteger</a> · <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html">MySQL consistent read</a></p>
+</div></details>
+
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
+<div class="qa"><div class="q"><div class="ctx"><pre><code>@Service
+class TicketService {
+    private int remaining = 100;
+    private volatile boolean soldOut = false;
+    public boolean book() {
+        if (soldOut) return false;
+        if (remaining &gt; 0) {
+            remaining--;
+            if (remaining == 0) soldOut = true;
+            return true;
+        }
+        return false;
+    }
+}</code></pre></div>1 instance, 200 request cùng lúc: lỗi gì? <code>volatile</code> giúp gì, không giúp gì?</div><div class="a">Check-then-act và <code>remaining--</code> không nguyên tử → bán quá 100 vé / đếm sai. <code>volatile</code> chỉ giúp thread khác thấy <code>soldOut = true</code>, không làm kiểm tra + trừ thành một khối.</div></div>
+<div class="qa"><div class="q"><div class="ctx"><pre><code>@Service
+class TicketService {
+    private int remaining = 100;
+    private volatile boolean soldOut = false;
+    public boolean book() {
+        if (soldOut) return false;
+        if (remaining &gt; 0) {
+            remaining--;
+            if (remaining == 0) soldOut = true;
+            return true;
+        }
+        return false;
+    }
+}</code></pre></div>Sửa trong một JVM: 2 cách và đánh đổi.</div><div class="a"><div class="tbl"><table><thead><tr><th></th><th><code>synchronized</code></th><th><code>AtomicInteger</code></th></tr></thead><tbody>
+<tr><th>Cơ chế</th><td>Khóa, thread khác <b>chờ</b></td><td>CAS: thử ghi, bị đổi thì <b>thử lại</b>, không khóa</td></tr>
+<tr><th>Ưu</th><td>Đơn giản; bảo vệ <b>nhiều biến</b> cùng lúc</td><td>Nhanh khi tranh chấp thấp/vừa</td></tr>
+<tr><th>Nhược</th><td>Tranh chấp cao → xếp hàng; không giữ lock khi gọi DB/HTTP</td><td>Chỉ nguyên tử cho <b>một biến</b>; tranh chấp rất cao → retry nhiều</td></tr>
+</tbody></table></div>
+<b>Bẫy:</b> <code>if (c.get() &gt; 0) c.decrementAndGet();</code> <b>vẫn race</b>. Dùng <code>getAndUpdate(x -&gt; x &gt; 0 ? x - 1 : x)</code> rồi kiểm tra giá trị cũ <code>&gt; 0</code>.</div></div>
+<div class="qa"><div class="q"><div class="ctx"><pre><code>@Service
+class TicketService {
+    private int remaining = 100;
+    private volatile boolean soldOut = false;
+    public boolean book() {
+        if (soldOut) return false;
+        if (remaining &gt; 0) {
+            remaining--;
+            if (remaining == 0) soldOut = true;
+            return true;
+        }
+        return false;
+    }
+}</code></pre></div>3 instance, số vé ở cột <code>event.remaining</code>. Sửa thế nào? Chỉ <code>@Transactional</code> có đủ không?</div><div class="a">Các instance dùng chung DB → khóa ở DB, <b>không cần distributed lock</b>. Ưu tiên: <code>UPDATE event SET remaining = remaining - 1 WHERE id = ? AND remaining &gt; 0</code>, số dòng = 1 là đặt được. Logic phức tạp: <code>SELECT … FOR UPDATE</code> (tranh chấp cao) hoặc <code>@Version</code> (thấp). Chỉ <code>@Transactional</code> <b>không đủ</b>: <code>SELECT</code> thường không khóa dòng (MySQL REPEATABLE READ / PostgreSQL READ COMMITTED) → lost update. Distributed lock (Redis) dùng khi tài nguyên <b>không</b> nằm trong DB có transaction.</div></div>
 <div class="qa"><div class="q"><code>volatile int count; count++</code> từ 10 thread có đúng không?</div><div class="a">Không. volatile chỉ bảo đảm nhìn thấy và thứ tự; <code>count++</code> là đọc–cộng–ghi nên vẫn mất cập nhật. Dùng <code>AtomicInteger</code>/<code>LongAdder</code> hoặc synchronized.</div></div>
 <div class="qa"><div class="q">Khi nào chọn Atomic, khi nào synchronized?</div><div class="a">Một biến (đếm, cờ, tham chiếu) → Atomic, không khóa. Đếm tranh chấp cao → LongAdder. Bất biến nhiều biến (chuyển tiền, min+max) → lock. Cần tryLock/timeout/ngắt được → ReentrantLock.</div></div>
 <div class="qa"><div class="q">Happens-before là gì? Kể 3 quy tắc.</div><div class="a">Bảo đảm của JMM: X happens-before Y thì Y thấy mọi ghi của X. Quy tắc: nhả monitor → lấy lại cùng monitor; ghi volatile → đọc volatile đó; <code>start()</code> → lệnh trong thread; lệnh trong thread → <code>join()</code> trả về; bắc cầu.</div></div>
@@ -356,6 +433,7 @@ class MailService {
 
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
+<div class="qa"><div class="q">Thread pool core=4, max=8, queue=100. Task thứ 5 và task thứ 105 được xử lý thế nào?</div><div class="a">Task 1–4 được 4 thread core chạy. Task 5–104 vào hàng đợi. Task 105 đến khi hàng đợi đã đầy nên pool tạo thêm thread thứ 5 (vẫn ≤ max 8). Khi đủ 8 thread mà hàng đợi vẫn đầy thì task mới bị từ chối theo policy.</div></div>
 <div class="qa"><div class="q">Core 5, max 10, queue 100. Gửi 50 task cùng lúc (task chạy lâu). Có bao nhiêu thread?</div><div class="a">5 thread. 5 task chạy trên core, 45 task vào queue (chưa đầy 100) nên không tạo thêm thread. Phải tới task thứ 106 (5 + 100 + 1) mới tạo thread thứ 6.</div></div>
 <div class="qa"><div class="q">Vì sao không nên dùng <code>Executors.newFixedThreadPool</code>?</div><div class="a">Queue <code>LinkedBlockingQueue</code> không giới hạn: task dồn lại gây OOM, và max vô dụng. Tự tạo ThreadPoolExecutor với queue có giới hạn + rejection policy.</div></div>
 <div class="qa"><div class="q">CallerRunsPolicy dùng để làm gì?</div><div class="a">Pool đầy thì thread gửi tự chạy task → bên gửi chậm lại, tạo backpressure tự nhiên, không mất task. Cẩn thận nếu bên gửi là thread request hoặc consumer có timeout.</div></div>

@@ -25,17 +25,16 @@
   <a href="#plan">🗓️ Cách học trang này</a>
   <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
-  <div class="overall" style="margin-top:18px"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
-  <div class="overall"><a href="../on-tap-08-12/index.html#auth" style="padding:0">← Trang 08-12: Authenticator dự án</a></div>
-  <div class="overall"><a href="../on-tap-redis-kafka/index.html" style="padding:0">→ Trang Redis + Kafka</a></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-java-core/index.html" style="padding:0;display:inline">Java Core</a> · <a href="../on-tap-concurrency/index.html" style="padding:0;display:inline">Concurrency + Kafka</a> · <a href="../on-tap-spring/index.html" style="padding:0;display:inline">Spring core</a> · <a href="../on-tap-jpa/index.html" style="padding:0;display:inline">JPA + Transaction</a> · <a href="../on-tap-sql/index.html" style="padding:0;display:inline">SQL</a> · <a href="../on-tap-microservices/index.html" style="padding:0;display:inline">Microservices + Gateway</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
 </nav>
 
 <main>
 
 <section id="plan" class="quick">
 <h2>🗓️ Cách học trang này (một phần của CN 13/12)</h2>
-<p>Trang 08-12 đã có mục “JWT” và “Authenticator: dự án dùng như thế nào” (kiến trúc Keycloak + OTP của e-commerce). Trang này đào sâu những câu hay bị vặn tiếp: thu hồi token (câu 21 đang dở), refresh token rotation, OAuth2 flow nào cho client nào, filter chain của Spring Security, CSRF/CORS.</p>
+<p>Mục 10 là phần “Authenticator: dự án dùng như thế nào” (kiến trúc Keycloak + OTP của e-commerce, chuyển từ trang 08-12). Các mục khác đào sâu những câu hay bị vặn tiếp: thu hồi token (câu 21 đang dở), refresh token rotation, OAuth2 flow nào cho client nào, filter chain của Spring Security, CSRF/CORS.</p>
 <table>
 <tr><th>Thời gian</th><th>Việc</th><th>Mục</th></tr>
 <tr><td>20 phút</td><td>JWT, kiểm tra token, các loại token</td><td>1, 2</td></tr>
@@ -384,6 +383,21 @@ Converter&lt;Jwt, AbstractAuthenticationToken&gt; keycloakRoles() {
 <div class="tip">Ý quan trọng: XSS thắng gần như mọi cách lưu, vì script độc có thể gọi API ngay trên trang. Cookie HttpOnly chỉ chặn được việc <b>mang token đi nơi khác</b>. Phòng XSS từ gốc: escape output, Content-Security-Policy.</div>
 </div></details>
 
+<details class="block"><summary>Lưu token ở đâu, các kiểu tấn công</summary><div class="body">
+<ul>
+<li><b>Web</b>: <code>localStorage</code> bị script độc đọc được nếu dính XSS. An toàn hơn: access token để trong bộ nhớ, refresh token trong <b>cookie HttpOnly + Secure + SameSite</b>; dùng cookie thì phải tính tới CSRF.</li>
+<li><b>Mobile</b>: Keychain (iOS) / Keystore (Android).</li>
+<li><b>Các kiểu tấn công</b>:
+  <ul>
+  <li><code>alg: none</code>; đổi thuật toán RS sang HS</li>
+  <li>Secret HS256 yếu</li>
+  <li>Token lộ qua log, URL, Referer → không đặt token trong URL, che token khi ghi log</li>
+  <li>Không kiểm tra <code>aud</code></li>
+  <li>Dùng lại token bị đánh cắp → hạn ngắn + HTTPS</li>
+  </ul></li>
+</ul>
+</div></details>
+
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
 <div class="qa"><div class="q">Vì sao API dùng Bearer token tắt CSRF được?</div><div class="a">CSRF lợi dụng việc trình duyệt tự gửi cookie. Header Authorization không tự gửi; trang lạ không đọc được token nên không giả request được.</div></div>
@@ -395,22 +409,152 @@ Converter&lt;Jwt, AbstractAuthenticationToken&gt; keycloakRoles() {
 
 <!-- ============================================================ -->
 <section class="topic" id="project">
-<h2>10. Kể dự án: xác thực trong e-commerce</h2>
-<div class="asked">“Trong dự án, phần xác thực được làm thế nào?” Bản đầy đủ ở trang 08-12, mục 7. Đây là bản rút gọn để nói to.</div>
+<h2>10. Authenticator: dự án dùng như thế nào?</h2>
+<div class="asked">Họ hỏi: "Trong dự án, phần xác thực được làm thế nào?"</div>
 
 <div class="say">
-<p>"Ở dự án e-commerce, Keycloak quản lý user và phát token theo OAuth2/OIDC, ký RS256. Một auth-service đứng trước Keycloak, cung cấp API đăng ký, đăng nhập, refresh và đăng nhập bằng OTP.</p>
-<p>Mọi request đi qua gateway. Gateway là resource server: kiểm chữ ký bằng JWKS, kiểm exp, iss, aud, chuyển realm role thành ROLE_ để phân quyền theo path, chặn /internal từ ngoài, và gắn X-User-Id từ claim sub, xóa header do client tự gửi. Mỗi service phía sau cũng kiểm token lần nữa, mặc định từ chối mọi đường không khai báo, và phân quyền theo chủ sở hữu: user chỉ xem và hủy đơn của chính mình.</p>
-<p>Phần em làm kỹ nhất là đăng nhập OTP: mã 6 số sinh bằng SecureRandom, Redis chỉ lưu HMAC với TTL 60 giây, rate limit 3 lần một phút bằng Lua, và một Authenticator SPI trong Keycloak gọi ngược auth-service để kiểm mã, đúng thì xóa ngay nên chỉ dùng được một lần.</p>
-<p>Điểm em biết cần cải thiện: đang dùng password grant, lên production sẽ chuyển sang Authorization Code + PKCE; và thêm lớp thu hồi token ở gateway bằng Redis cho trường hợp khóa tài khoản."</p>
+<p>"Trong dự án e-commerce, em dùng <b>Keycloak</b> làm nơi quản lý user và phát token theo chuẩn OAuth2 / OpenID Connect. Có một <b>auth-service</b> đứng trước Keycloak, cung cấp API đăng ký, đăng nhập, refresh và đăng nhập bằng OTP; auth-service gọi token endpoint của Keycloak rồi trả access token và refresh token cho client.</p>
+<p>Mọi request sau đó mang access token dạng JWT, đi qua <b>gateway</b>. Gateway là OAuth2 Resource Server:</p>
+<ul>
+<li>kiểm tra chữ ký bằng public key lấy từ JWKS của Keycloak,</li>
+<li>kiểm tra hạn, issuer và audience,</li>
+<li>chuyển role trong claim <code>realm_access</code> thành <code>ROLE_</code> của Spring để phân quyền theo đường dẫn,</li>
+<li>chặn <code>/internal</code> từ bên ngoài,</li>
+<li>xóa header <code>X-User-Id</code> do client gửi và gắn lại từ claim <code>sub</code> của token.</li>
+</ul>
+<p>Mỗi <b>service phía sau</b> cũng là resource server: tự kiểm tra token lần nữa và <b>phân quyền theo chủ sở hữu</b>. Ví dụ user chỉ xem và hủy được đơn của chính mình, còn admin thì được tất cả.</p>
+<p>Phần em làm kỹ nhất là <b>đăng nhập không mật khẩu bằng OTP email</b>:</p>
+<ul>
+<li>Mã 6 số tạo bằng SecureRandom. Trong Redis chỉ lưu <b>HMAC</b> của mã, TTL 60 giây, không lưu mã gốc.</li>
+<li>Rate limit 3 lần trong 60 giây làm bằng <b>Lua script</b> để atomic.</li>
+<li>Khi đăng nhập, Keycloak chạy một <b>Authenticator em tự viết theo SPI</b>, gọi ngược auth-service để kiểm tra mã. Mã đúng thì bị xóa ngay nên <b>chỉ dùng được một lần</b>, rồi Keycloak mới phát token.</li>
+</ul>
+<p>Ở dự án Car Sharing thì <b>[điền: cách cấp access token qua Redis và cách chuyển phiên đăng nhập từ app sang web bằng Spring Security]</b>."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Keycloak RS256 · auth-service đứng trước · gateway resource server (JWKS, exp/iss/aud, ROLE_, chặn /internal, X-User-Id từ sub) · service kiểm lại, denyAll mặc định, chủ sở hữu · OTP: SecureRandom, HMAC, TTL 60s, Lua 3/phút, SPI, một lần · tự nhận điểm yếu: ROPC → PKCE, thu hồi ở gateway</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Keycloak phát token · auth-service đứng trước · gateway = resource server (JWKS, exp, iss, aud, role) · chặn /internal · X-User-Id từ sub · service kiểm tra lại + chủ sở hữu · OTP: SecureRandom, HMAC trong Redis, TTL 60s, Lua rate limit, SPI Authenticator, dùng một lần · Car Sharing: [điền]</div>
+
+<h3>E-commerce: kiến trúc xác thực (theo code thật)</h3>
+<details class="block" open><summary>Các thành phần và luồng tổng</summary><div class="body">
+<pre><code>                ┌──────────── Keycloak (realm, client, role; ký RS256, công bố JWKS)
+                │                  ▲ token endpoint            ▲ gọi lại /internal/auth/otp/consume
+ Client ──▶ Gateway (8888) ──▶ auth-service (đăng ký, login, refresh, đổi mật khẩu, OTP; Redis, SMTP)
+   │          │ Resource Server: kiểm tra JWT, phân quyền theo path, chặn /internal/**, X-Trace-Id/X-User-Id
+   │          └──▶ order / product / user / payment / flashsale  (mỗi service cũng là Resource Server)
+   └ Authorization: Bearer &lt;access_token&gt;</code></pre>
+<table>
+<tr><th>Thành phần</th><th>Vai trò</th></tr>
+<tr><td>Keycloak</td><td>Lưu user và role, phát access, refresh, ID token, công bố public key qua JWKS</td></tr>
+<tr><td>auth-service</td><td>API thân thiện cho client: <code>/api/auth/register</code>, <code>login</code>, <code>refresh</code>, <code>otp/request</code>, <code>otp/login</code>; gọi Keycloak (token endpoint + Admin API)</td></tr>
+<tr><td>gateway-service</td><td>Resource server WebFlux: kiểm tra JWT, phân quyền theo path và role, GlobalFilter gắn trace và user id</td></tr>
+<tr><td>Các service</td><td>Resource server servlet: kiểm tra lại JWT, mặc định từ chối hết (<code>anyRequest().denyAll()</code>), phân quyền theo chủ sở hữu</td></tr>
+<tr><td>keycloak-otp-provider</td><td>File jar SPI đặt vào <code>/opt/keycloak/providers</code>: <code>OtpAuthenticator</code> + <code>OtpAuthenticatorFactory</code></td></tr>
+</table>
+</div></details>
+
+<details class="block"><summary>Đăng nhập bằng mật khẩu và refresh</summary><div class="body">
+<ol>
+<li>Client gọi <code>POST /api/auth/login {username, password}</code> → gateway <code>permitAll</code> → auth-service.</li>
+<li>auth-service gửi tới <code>/realms/{realm}/protocol/openid-connect/token</code> với <code>grant_type=password</code>, <code>client_id</code>, <code>client_secret</code>, <code>scope=openid profile email</code>.</li>
+<li>Keycloak kiểm tra mật khẩu, trả access token và refresh token. auth-service đổi lỗi 400/401 của Keycloak thành 401 với thông báo thân thiện.</li>
+<li><code>/api/auth/refresh</code> dùng <code>grant_type=refresh_token</code>.</li>
+<li>Đổi mật khẩu: lấy userinfo từ access token → xác minh mật khẩu cũ bằng cách xin token thử → gọi Admin API <code>resetPassword</code>.</li>
+</ol>
+<div class="warn"><b>Câu dễ bị vặn: "Sao dùng password grant? Grant đó đã bị khuyến nghị bỏ."</b> Trả lời thật:
+<ul>
+<li>Em chọn password grant (ROPC) để client đăng nhập qua API của mình, không cần chuyển hướng sang trang login của Keycloak, và client là ứng dụng của chính hệ thống.</li>
+<li>Em biết điểm yếu: ứng dụng chạm vào mật khẩu người dùng, khó gắn thêm MFA hay đăng nhập qua mạng xã hội, và tài liệu bảo mật OAuth 2.0 hiện nay (RFC 9700) nói không nên dùng.</li>
+<li>Nếu lên production, em sẽ chuyển sang <b>Authorization Code + PKCE</b>, để Keycloak hiển thị trang đăng nhập.</li>
+</ul></div>
+</div></details>
+
+<details class="block"><summary>Kiểm tra token ở gateway và ở service</summary><div class="body">
+<pre><code>// Gateway (WebFlux) và mỗi service (servlet) đều cấu hình validator giống nhau
+var decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwks).build();   // service: NimbusJwtDecoder
+decoder.setJwtValidator(new DelegatingOAuth2TokenValidator&lt;&gt;(
+    new JwtTimestampValidator(Duration.ZERO),                 // exp/nbf, không cho lệch giờ
+    new JwtIssuerValidator(issuer),                           // iss đúng realm
+    new JwtClaimValidator&lt;Instant&gt;("exp", Objects::nonNull),  // bắt buộc có exp
+    new JwtClaimValidator&lt;List&lt;String&gt;&gt;("aud", aud -&gt; aud != null &amp;&amp; aud.contains(audience)))); // aud = "backend"</code></pre>
+<ul>
+<li><code>JwtAuthConverter</code>: lấy quyền từ <code>scope</code> + <code>realm_access.roles</code>, thêm tiền tố <code>ROLE_</code> để dùng được <code>hasRole("ADMIN")</code>.</li>
+<li>Gateway stateless: tắt CSRF (vì API dùng Bearer token, không dùng cookie), <code>NoOpServerSecurityContextRepository</code> (không lưu session).</li>
+<li>Service: <code>SessionCreationPolicy.STATELESS</code>, chỉ mở <code>/actuator/health</code> và các API của mình, <b>còn lại <code>denyAll()</code></b>.</li>
+<li><b>Phân quyền theo chủ sở hữu</b> (OrderController/OrderService): <code>userId = jwt.getSubject()</code>; <code>verifyOwner</code>: không phải admin và <code>order.userId != userId</code> → <code>AccessDeniedException</code> → <b>403</b>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Đăng nhập không mật khẩu bằng OTP email (Keycloak SPI + Redis Lua)</summary><div class="body">
+<p><b>Bước 1: <code>POST /api/auth/otp/request {email}</code></b></p>
+<ul>
+<li>Chuẩn hóa email; <b>rate limit</b> bằng Lua: sorted set đếm trong cửa sổ trượt 60 giây, tối đa 3 lần, quá thì trả 429. Key là <b>SHA-256 của email</b>, không lưu email trần.</li>
+<li>Tìm user đang enabled trong Keycloak. Nếu có: sinh mã 6 số bằng <code>SecureRandom</code>, lưu Redis hash <code>auth:otp:challenge:{requestId}</code> = {userId, <b>HMAC-SHA256(requestId:code)</b>} với <b>TTL 60 giây</b>, rồi gửi mail.</li>
+<li><b>Luôn trả cùng một câu trả lời</b> ("nếu tài khoản tồn tại, mã đã được gửi") để kẻ xấu không dò ra email nào có tài khoản (chống user enumeration), và không bao giờ trả mã về.</li>
+</ul>
+<p><b>Bước 2: <code>POST /api/auth/otp/login {email, requestId, code}</code></b></p>
+<ul>
+<li>Rate limit → auth-service gọi token endpoint của Keycloak bằng <b>client riêng cho OTP</b> (<code>backend-otp</code>), gửi kèm <code>otp_request_id</code> và <code>otp_code</code>.</li>
+<li>Luồng đăng nhập của client đó có <b><code>OtpAuthenticator</code></b> (custom SPI):
+  <ul>
+  <li>Kiểm tra đúng client, user đang enabled, định dạng requestId (UUID) và code (6 số).</li>
+  <li>Gọi <code>POST /internal/auth/otp/consume</code> kèm header <code>X-Internal-Key</code>, timeout 5 giây.</li>
+  </ul></li>
+<li>auth-service:
+  <ul>
+  <li>So API key bằng <code>MessageDigest.isEqual</code> (thời gian so sánh không đổi, tránh dò key qua thời gian phản hồi).</li>
+  <li>Kiểm tra realm, rate limit lượt "consume".</li>
+  <li>Chạy Lua: userId và digest khớp thì <b><code>DEL</code> key</b> rồi trả 1. Mã chỉ dùng được <b>một lần</b>, và việc kiểm tra + xóa là atomic nên hai request cùng lúc không thể cùng dùng một mã.</li>
+  </ul></li>
+<li>Trả 204 → <code>context.success()</code> → Keycloak phát token. Sai thì trả 401 <code>invalid_grant</code>.</li>
+</ul>
+<pre><code>-- otp-consume.lua
+if redis.call('HGET', KEYS[1], 'userId') ~= ARGV[1] then return 0 end
+if redis.call('HGET', KEYS[1], 'digest') ~= ARGV[2] then return 0 end
+redis.call('DEL', KEYS[1])
+return 1</code></pre>
+<p><b>Vì sao làm như vậy:</b></p>
+<ul>
+<li><b>HMAC</b> thay vì lưu mã gốc: lộ Redis cũng không đọc được mã. Mã 6 số chỉ có 1 triệu khả năng, nên hash thường (không có secret) thì dò ngược rất nhanh; HMAC có secret nên không dò được.</li>
+<li><b>Lua</b>: Redis chạy cả script như một thao tác atomic, nên không có race giữa bước kiểm tra và bước xóa (hay giữa đếm và thêm khi rate limit).</li>
+<li><b>Keycloak SPI</b>: token vẫn do Keycloak phát, với cùng định dạng, cùng chữ ký và cùng cách kiểm tra như đăng nhập mật khẩu. Các service không phải biết gì về OTP.</li>
+<li><code>/internal/**</code> bị gateway <code>denyAll</code>, và controller vẫn tự kiểm tra API key (phòng thủ nhiều lớp).</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Điểm tự nhận cần cải thiện (nói ra sẽ được cộng điểm)</summary><div class="body">
+<ul>
+<li>Đổi password grant sang Authorization Code + PKCE.</li>
+<li>Gọi nội bộ (Keycloak → auth-service) đang dùng API key tĩnh → có thể chuyển sang mTLS hoặc token client-credentials của service.</li>
+<li>Chưa có rate limit chung ở gateway; chưa có cách chặn ngay access token khi logout (đang dựa vào token hạn ngắn).</li>
+</ul>
+</div></details>
+
+<h3>Car Sharing: khung để bạn tự điền</h3>
+<details class="block" open><summary>Theo CV: Access Token cấp qua Redis + chuyển phiên đăng nhập từ mobile sang web</summary><div class="body">
+<div class="warn">Mình không có code dự án này. Phần dưới chỉ là <b>khung câu hỏi</b> bạn cần trả lời được. Hãy điền đúng những gì dự án làm thật, đừng nói theo mẫu nếu không phải vậy.</div>
+<ol>
+<li><b>Token là loại gì?</b> Chuỗi ngẫu nhiên (opaque) lưu trong Redis, hay JWT? Sinh bằng gì? <b>[điền]</b></li>
+<li><b>Redis lưu gì?</b> Key và value (token → userId, thiết bị…), TTL bao lâu, có gia hạn khi user còn hoạt động không? <b>[điền]</b></li>
+<li><b>Mỗi request được kiểm tra thế nào?</b> Filter của Spring Security đọc header, tra Redis, đặt Authentication vào SecurityContext? <b>[điền]</b></li>
+<li><b>Logout / thu hồi?</b> Xóa key trong Redis, nên có hiệu lực ngay lập tức. <b>[điền]</b></li>
+<li><b>Chuyển phiên từ app sang web:</b> app xin một mã ngắn hạn, dùng một lần → mở trình duyệt hoặc webview kèm mã → web đổi mã lấy session của Spring Security (cookie JSESSIONID / Spring Session)? Mã sống bao lâu, bị xóa sau khi dùng? <b>[điền]</b></li>
+<li><b>Rủi ro bảo mật bạn đã xử lý</b> (theo CV: "reduce authentication-related security risks"): mã lộ qua URL hay log, dùng lại mã, session fixation (đổi session id sau khi đăng nhập), CSRF ở phía web? <b>[điền]</b></li>
+</ol>
+<p><b>Vì sao dùng token lưu trong Redis thay vì JWT</b> (nếu đúng là vậy): thu hồi ngay được (logout, khóa tài khoản), ít service cần kiểm tra token, Redis tra cứu rất nhanh. Đổi lại: mỗi request phải gọi Redis một lần, và Redis phải luôn sẵn sàng.</p>
+</div></details>
 
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
-<div class="qa"><div class="q">Vì sao service phía sau vẫn kiểm token khi gateway đã kiểm?</div><div class="a">Zero trust: request có thể vào service không qua gateway (mạng nội bộ, cấu hình sai); service cần sub để phân quyền theo chủ sở hữu. Header X-User-Id một mình thì giả được.</div></div>
-<div class="qa"><div class="q">Gateway xóa header X-User-Id của client rồi gắn lại từ sub. Vì sao?</div><div class="a">Chống client tự gửi X-User-Id của người khác để mạo danh khi service phía sau tin header đó.</div></div>
-<div class="qa"><div class="q">Endpoint xin OTP luôn trả “nếu tài khoản tồn tại, mã đã được gửi”. Vì sao?</div><div class="a">Chống user enumeration: kẻ xấu không dò được email nào có tài khoản qua khác biệt câu trả lời.</div></div>
+<div class="qa"><div class="q">Tại sao dùng Keycloak thay vì tự viết phần xác thực?</div><div class="a">Có sẵn OAuth2/OIDC chuẩn, quản lý user, role và client, SSO, MFA, xoay key qua JWKS, giao diện admin. Tự viết dễ sai về bảo mật. Mở rộng được bằng SPI (dự án đã viết Authenticator OTP).</div></div>
+<div class="qa"><div class="q">Role trong Keycloak được chuyển thành quyền của Spring thế nào?</div><div class="a">Role nằm trong claim <code>realm_access.roles</code>. <code>JwtAuthConverter</code> đọc claim này, thêm tiền tố <code>ROLE_</code> rồi gộp với scope, tạo <code>JwtAuthenticationToken</code>; nhờ vậy dùng được <code>hasRole("ADMIN")</code>.</div></div>
+<div class="qa"><div class="q">User A gọi <code>GET /v1/orders/{id}</code> với id đơn của user B thì sao?</div><div class="a">Service lấy userId từ <code>jwt.getSubject()</code> (không tin tham số hay header), <code>verifyOwner</code> thấy không phải admin và không phải chủ đơn → <code>AccessDeniedException</code> → 403.</div></div>
+<div class="qa"><div class="q">401 khác 403? Trong dự án, khi nào trả cái nào?</div><div class="a">401: chưa xác thực được (thiếu token, sai chữ ký, hết hạn, sai aud; OTP sai thì trả 401 invalid_grant). 403: đã biết là ai nhưng không có quyền (sai role, hoặc không phải chủ đơn).</div></div>
+<div class="qa"><div class="q">Tại sao Redis chỉ lưu HMAC của OTP, không lưu mã gốc?</div><div class="a">Lộ Redis cũng không đọc được mã. Mã 6 số chỉ có 10⁶ khả năng nên hash thường dò ngược rất nhanh; HMAC dùng secret phía server nên không dò được.</div></div>
+<div class="qa"><div class="q">Làm sao OTP chỉ dùng được một lần, kể cả khi 2 request đến cùng lúc?</div><div class="a">Lua script kiểm tra userId và digest rồi <code>DEL</code> key trong cùng một lần chạy. Redis chạy script atomic nên request thứ hai thấy key đã bị xóa.</div></div>
+<div class="qa"><div class="q">Tại sao request OTP luôn trả cùng một thông báo, dù email không tồn tại?</div><div class="a">Chống dò tài khoản (user enumeration): nếu trả lời khác nhau thì kẻ xấu biết được email nào đã đăng ký.</div></div>
+<div class="qa"><div class="q">Rate limit OTP làm thế nào? Vì sao dùng Lua?</div><div class="a">Sorted set theo key = SHA-256(email): xóa các mốc cũ hơn 60 giây, đếm số còn lại, ≥ 3 thì từ chối, chưa đủ thì thêm mốc hiện tại (giờ lấy từ <code>TIME</code> của Redis). Lua đảm bảo đếm và thêm là atomic, không bị nhiều request chen vào giữa.</div></div>
+<div class="qa"><div class="q">Custom Authenticator SPI của Keycloak gồm những gì?</div><div class="a"><code>Authenticator</code> (logic <code>authenticate</code>/<code>action</code>, gọi <code>context.success()</code> hoặc <code>failure()</code>) + <code>AuthenticatorFactory</code> (id, tên hiển thị, các mức REQUIRED/DISABLED). Đóng gói jar, đặt vào thư mục providers, rồi gắn vào luồng đăng nhập của client OTP.</div></div>
+<div class="qa"><div class="q">Endpoint <code>/internal/auth/otp/consume</code> được bảo vệ thế nào?</div><div class="a">Gateway <code>denyAll</code> cho <code>/internal/**</code>, nên từ ngoài không gọi được. Controller còn tự kiểm tra <code>X-Internal-Key</code> bằng phép so sánh thời gian không đổi, kiểm tra realm và rate limit. Hướng cải thiện: mTLS hoặc token của service.</div></div>
+<div class="qa"><div class="q">Password grant có vấn đề gì? Sao dự án vẫn dùng?</div><div class="a">Ứng dụng chạm vào mật khẩu, khó thêm MFA hay đăng nhập mạng xã hội, và bị chuẩn bảo mật OAuth 2.0 (RFC 9700) khuyến nghị không dùng. Dự án chọn để đăng nhập qua API của chính mình cho đơn giản; production nên dùng Authorization Code + PKCE.</div></div>
 </div>
 </section>
 

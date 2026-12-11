@@ -25,11 +25,9 @@
   <a href="#plan">🗓️ Cách học trang này</a>
   <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
-  <div class="overall" style="margin-top:18px"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
-  <div class="overall"><a href="../on-tap-sql/index.html" style="padding:0">← Trang SQL</a></div>
-  <div class="overall"><a href="../on-tap-concurrency/index.html" style="padding:0">← Trang Concurrency (mục 8, 9)</a></div>
-  <div class="overall"><a href="../on-tap-jwt/index.html" style="padding:0">→ Trang JWT/Keycloak</a></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-java-core/index.html" style="padding:0;display:inline">Java Core</a> · <a href="../on-tap-concurrency/index.html" style="padding:0;display:inline">Concurrency + Kafka</a> · <a href="../on-tap-spring/index.html" style="padding:0;display:inline">Spring core</a> · <a href="../on-tap-sql/index.html" style="padding:0;display:inline">SQL</a> · <a href="../on-tap-jwt/index.html" style="padding:0;display:inline">JWT · Keycloak</a> · <a href="../on-tap-microservices/index.html" style="padding:0;display:inline">Microservices + Gateway</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
 </nav>
 
 <main>
@@ -236,8 +234,37 @@ public Page&lt;MemberDto&gt; search(Status s, Pageable p) {
 <p>Lưu ý: query bước 2 trả kết quả không theo thứ tự của danh sách id, nên phải sắp lại theo trang (như <code>ids.map</code> ở trên).</p>
 </div></details>
 
+<details class="block"><summary>Câu 10: đề đầy đủ và đáp án (Hiệu năng · Middle · chưa trả lời)</summary><div class="body">
+<p><b>Đề</b></p>
+— <code>GET /orders?page=0&amp;size=20</code> trả đơn kèm <code>items</code> (<code>@OneToMany</code> LAZY). Dev sửa N+1:
+<pre><code>@Query("select o from Order o join fetch o.items")
+Page&lt;Order&gt; findAllWithItems(Pageable pageable);</code></pre>
+<ol><li>Bảng có 200.000 đơn. Hibernate 6 làm gì, nguy hiểm ở đâu?</li><li>Nêu 2 cách sửa vẫn phân trang đúng, không N+1.</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>Hibernate 6 <b>không</b> đưa <code>LIMIT</code> xuống SQL, log cảnh báo <code>HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory</code>: nó tải <b>toàn bộ</b> 200.000 đơn + items vào RAM rồi mới cắt 20 → chậm, tốn RAM, có thể OOM. Muốn chặn sớm: <code>hibernate.query.fail_on_pagination_over_collection_fetch=true</code> (mặc định <code>false</code>) để ném lỗi thay vì chạy âm thầm.</li>
+<li>Cách sửa:
+<ul>
+<li><b>Bỏ join fetch + batch fetch:</b> phân trang trên <code>Order</code> như bình thường, đặt <code>default_batch_fetch_size</code> (ví dụ 50–100) → 1 câu lấy 20 đơn + 1 câu <code>IN (…)</code> lấy items (+ câu count).</li>
+<li><b>Hai bước:</b> câu 1 phân trang lấy <b>id</b> (<code>select o.id from Order o order by …</code> + <code>Pageable</code>); câu 2 <code>select o from Order o join fetch o.items where o.id in :ids</code>, rồi sắp lại theo thứ tự id.</li>
+<li>(Thêm) Trả <b>DTO projection</b> nếu API chỉ cần vài cột.</li>
+</ul></li></ol>
+<p class="model">“JOIN FETCH collection cộng phân trang thì Hibernate 6 không LIMIT ở SQL mà cắt trong bộ nhớ, cảnh báo HHH90003004 — 200 nghìn đơn sẽ bị nạp hết, dễ OOM. Tôi phân trang trên Order rồi để batch fetch nạp items bằng IN, hoặc làm 2 bước: lấy trang id trước, rồi fetch join theo danh sách id. Tôi bật fail_on_pagination_over_collection_fetch để lỗi lộ ra sớm.”</p>
+<p class="src">Nguồn: <a href="https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html">Hibernate User Guide 6.6 (§12.8 Batch fetching)</a> · ghi chú câu 6 trong <code>on-tap-middle-spring.md</code></p>
+</div></details>
+
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
+<div class="qa"><div class="q"><div class="ctx">— <code>GET /orders?page=0&amp;size=20</code> trả đơn kèm <code>items</code> (<code>@OneToMany</code> LAZY). Dev sửa N+1:
+<pre><code>@Query("select o from Order o join fetch o.items")
+Page&lt;Order&gt; findAllWithItems(Pageable pageable);</code></pre></div>Bảng có 200.000 đơn. Hibernate 6 làm gì, nguy hiểm ở đâu?</div><div class="a">Hibernate 6 <b>không</b> đưa <code>LIMIT</code> xuống SQL, log cảnh báo <code>HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory</code>: nó tải <b>toàn bộ</b> 200.000 đơn + items vào RAM rồi mới cắt 20 → chậm, tốn RAM, có thể OOM. Muốn chặn sớm: <code>hibernate.query.fail_on_pagination_over_collection_fetch=true</code> (mặc định <code>false</code>) để ném lỗi thay vì chạy âm thầm.</div></div>
+<div class="qa"><div class="q"><div class="ctx">— <code>GET /orders?page=0&amp;size=20</code> trả đơn kèm <code>items</code> (<code>@OneToMany</code> LAZY). Dev sửa N+1:
+<pre><code>@Query("select o from Order o join fetch o.items")
+Page&lt;Order&gt; findAllWithItems(Pageable pageable);</code></pre></div>Nêu 2 cách sửa vẫn phân trang đúng, không N+1.</div><div class="a">Cách sửa:
+<ul>
+<li><b>Bỏ join fetch + batch fetch:</b> phân trang trên <code>Order</code> như bình thường, đặt <code>default_batch_fetch_size</code> (ví dụ 50–100) → 1 câu lấy 20 đơn + 1 câu <code>IN (…)</code> lấy items (+ câu count).</li>
+<li><b>Hai bước:</b> câu 1 phân trang lấy <b>id</b> (<code>select o.id from Order o order by …</code> + <code>Pageable</code>); câu 2 <code>select o from Order o join fetch o.items where o.id in :ids</code>, rồi sắp lại theo thứ tự id.</li>
+<li>(Thêm) Trả <b>DTO projection</b> nếu API chỉ cần vài cột.</li>
+</ul></div></div>
 <div class="qa"><div class="q">Page&lt;Member&gt; + JOIN FETCH m.points, size 20. Hibernate chạy SQL thế nào?</div><div class="a">Không có LIMIT: đọc mọi member khớp điều kiện kèm points vào RAM rồi cắt 20 (cảnh báo HHH90003004). Bảng lớn → chậm, OOM.</div></div>
 <div class="qa"><div class="q">Đổi JOIN FETCH sang @EntityGraph có sửa được không?</div><div class="a">Không. EntityGraph cũng sinh fetch join → cùng vấn đề.</div></div>
 <div class="qa"><div class="q">Hai cách đúng để phân trang member kèm danh sách điểm?</div><div class="a">(1) Hai bước: trang id ở DB → JOIN FETCH theo id IN (…), sắp lại theo thứ tự trang. (2) Không fetch collection, bật batch fetch: phân trang ở DB, collection load bằng vài câu IN.</div></div>
@@ -361,8 +388,42 @@ transactionTemplate.executeWithoutResult(status -&gt; confirmOne(id));
 </ul>
 </div></details>
 
+<details class="block"><summary>Câu 11: đề đầy đủ và đáp án (Cơ chế · Middle · chưa trả lời)</summary><div class="body">
+<p><b>Đề</b></p>
+<pre><code>@Transactional
+public void placeOrder(OrderRequest req) {
+    orderRepo.save(toOrder(req));
+    auditService.log("ORDER_PLACED");   // auditService.log: @Transactional(propagation = REQUIRES_NEW)
+}
+
+@Transactional(readOnly = true)
+public List&lt;OrderDto&gt; findOrders() { ... }</code></pre>
+<ol><li>Pool 10 connection, 10 request <code>placeOrder</code> đến cùng lúc. Chuyện gì có thể xảy ra? Cách tránh?</li><li><code>readOnly = true</code> thực sự làm gì với Spring + Hibernate? Nó có chặn được câu UPDATE không?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>10 request giữ hết 10 connection cho transaction ngoài, rồi cùng chờ connection thứ hai cho <code>REQUIRES_NEW</code> → không ai trả connection → <b>deadlock ở pool</b>: sau 30s ném <code>SQLTransientConnectionException: … Connection is not available, request timed out after 30000ms</code>. Công thức của HikariCP để không bao giờ deadlock: pool ≥ số thread × (số connection tối đa mỗi thread − 1) + 1 = 10 × (2 − 1) + 1 = <b>11</b>.<br>Cách tránh: (a) ghi audit <b>chung transaction</b> nếu audit được phép rollback cùng đơn; (b) nếu audit phải còn kể cả khi đơn lỗi thì gọi nó <b>ngoài</b> transaction ngoài (tuần tự, sau khi <code>placeOrder</code> trả về) hoặc bất đồng bộ, để không thread nào vừa giữ 1 connection vừa chờ connection thứ 2; (c) tính pool theo công thức trên. <b>Bẫy:</b> <code>@TransactionalEventListener(AFTER_COMMIT)</code> chạy đồng bộ + <code>REQUIRES_NEW</code> <b>không</b> tránh được: callback after-commit chạy trước bước dọn dẹp transaction, và Spring cấu hình Hibernate giữ connection tới khi đóng EntityManager, nên lúc đó connection ngoài vẫn đang bị giữ.</li>
+<li>Với <code>JpaTransactionManager</code> + Hibernate (Spring 6): đặt flush mode <b>MANUAL</b> (không tự flush), session <b>read-only mặc định</b> → entity nạp ra không giữ snapshot, bỏ dirty checking → nhẹ RAM/CPU; và gọi <code>Connection.setReadOnly(true)</code>. Javadoc nói rõ: đây chỉ là <b>hint</b>, “will not necessarily cause failure of write access attempts”, nên chặn được UPDATE hay không <b>tùy driver/DB</b>. Ví dụ MySQL Connector/J mặc định (<code>readOnlyPropagatesToServer=true</code>) báo cho server transaction là read-only, nên câu <code>@Modifying</code> UPDATE trong đó bị MySQL từ chối; driver khác có thể vẫn cho chạy.</li></ol>
+<p class="model">“REQUIRES_NEW treo transaction ngoài nhưng vẫn giữ connection, rồi xin thêm connection thứ hai. 10 request với pool 10 sẽ cùng chờ nhau và timeout sau 30 giây. Tôi tránh bằng cách ghi audit chung transaction, hoặc gọi audit ngoài transaction ngoài nếu audit phải còn khi đơn lỗi, và tính pool theo công thức số thread × (connection mỗi thread − 1) + 1. readOnly là gợi ý: Hibernate bỏ flush và dirty checking nên đọc danh sách lớn nhẹ hơn, driver nhận cờ read-only và có DB như MySQL sẽ từ chối ghi, nhưng đó là tùy driver, không phải cơ chế bảo mật để cấm ghi.”</p>
+<p class="src">Nguồn: <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html">Spring — Transaction Propagation</a> · <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html#readOnly()">Javadoc @Transactional.readOnly</a> · <a href="https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby">HikariCP — configuration</a> · <a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">HikariCP — About Pool Sizing (công thức tránh deadlock)</a></p>
+</div></details>
+
 <h3>Câu dễ bị hỏi tiếp</h3>
 <div class="cards">
+<div class="qa"><div class="q"><div class="ctx"><pre><code>@Transactional
+public void placeOrder(OrderRequest req) {
+    orderRepo.save(toOrder(req));
+    auditService.log("ORDER_PLACED");   // auditService.log: @Transactional(propagation = REQUIRES_NEW)
+}
+
+@Transactional(readOnly = true)
+public List&lt;OrderDto&gt; findOrders() { ... }</code></pre></div>Pool 10 connection, 10 request <code>placeOrder</code> đến cùng lúc. Chuyện gì có thể xảy ra? Cách tránh?</div><div class="a">10 request giữ hết 10 connection cho transaction ngoài, rồi cùng chờ connection thứ hai cho <code>REQUIRES_NEW</code> → không ai trả connection → <b>deadlock ở pool</b>: sau 30s ném <code>SQLTransientConnectionException: … Connection is not available, request timed out after 30000ms</code>. Công thức của HikariCP để không bao giờ deadlock: pool ≥ số thread × (số connection tối đa mỗi thread − 1) + 1 = 10 × (2 − 1) + 1 = <b>11</b>.<br>Cách tránh: (a) ghi audit <b>chung transaction</b> nếu audit được phép rollback cùng đơn; (b) nếu audit phải còn kể cả khi đơn lỗi thì gọi nó <b>ngoài</b> transaction ngoài (tuần tự, sau khi <code>placeOrder</code> trả về) hoặc bất đồng bộ, để không thread nào vừa giữ 1 connection vừa chờ connection thứ 2; (c) tính pool theo công thức trên. <b>Bẫy:</b> <code>@TransactionalEventListener(AFTER_COMMIT)</code> chạy đồng bộ + <code>REQUIRES_NEW</code> <b>không</b> tránh được: callback after-commit chạy trước bước dọn dẹp transaction, và Spring cấu hình Hibernate giữ connection tới khi đóng EntityManager, nên lúc đó connection ngoài vẫn đang bị giữ.</div></div>
+<div class="qa"><div class="q"><div class="ctx"><pre><code>@Transactional
+public void placeOrder(OrderRequest req) {
+    orderRepo.save(toOrder(req));
+    auditService.log("ORDER_PLACED");   // auditService.log: @Transactional(propagation = REQUIRES_NEW)
+}
+
+@Transactional(readOnly = true)
+public List&lt;OrderDto&gt; findOrders() { ... }</code></pre></div><code>readOnly = true</code> thực sự làm gì với Spring + Hibernate? Nó có chặn được câu UPDATE không?</div><div class="a">Với <code>JpaTransactionManager</code> + Hibernate (Spring 6): đặt flush mode <b>MANUAL</b> (không tự flush), session <b>read-only mặc định</b> → entity nạp ra không giữ snapshot, bỏ dirty checking → nhẹ RAM/CPU; và gọi <code>Connection.setReadOnly(true)</code>. Javadoc nói rõ: đây chỉ là <b>hint</b>, “will not necessarily cause failure of write access attempts”, nên chặn được UPDATE hay không <b>tùy driver/DB</b>. Ví dụ MySQL Connector/J mặc định (<code>readOnlyPropagatesToServer=true</code>) báo cho server transaction là read-only, nên câu <code>@Modifying</code> UPDATE trong đó bị MySQL từ chối; driver khác có thể vẫn cho chạy.</div></div>
 <div class="qa"><div class="q">A (@Transactional) gọi B (@Transactional REQUIRED) qua bean khác. B ném RuntimeException, A catch rồi return bình thường. Kết quả?</div><div class="a">Chung một transaction; proxy của B đánh dấu rollback-only. Lúc A commit, Spring rollback tất cả và ném UnexpectedRollbackException cho caller của A.</div></div>
 <div class="qa"><div class="q">Cũng tình huống đó nhưng B là REQUIRES_NEW?</div><div class="a">B rollback transaction riêng của nó; A catch rồi commit bình thường phần của A. Đổi lại cần 2 connection cùng lúc.</div></div>
 <div class="qa"><div class="q">REQUIRES_NEW khác NESTED?</div><div class="a">REQUIRES_NEW: transaction vật lý mới, connection mới, commit độc lập (ngoài rollback sau đó không ảnh hưởng phần đã commit). NESTED: savepoint trên cùng connection; lỗi trong thì rollback về savepoint, nhưng ngoài rollback thì phần trong cũng mất.</div></div>

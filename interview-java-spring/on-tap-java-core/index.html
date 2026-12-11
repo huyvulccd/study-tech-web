@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn Java Core Java Middle: OOP, bộ nhớ, Collection, DSA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-store="on-tap-java-core">
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn Java Core (Java Middle)</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: overriding, string pool, hashset, arraydeque…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#plan">🗓️ Cách học trang này</a>
+  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-concurrency/index.html" style="padding:0;display:inline">Concurrency + Kafka</a> · <a href="../on-tap-spring/index.html" style="padding:0;display:inline">Spring core</a> · <a href="../on-tap-jpa/index.html" style="padding:0;display:inline">JPA + Transaction</a> · <a href="../on-tap-sql/index.html" style="padding:0;display:inline">SQL</a> · <a href="../on-tap-jwt/index.html" style="padding:0;display:inline">JWT · Keycloak</a> · <a href="../on-tap-microservices/index.html" style="padding:0;display:inline">Microservices + Gateway</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
+</nav>
+
+<main>
+
+<section id="plan" class="quick">
+<h2>🗓️ Cách học trang này</h2>
+<p>Gom câu 12–16 của lịch ôn 02/12 và mục “Java Collection” của trang 08-12. Mỗi mục: đọc kiến thức nền → tự trả lời đề có code → mở đáp án. Phần chuyên sâu hơn nằm trong sổ tay, môn <b>Java Core</b>.</p>
+</section>
+
+<section id="quick" class="quick">
+  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <p>Câu Java Core hay có code: đọc kỹ kiểu khai báo, nói ra cơ chế (biên dịch hay lúc chạy, heap hay stack) trước khi nói kết quả.</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="oop">
+<h2>1. 4 tính chất OOP, overloading/overriding, abstract class/interface</h2>
+<div class="asked">Câu 12 · Khái niệm · Middle (từ lịch ôn 01–02/12)</div>
+<div class="say"><p>“Overload chọn lúc biên dịch theo kiểu khai báo, override chọn lúc chạy theo object thật. Interface là hợp đồng, implement được nhiều; abstract class khi cần chung trạng thái hoặc khung xử lý. Tôi ưu tiên composition, chỉ kế thừa khi thật sự là quan hệ ‘là một’.”</p></div>
+<details class="block"><summary>Kiến thức nền</summary><div class="body">
+<div class="tbl"><table><thead><tr><th>Tính chất</th><th>Nghĩa</th><th>Ví dụ trong backend</th></tr></thead><tbody>
+<tr><td><b>Đóng gói</b> (Encapsulation)</td><td>Giấu dữ liệu, chỉ cho sửa qua method có kiểm tra bất biến</td><td><code>Order.cancel()</code> kiểm tra trạng thái thay vì <code>setStatus()</code> tùy ý</td></tr>
+<tr><td><b>Kế thừa</b> (Inheritance)</td><td>Class con dùng lại và mở rộng class cha (<code>extends</code>)</td><td><code>BaseEntity</code> chứa <code>id</code>, <code>createdAt</code></td></tr>
+<tr><td><b>Đa hình</b> (Polymorphism)</td><td>Cùng lời gọi, hành vi tùy object thật lúc chạy</td><td><code>PaymentGateway.pay()</code> → VNPay / Momo</td></tr>
+<tr><td><b>Trừu tượng</b> (Abstraction)</td><td>Chỉ lộ “làm gì”, giấu “làm thế nào”</td><td>Service phụ thuộc interface <code>NotificationSender</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Overloading</b>: cùng tên, khác tham số, trong cùng class → chọn lúc <b>biên dịch</b> theo kiểu khai báo. <b>Overriding</b>: class con viết lại method cùng chữ ký → chọn lúc <b>chạy</b> theo object thật. Method <code>static</code>/<code>private</code>/<code>final</code> không override được; field không đa hình.</li>
+<li><b>Abstract class</b>: có field trạng thái, constructor, method thường + abstract; chỉ <code>extends</code> 1. <b>Interface</b>: hợp đồng; field là hằng <code>public static final</code>; từ Java 8 có <code>default</code>/<code>static</code> method, Java 9 có <code>private</code> method; <code>implements</code> nhiều.</li>
+<li><b>Composition over inheritance:</b> ưu tiên “có một” (inject cộng tác viên) hơn “là một” khi chỉ cần dùng lại code — kế thừa ràng buộc chặt, class cha đổi là class con vỡ.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Câu 12: đề đầy đủ và đáp án (Khái niệm · Middle)</summary><div class="body">
+<p><b>Đề</b></p>
+<ol><li>Giải thích 4 tính chất OOP bằng ví dụ trong dự án của bạn (không dùng ví dụ Animal/Dog).</li><li>Đoạn sau in gì? Vì sao?
+<pre><code>class Notifier { void send(Object o) { System.out.println("object"); }
+                 void send(String s) { System.out.println("string"); } }
+class SmsNotifier extends Notifier {
+    @Override void send(String s) { System.out.println("sms"); } }
+
+Notifier n = new SmsNotifier();
+Object msg = "hi";
+n.send(msg);
+n.send("hi");</code></pre></li>
+<li>Java 8 đã có <code>default</code> method, vậy khi nào vẫn chọn abstract class?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>Dùng bảng trên, nói theo dự án thật: entity có method nghiệp vụ (đóng gói), <code>BaseEntity</code> (kế thừa), nhiều cổng thanh toán cùng interface (đa hình + trừu tượng), Spring inject theo interface.</li>
+<li>In <b><code>object</code></b> rồi <b><code>sms</code></b>. Overload được chọn lúc biên dịch theo <b>kiểu khai báo</b> của tham số: <code>msg</code> khai báo là <code>Object</code> → chọn <code>send(Object)</code>; <code>SmsNotifier</code> không override bản này nên in “object”. <code>"hi"</code> là <code>String</code> → chọn <code>send(String)</code>, lúc chạy object thật là <code>SmsNotifier</code> → bản override → “sms”.</li>
+<li>Khi các class con cần <b>chung trạng thái</b> (field), constructor, hoặc method <code>protected</code>/template method khung cố định (ví dụ <code>AbstractImporter</code> có <code>run()</code> gọi <code>parse()</code>/<code>validate()</code> do con viết). Interface dùng cho hợp đồng, nhiều class không liên quan cùng implement; Spring/DI cũng ưa interface.</li></ol>
+<p class="model">“Overload chọn lúc biên dịch theo kiểu khai báo, override chọn lúc chạy theo object thật. Interface là hợp đồng, implement được nhiều; abstract class khi cần chung trạng thái hoặc khung xử lý. Tôi ưu tiên composition, chỉ kế thừa khi thật sự là quan hệ ‘là một’.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12">JLS 21 §15.12 Method invocation</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html">JLS 21 §9 Interfaces</a> · <a href="https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html">Oracle — Abstract Methods and Classes</a></p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Giải thích 4 tính chất OOP bằng ví dụ trong dự án của bạn (không dùng ví dụ Animal/Dog).</div><div class="a">Dùng bảng trên, nói theo dự án thật: entity có method nghiệp vụ (đóng gói), <code>BaseEntity</code> (kế thừa), nhiều cổng thanh toán cùng interface (đa hình + trừu tượng), Spring inject theo interface.</div></div>
+<div class="qa"><div class="q">Đoạn sau in gì? Vì sao?
+<pre><code>class Notifier { void send(Object o) { System.out.println("object"); }
+                 void send(String s) { System.out.println("string"); } }
+class SmsNotifier extends Notifier {
+    @Override void send(String s) { System.out.println("sms"); } }
+
+Notifier n = new SmsNotifier();
+Object msg = "hi";
+n.send(msg);
+n.send("hi");</code></pre></div><div class="a">In <b><code>object</code></b> rồi <b><code>sms</code></b>. Overload được chọn lúc biên dịch theo <b>kiểu khai báo</b> của tham số: <code>msg</code> khai báo là <code>Object</code> → chọn <code>send(Object)</code>; <code>SmsNotifier</code> không override bản này nên in “object”. <code>"hi"</code> là <code>String</code> → chọn <code>send(String)</code>, lúc chạy object thật là <code>SmsNotifier</code> → bản override → “sms”.</div></div>
+<div class="qa"><div class="q">Java 8 đã có <code>default</code> method, vậy khi nào vẫn chọn abstract class?</div><div class="a">Khi các class con cần <b>chung trạng thái</b> (field), constructor, hoặc method <code>protected</code>/template method khung cố định (ví dụ <code>AbstractImporter</code> có <code>run()</code> gọi <code>parse()</code>/<code>validate()</code> do con viết). Interface dùng cho hợp đồng, nhiều class không liên quan cùng implement; Spring/DI cũng ưa interface.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="memory">
+<h2>2. Heap, Stack và String pool</h2>
+<div class="asked">Câu 13 · Cơ chế · Middle (từ lịch ôn 01–02/12)</div>
+<div class="say"><p>“Stack là của từng thread, giữ biến local và tham chiếu; object nằm trên heap dùng chung, GC dọn. Literal String được dùng chung trong pool nên == có thể true, nhưng new String hay nối lúc chạy tạo object mới — vì vậy luôn so bằng equals.”</p></div>
+<details class="block"><summary>Kiến thức nền</summary><div class="body">
+<div class="tbl"><table><thead><tr><th></th><th>Stack</th><th>Heap</th></tr></thead><tbody>
+<tr><th>Thuộc về</th><td>Mỗi <b>thread</b> một stack riêng</td><td><b>Dùng chung</b> mọi thread</td></tr>
+<tr><th>Chứa</th><td>Frame của method: biến local kiểu nguyên thủy, <b>tham chiếu</b> (địa chỉ) tới object</td><td>Mọi <b>object</b> và mảng (kể cả String pool từ Java 7)</td></tr>
+<tr><th>Giải phóng</th><td>Tự động khi method return</td><td>Garbage Collector dọn object không còn ai tham chiếu</td></tr>
+<tr><th>Lỗi khi đầy</th><td><code>StackOverflowError</code> (đệ quy không dừng)</td><td><code>OutOfMemoryError: Java heap space</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Metaspace</b> (Java 8+, thay PermGen): chứa thông tin class, nằm ngoài heap.</li>
+<li><b>String bất biến</b> (immutable): mọi thao tác “sửa” tạo String mới. Nhờ vậy an toàn chia sẻ giữa thread, cache được <code>hashCode</code> (làm key HashMap), và có thể dùng chung qua <b>String pool</b>.</li>
+<li><b>String pool:</b> các literal <code>"abc"</code> (và hằng số tính được lúc biên dịch) được dùng chung một object. <code>new String("abc")</code> luôn tạo object mới. <code>intern()</code> trả về bản trong pool.</li>
+<li><code>==</code> so <b>tham chiếu</b>, <code>equals()</code> so <b>nội dung</b>. Nối chuỗi trong vòng lặp → dùng <code>StringBuilder</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Câu 13: đề đầy đủ và đáp án (Cơ chế · Middle)</summary><div class="body">
+<p><b>Đề</b></p>
+<pre><code>String a = "hello";
+String b = "hello";
+String c = new String("hello");
+String d = "hel" + "lo";
+String part = "hel";
+String e = part + "lo";
+
+System.out.println(a == b);          // ?
+System.out.println(a == c);          // ?
+System.out.println(a == d);          // ?
+System.out.println(a == e);          // ?
+System.out.println(a == e.intern()); // ?
+System.out.println(a.equals(c));     // ?</code></pre>
+<ol><li>Điền kết quả 6 dòng và giải thích.</li><li>Biến <code>a</code> và object <code>"hello"</code> nằm ở đâu (stack/heap)?</li><li>Vì sao String được thiết kế immutable? Khi nào dùng <code>StringBuilder</code>?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li><code>true, false, true, false, true, true</code>.
+<ul><li><code>a == b</code>: cùng literal → cùng object trong pool.</li>
+<li><code>a == c</code>: <code>new</code> luôn tạo object mới trên heap.</li>
+<li><code>a == d</code>: <code>"hel" + "lo"</code> là <b>hằng số biên dịch</b>, compiler gộp thành <code>"hello"</code> → object trong pool.</li>
+<li><code>a == e</code>: <code>part</code> là biến (không <code>final</code>) → nối lúc chạy, tạo object mới. (Nếu <code>final String part</code> thì lại là hằng → <code>true</code>.)</li>
+<li><code>e.intern()</code> trả bản trong pool → trùng <code>a</code>.</li>
+<li><code>equals</code> so nội dung → <code>true</code>. Trong code thật luôn dùng <code>equals</code>.</li></ul></li>
+<li>Biến <code>a</code> (tham chiếu) nằm trong frame trên <b>stack</b> của thread; object <code>"hello"</code> nằm trong String pool, thuộc <b>heap</b> (từ Java 7).</li>
+<li>Immutable để: chia sẻ an toàn (pool, đa luồng), cache <code>hashCode</code> nên làm key HashMap tốt, an toàn khi truyền làm tham số (đường dẫn, URL, tên class) không bị sửa sau khi kiểm tra. Nối nhiều lần trong vòng lặp → <code>StringBuilder</code> (mỗi <code>+=</code> tạo object mới); <code>StringBuffer</code> có <code>synchronized</code>, hầu như không cần.</li></ol>
+<p class="model">“Stack là của từng thread, giữ biến local và tham chiếu; object nằm trên heap dùng chung, GC dọn. Literal String được dùng chung trong pool nên == có thể true, nhưng new String hay nối lúc chạy tạo object mới — vì vậy luôn so bằng equals.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5">JLS 21 §3.10.5 String literals</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.29">JLS §15.29 Constant expressions</a> · <a href="https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.5">JVMS 21 §2.5 Run-time data areas</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#intern()">String.intern()</a></p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q"><div class="ctx"><pre><code>String a = "hello";
+String b = "hello";
+String c = new String("hello");
+String d = "hel" + "lo";
+String part = "hel";
+String e = part + "lo";
+
+System.out.println(a == b);          // ?
+System.out.println(a == c);          // ?
+System.out.println(a == d);          // ?
+System.out.println(a == e);          // ?
+System.out.println(a == e.intern()); // ?
+System.out.println(a.equals(c));     // ?</code></pre></div>Điền kết quả 6 dòng và giải thích.</div><div class="a"><code>true, false, true, false, true, true</code>.
+<ul><li><code>a == b</code>: cùng literal → cùng object trong pool.</li>
+<li><code>a == c</code>: <code>new</code> luôn tạo object mới trên heap.</li>
+<li><code>a == d</code>: <code>"hel" + "lo"</code> là <b>hằng số biên dịch</b>, compiler gộp thành <code>"hello"</code> → object trong pool.</li>
+<li><code>a == e</code>: <code>part</code> là biến (không <code>final</code>) → nối lúc chạy, tạo object mới. (Nếu <code>final String part</code> thì lại là hằng → <code>true</code>.)</li>
+<li><code>e.intern()</code> trả bản trong pool → trùng <code>a</code>.</li>
+<li><code>equals</code> so nội dung → <code>true</code>. Trong code thật luôn dùng <code>equals</code>.</li></ul></div></div>
+<div class="qa"><div class="q"><div class="ctx"><pre><code>String a = "hello";
+String b = "hello";
+String c = new String("hello");
+String d = "hel" + "lo";
+String part = "hel";
+String e = part + "lo";
+
+System.out.println(a == b);          // ?
+System.out.println(a == c);          // ?
+System.out.println(a == d);          // ?
+System.out.println(a == e);          // ?
+System.out.println(a == e.intern()); // ?
+System.out.println(a.equals(c));     // ?</code></pre></div>Biến <code>a</code> và object <code>"hello"</code> nằm ở đâu (stack/heap)?</div><div class="a">Biến <code>a</code> (tham chiếu) nằm trong frame trên <b>stack</b> của thread; object <code>"hello"</code> nằm trong String pool, thuộc <b>heap</b> (từ Java 7).</div></div>
+<div class="qa"><div class="q"><div class="ctx"><pre><code>String a = "hello";
+String b = "hello";
+String c = new String("hello");
+String d = "hel" + "lo";
+String part = "hel";
+String e = part + "lo";
+
+System.out.println(a == b);          // ?
+System.out.println(a == c);          // ?
+System.out.println(a == d);          // ?
+System.out.println(a == e);          // ?
+System.out.println(a == e.intern()); // ?
+System.out.println(a.equals(c));     // ?</code></pre></div>Vì sao String được thiết kế immutable? Khi nào dùng <code>StringBuilder</code>?</div><div class="a">Immutable để: chia sẻ an toàn (pool, đa luồng), cache <code>hashCode</code> nên làm key HashMap tốt, an toàn khi truyền làm tham số (đường dẫn, URL, tên class) không bị sửa sau khi kiểm tra. Nối nhiều lần trong vòng lặp → <code>StringBuilder</code> (mỗi <code>+=</code> tạo object mới); <code>StringBuffer</code> có <code>synchronized</code>, hầu như không cần.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="pass">
+<h2>3. Java truyền tham trị hay tham chiếu?</h2>
+<div class="asked">Câu 14 · Cơ chế · Middle (từ lịch ôn 01–02/12)</div>
+<div class="say"><p>“Java luôn pass-by-value; với object thì giá trị được copy là tham chiếu. Nên sửa field qua tham số thì caller thấy, còn gán tham số sang object mới thì không. Wrapper như Integer phải so bằng equals vì cache chỉ có từ −128 đến 127.”</p></div>
+<details class="block"><summary>Kiến thức nền</summary><div class="body">
+<ul>
+<li>Java <b>luôn truyền tham trị</b> (pass-by-value). Với object, giá trị được sao chép là <b>tham chiếu</b> (địa chỉ) → method nhận một bản sao địa chỉ, cùng trỏ tới object cũ.</li>
+<li>Vì vậy: <b>sửa nội dung</b> object qua tham số → caller thấy. <b>Gán tham số sang object mới</b> → caller không thấy (chỉ bản sao địa chỉ bị đổi).</li>
+<li><b>Bẫy Integer cache:</b> autoboxing <code>Integer</code> trong khoảng −128…127 dùng lại object có sẵn → <code>==</code> có thể <code>true</code>; ngoài khoảng → object mới → <code>false</code>. Luôn so wrapper bằng <code>equals</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Câu 14: đề đầy đủ và đáp án (Cơ chế · Middle)</summary><div class="body">
+<p><b>Đề</b></p>
+<pre><code>static void change(User u, int count) {
+    u.setName("B");
+    u = new User("C");
+    count++;
+}
+
+User user = new User("A");
+int count = 1;
+change(user, count);
+System.out.println(user.getName() + " " + count);   // ?
+
+Integer x = 127, y = 127;
+Integer p = 128, q = 128;
+System.out.println(x == y);   // ?
+System.out.println(p == q);   // ?</code></pre>
+<ol><li>Dự đoán kết quả và giải thích bằng hình ảnh stack/heap.</li><li>Viết hàm <code>swap(User a, User b)</code> để đổi hai biến của caller được không?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>In <code>B 1</code>, rồi <code>true</code>, <code>false</code>.
+<ul><li><code>u</code> là bản sao địa chỉ của <code>user</code> → <code>setName("B")</code> sửa đúng object của caller. <code>u = new User("C")</code> chỉ đổi bản sao → caller vẫn trỏ object cũ (tên “B”).</li>
+<li><code>count</code> là int → sao chép giá trị, <code>count++</code> trong method không ảnh hưởng caller.</li>
+<li>127 nằm trong Integer cache → cùng object; 128 ngoài cache (mặc định) → hai object khác nhau.</li></ul></li>
+<li><b>Không</b>: method chỉ có bản sao địa chỉ, đổi chúng không đổi biến của caller. Muốn “trả nhiều giá trị” thì trả về object/record, hoặc đổi nội dung bên trong object.</li></ol>
+<p class="model">“Java luôn pass-by-value; với object thì giá trị được copy là tham chiếu. Nên sửa field qua tham số thì caller thấy, còn gán tham số sang object mới thì không. Wrapper như Integer phải so bằng equals vì cache chỉ có từ −128 đến 127.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.1">JLS 21 §8.4.1 Formal parameters</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7">JLS §5.1.7 Boxing conversion</a></p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q"><div class="ctx"><pre><code>static void change(User u, int count) {
+    u.setName("B");
+    u = new User("C");
+    count++;
+}
+
+User user = new User("A");
+int count = 1;
+change(user, count);
+System.out.println(user.getName() + " " + count);   // ?
+
+Integer x = 127, y = 127;
+Integer p = 128, q = 128;
+System.out.println(x == y);   // ?
+System.out.println(p == q);   // ?</code></pre></div>Dự đoán kết quả và giải thích bằng hình ảnh stack/heap.</div><div class="a">In <code>B 1</code>, rồi <code>true</code>, <code>false</code>.
+<ul><li><code>u</code> là bản sao địa chỉ của <code>user</code> → <code>setName("B")</code> sửa đúng object của caller. <code>u = new User("C")</code> chỉ đổi bản sao → caller vẫn trỏ object cũ (tên “B”).</li>
+<li><code>count</code> là int → sao chép giá trị, <code>count++</code> trong method không ảnh hưởng caller.</li>
+<li>127 nằm trong Integer cache → cùng object; 128 ngoài cache (mặc định) → hai object khác nhau.</li></ul></div></div>
+<div class="qa"><div class="q"><div class="ctx"><pre><code>static void change(User u, int count) {
+    u.setName("B");
+    u = new User("C");
+    count++;
+}
+
+User user = new User("A");
+int count = 1;
+change(user, count);
+System.out.println(user.getName() + " " + count);   // ?
+
+Integer x = 127, y = 127;
+Integer p = 128, q = 128;
+System.out.println(x == y);   // ?
+System.out.println(p == q);   // ?</code></pre></div>Viết hàm <code>swap(User a, User b)</code> để đổi hai biến của caller được không?</div><div class="a"><b>Không</b>: method chỉ có bản sao địa chỉ, đổi chúng không đổi biến của caller. Muốn “trả nhiều giá trị” thì trả về object/record, hoặc đổi nội dung bên trong object.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="collection">
+<h2>4. Java Collection: List và Set</h2>
+<div class="asked">Họ hỏi: "List và Set hoạt động thế nào, cấu trúc ra sao?"</div>
+
+<div class="say">
+<p>"Collection framework có ba nhánh chính kế thừa interface Collection là <b>List, Set, Queue</b>; còn Map là nhánh riêng.</p>
+<p><b>List</b> là tập có thứ tự, cho phép trùng, truy cập theo chỉ số.</p>
+<ul>
+<li><b>ArrayList</b> bên trong là một <b>mảng Object</b>. <code>get(i)</code> là O(1), thêm vào cuối O(1) khấu hao. Khi mảng đầy thì tăng lên khoảng 1.5 lần và copy sang mảng mới. Chèn hoặc xóa ở giữa là O(n) vì phải dịch các phần tử phía sau.</li>
+<li><b>LinkedList</b> là <b>danh sách liên kết đôi</b>: <code>get(i)</code> là O(n) vì phải đi từng node, chèn hoặc xóa là O(1) khi đã đứng ở node đó, nhưng mỗi node tốn thêm hai con trỏ. Nên thực tế em gần như luôn dùng ArrayList, cần queue hay stack thì dùng ArrayDeque.</li>
+</ul>
+<p><b>Set</b> là tập không trùng.</p>
+<ul>
+<li><b>HashSet bên trong chính là một HashMap</b>: phần tử là key, value là một object hằng dùng chung. Vì vậy kiểm tra trùng dựa vào <b>hashCode rồi equals</b>, thao tác trung bình O(1), không đảm bảo thứ tự.</li>
+<li><b>LinkedHashSet</b> giữ thứ tự chèn nhờ thêm một danh sách liên kết đôi.</li>
+<li><b>TreeSet</b> dựa trên <b>TreeMap</b>, là cây đỏ–đen: phần tử luôn được sắp xếp, thao tác O(log n), và nó coi hai phần tử là trùng khi <b>compareTo bằng 0</b> chứ không dùng equals.</li>
+</ul>
+<p>Lưu ý quan trọng: object đưa vào HashSet phải override <b>cả equals và hashCode</b>, và không được sửa các field tham gia tính hashCode sau khi đã add, nếu không sẽ không tìm hay xóa được nữa. Cả ArrayList và HashSet đều không thread-safe, và xóa phần tử trong vòng for-each sẽ bị ConcurrentModificationException, phải dùng <code>iterator.remove()</code> hoặc <code>removeIf</code>."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> List/Set/Queue ⊂ Collection, Map riêng · ArrayList = mảng, grow ×1.5, giữa O(n) · LinkedList = liên kết đôi, get O(n) · HashSet = HashMap (PRESENT) · hashCode → equals · LinkedHashSet = thứ tự chèn · TreeSet = cây đỏ–đen, compareTo · equals + hashCode · fail-fast</div>
+
+<h3>Sơ đồ phân cấp</h3>
+<details class="block" open><summary>Cây interface và class</summary><div class="body">
+<pre><code>Iterable
+ └─ Collection
+     ├─ List ─────────── ArrayList · LinkedList · Vector ─ Stack (cũ) · CopyOnWriteArrayList
+     ├─ Set ──────────── HashSet ─ LinkedHashSet · EnumSet · CopyOnWriteArraySet
+     │   └─ SortedSet ─ NavigableSet ─ TreeSet · ConcurrentSkipListSet
+     └─ Queue ────────── PriorityQueue · ConcurrentLinkedQueue · BlockingQueue…
+         └─ Deque ────── ArrayDeque · LinkedList
+
+Map (không kế thừa Collection)
+ ├─ HashMap ─ LinkedHashMap
+ ├─ SortedMap ─ NavigableMap ─ TreeMap
+ ├─ Hashtable (cũ) · ConcurrentHashMap</code></pre>
+<p>Java 21 (JEP 431) thêm <code>SequencedCollection</code>/<code>SequencedSet</code> với các method <code>getFirst()</code>, <code>getLast()</code>, <code>reversed()</code> cho List, Deque, LinkedHashSet, TreeSet.</p>
+</div></details>
+
+<h3>List</h3>
+<details class="block"><summary>ArrayList bên trong</summary><div class="body">
+<ul>
+<li>Field chính: <code>Object[] elementData</code> và <code>int size</code>.</li>
+<li><code>new ArrayList&lt;&gt;()</code> ban đầu dùng một mảng rỗng chung; lần <code>add</code> đầu tiên mới cấp mảng <b>10 phần tử</b>.</li>
+<li>Khi đầy: <code>newCapacity = oldCapacity + (oldCapacity &gt;&gt; 1)</code> (≈ ×1.5) rồi <code>Arrays.copyOf</code>. Biết trước số lượng thì nên <code>new ArrayList&lt;&gt;(n)</code> để tránh copy nhiều lần.</li>
+<li><code>add(index, e)</code> / <code>remove(index)</code>: dịch phần tử bằng <code>System.arraycopy</code> → O(n), nhưng copy một khối bộ nhớ liền nên vẫn nhanh.</li>
+<li>Cài đặt interface đánh dấu <code>RandomAccess</code> (truy cập theo chỉ số nhanh).</li>
+</ul>
+<div class="warn"><code>List&lt;Integer&gt; list = [10, 20, 30]; list.remove(1)</code> xóa phần tử <b>ở vị trí 1</b> (là 20), vì gọi vào <code>remove(int index)</code>. Muốn xóa giá trị 1 thì viết <code>list.remove(Integer.valueOf(1))</code>.</div>
+</div></details>
+
+<details class="block"><summary>LinkedList bên trong</summary><div class="body">
+<ul>
+<li>Mỗi <code>Node</code> có <code>item</code>, <code>next</code>, <code>prev</code>; list giữ tham chiếu <code>first</code>, <code>last</code>, <code>size</code>.</li>
+<li><code>get(i)</code>: đi từ đầu nếu <code>i &lt; size/2</code>, ngược lại đi từ cuối → vẫn O(n).</li>
+<li>Thêm hoặc xóa ở đầu, cuối: O(1). Ở giữa: O(n) để <b>đi tới</b> node đó, rồi O(1) để nối lại.</li>
+<li>Cài đặt cả <code>List</code> và <code>Deque</code>.</li>
+<li>Nhược điểm: mỗi phần tử là một object riêng có 2 con trỏ, nằm rải rác trong bộ nhớ nên không tận dụng được cache CPU. Trên thực tế ArrayList thường nhanh hơn ngay cả khi chèn ở giữa với n vừa phải.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Vector, Stack, CopyOnWriteArrayList, các List không sửa được</summary><div class="body">
+<ul>
+<li><code>Vector</code>: mọi method đều <code>synchronized</code>, đầy thì tăng ×2. Đây là lớp cũ. <code>Stack extends Vector</code> nên lộ cả các method của Vector (chèn hay xóa ở giữa được), phá vỡ tính LIFO → dùng <code>ArrayDeque</code> (<code>push</code>/<code>pop</code>).</li>
+<li><code>CopyOnWriteArrayList</code>: mỗi lần ghi tạo một bản copy của mảng; đọc không cần khóa. Hợp khi đọc rất nhiều, ghi rất ít.</li>
+<li><code>List.of(...)</code> (Java 9): không sửa được, <b>không cho phần tử null</b>.</li>
+<li><code>Arrays.asList(arr)</code>: kích thước cố định, dùng chung mảng gốc. <code>set</code> được, nhưng <code>add</code>/<code>remove</code> ném <code>UnsupportedOperationException</code>.</li>
+<li><code>Collections.unmodifiableList(list)</code>: chỉ là một "lớp nhìn" chặn sửa; list gốc đổi thì nó đổi theo.</li>
+<li><code>stream().toList()</code> (Java 16): không sửa được, nhưng cho phép null.</li>
+</ul>
+</div></details>
+
+<h3>Set</h3>
+<details class="block"><summary>HashSet bên trong = HashMap</summary><div class="body">
+<pre><code>// Rút gọn từ mã nguồn JDK
+public class HashSet&lt;E&gt; {
+    private transient HashMap&lt;E, Object&gt; map;
+    private static final Object PRESENT = new Object();
+    public boolean add(E e) { return map.put(e, PRESENT) == null; }   // null = trước đó chưa có
+    public boolean contains(Object o) { return map.containsKey(o); }
+}</code></pre>
+<p><b>HashMap hoạt động thế nào</b> (cũng là cách HashSet hoạt động):</p>
+<ol>
+<li>Tính <code>hash = h ^ (h &gt;&gt;&gt; 16)</code> với <code>h = key.hashCode()</code> (trộn bit cao xuống bit thấp).</li>
+<li>Vị trí bucket = <code>(n - 1) &amp; hash</code>, với n (số bucket) luôn là lũy thừa của 2.</li>
+<li>Bucket trống thì đặt vào. Đã có phần tử thì duyệt các phần tử trong bucket, so <b>hash rồi <code>equals</code></b>: trùng thì ghi đè value (với HashSet là không thêm), không trùng thì nối vào cuối.</li>
+<li>Một bucket có <b>≥ 8 phần tử và tổng số bucket ≥ 64</b> → đổi danh sách thành <b>cây đỏ–đen</b> (tìm O(log n) thay vì O(n)). Nếu số bucket &lt; 64 thì resize thay vì đổi sang cây. Còn ≤ 6 phần tử thì đổi lại thành danh sách.</li>
+<li><code>size &gt; capacity × 0.75</code> (load factor) → <b>resize gấp đôi</b> và chia lại phần tử. Mỗi phần tử hoặc giữ nguyên vị trí, hoặc dời thêm đúng <code>oldCap</code>.</li>
+</ol>
+<ul>
+<li>Cho phép <b>một</b> phần tử null (hash của null là 0). Không đảm bảo thứ tự duyệt. Không thread-safe.</li>
+<li>Set thread-safe: <code>ConcurrentHashMap.newKeySet()</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>LinkedHashSet, TreeSet, EnumSet</summary><div class="body">
+<ul>
+<li><b>LinkedHashSet</b>: bên trong là <code>LinkedHashMap</code>. Như HashSet, cộng thêm danh sách liên kết đôi nối các phần tử theo <b>thứ tự chèn</b>, nên duyệt ra đúng thứ tự đã thêm. Tốn thêm chút bộ nhớ.</li>
+<li><b>TreeSet</b>: bên trong là <code>TreeMap</code>, cây đỏ–đen tự cân bằng. Thêm, xóa, tìm O(log n). Phần tử phải <code>Comparable</code> hoặc truyền <code>Comparator</code>. Có các method theo thứ tự và khoảng: <code>first</code>, <code>last</code>, <code>floor</code>, <code>ceiling</code>, <code>headSet</code>, <code>tailSet</code>, <code>subSet</code>.
+  <div class="warn">TreeSet coi hai phần tử là trùng khi <b><code>compareTo</code>/<code>compare</code> trả về 0</b>, không dùng equals. Comparator chỉ so theo <code>name</code> thì hai member trùng tên sẽ bị coi là một, phần tử sau "biến mất". Với thứ tự tự nhiên, thêm null sẽ ném NullPointerException.</div></li>
+<li><b>EnumSet</b>: lưu bằng dãy bit, cực nhanh và gọn, dùng cho tập các giá trị enum.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Hợp đồng equals / hashCode, và key bị sửa sau khi add</summary><div class="body">
+<ul>
+<li>Hai object <code>equals</code> nhau thì <b>bắt buộc</b> có cùng <code>hashCode</code>. Ngược lại không cần (cùng hash vẫn có thể khác nhau, gọi là va chạm).</li>
+<li>Override equals mà không override hashCode → hai object "bằng nhau" có hash khác nhau, rơi vào hai bucket khác nhau → HashSet chứa <b>cả hai</b>, coi như không lọc trùng.</li>
+<li>Sửa field tham gia hashCode <b>sau khi đã add</b> → phần tử nằm ở bucket ứng với hash cũ → <code>contains</code> và <code>remove</code> không tìm thấy nữa (rò rỉ). Phần tử của Set hoặc key của Map nên là bất biến (String, record).</li>
+<li>Với JPA entity: không dùng id tự sinh trong hashCode khi entity chưa lưu (lúc đó id là null), vì sau khi lưu id đổi → hashCode đổi.</li>
+</ul>
+<pre><code>record MemberKey(String email, int tenantId) {}   // record tự sinh equals/hashCode theo các field</code></pre>
+</div></details>
+
+<h3>So sánh và cách chọn</h3>
+<details class="block"><summary>Bảng độ phức tạp</summary><div class="body">
+<table>
+<tr><th></th><th>get(i)</th><th>add cuối</th><th>chèn/xóa giữa</th><th>contains</th><th>Thứ tự</th><th>null</th></tr>
+<tr><td>ArrayList</td><td>O(1)</td><td>O(1)*</td><td>O(n)</td><td>O(n)</td><td>Thứ tự chèn</td><td>Có</td></tr>
+<tr><td>LinkedList</td><td>O(n)</td><td>O(1)</td><td>O(n) để tìm + O(1) để nối</td><td>O(n)</td><td>Thứ tự chèn</td><td>Có</td></tr>
+<tr><td>HashSet</td><td>—</td><td>O(1) TB</td><td>—</td><td>O(1) TB</td><td>Không</td><td>Một null</td></tr>
+<tr><td>LinkedHashSet</td><td>—</td><td>O(1) TB</td><td>—</td><td>O(1) TB</td><td>Thứ tự chèn</td><td>Một null</td></tr>
+<tr><td>TreeSet</td><td>—</td><td>O(log n)</td><td>—</td><td>O(log n)</td><td>Đã sắp xếp</td><td>Không (thứ tự tự nhiên)</td></tr>
+</table>
+<p>* khấu hao (thỉnh thoảng phải grow). TB = trung bình; trường hợp xấu nhất của bucket là O(log n) nhờ đổi sang cây.</p>
+<p><b>Chọn:</b> cần thứ tự hoặc truy cập theo chỉ số → ArrayList · không trùng, tìm nhanh → HashSet · không trùng và giữ thứ tự chèn → LinkedHashSet · cần sắp xếp hoặc tìm theo khoảng → TreeSet · queue hoặc stack → ArrayDeque.</p>
+</div></details>
+
+<details class="block"><summary>Duyệt và xóa: fail-fast, ConcurrentModificationException</summary><div class="body">
+<pre><code>for (String s : list) { if (s.isBlank()) list.remove(s); }   // ❌ ConcurrentModificationException
+
+Iterator&lt;String&gt; it = list.iterator();
+while (it.hasNext()) { if (it.next().isBlank()) it.remove(); }  // ✅
+list.removeIf(String::isBlank);                                  // ✅ gọn nhất</code></pre>
+<ul>
+<li>Collection đếm số lần bị sửa cấu trúc trong <code>modCount</code>; iterator so với giá trị nó đã ghi nhớ, lệch thì ném lỗi. Đây là cơ chế <b>fail-fast</b>, chỉ là "cố gắng phát hiện", không đảm bảo bắt được mọi trường hợp đa luồng.</li>
+<li>Collection trong gói concurrent có iterator <b>weakly consistent</b>, không ném lỗi này.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">ArrayList tăng kích thước thế nào? Dung lượng mặc định?</div><div class="a">Lần add đầu tiên cấp mảng 10 phần tử. Đầy thì dung lượng mới = cũ + cũ/2 (≈ ×1.5), rồi copy sang mảng mới. Biết trước kích thước thì truyền capacity vào constructor.</div></div>
+<div class="qa"><div class="q">ArrayList và LinkedList: khi nào chọn cái nào?</div><div class="a">Gần như luôn ArrayList: truy cập O(1), dữ liệu nằm liền nhau nên tận dụng cache CPU, tốn ít bộ nhớ. LinkedList chỉ có lợi khi chèn hoặc xóa liên tục qua iterator đang đứng sẵn ở vị trí đó. Cần queue hay stack thì dùng ArrayDeque.</div></div>
+<div class="qa"><div class="q">HashSet kiểm tra phần tử trùng thế nào?</div><div class="a">HashSet là HashMap với phần tử làm key. Tính hashCode → tìm bucket → so hash rồi so <code>equals</code> với các phần tử trong bucket đó. Khớp thì <code>add</code> trả về false.</div></div>
+<div class="qa"><div class="q">Override equals mà không override hashCode, đưa vào HashSet thì sao?</div><div class="a">Hai object bằng nhau theo equals nhưng hash khác nhau, nên rơi vào hai bucket khác nhau và không bao giờ được so với nhau. Set chứa cả hai, mất tác dụng lọc trùng.</div></div>
+<div class="qa"><div class="q">TreeSet xác định phần tử trùng bằng gì? Có bẫy gì?</div><div class="a">Bằng <code>compareTo</code>/<code>compare</code> trả về 0, không dùng equals. Comparator so thiếu field thì phần tử khác nhau vẫn bị coi là trùng và bị bỏ. Với thứ tự tự nhiên thì không thêm được null.</div></div>
+<div class="qa"><div class="q">HashSet, LinkedHashSet, TreeSet khác nhau ở đâu?</div><div class="a">HashSet: HashMap, O(1), không thứ tự. LinkedHashSet: LinkedHashMap, O(1), giữ thứ tự chèn. TreeSet: TreeMap (cây đỏ–đen), O(log n), luôn sắp xếp, có các thao tác theo khoảng.</div></div>
+<div class="qa"><div class="q">Bucket của HashMap đổi sang cây khi nào?</div><div class="a">Khi một bucket có ≥ 8 phần tử VÀ tổng số bucket ≥ 64. Nếu số bucket &lt; 64 thì resize thay vì đổi sang cây. Giảm xuống ≤ 6 phần tử thì đổi lại thành danh sách.</div></div>
+<div class="qa"><div class="q">Xóa phần tử trong vòng for-each bị lỗi gì? Sửa thế nào?</div><div class="a"><code>ConcurrentModificationException</code> (modCount thay đổi giữa chừng). Dùng <code>iterator.remove()</code> hoặc <code>removeIf</code>.</div></div>
+<div class="qa"><div class="q"><code>List.of</code> khác <code>Arrays.asList</code> thế nào?</div><div class="a"><code>List.of</code>: không sửa được gì, không cho null. <code>Arrays.asList</code>: kích thước cố định, dùng chung mảng gốc, <code>set</code> được, còn add/remove ném UnsupportedOperationException, và cho null.</div></div>
+<div class="qa"><div class="q">Lọc trùng 100k mã member trong một List, cách nào nhanh?</div><div class="a">Đưa vào <code>HashSet</code> (hoặc <code>LinkedHashSet</code> nếu cần giữ thứ tự) → O(n). Đừng dùng <code>list.contains</code> trong vòng lặp → O(n²).</div></div>
+<div class="qa"><div class="q">Sửa field của một object sau khi đã add vào HashSet thì sao?</div><div class="a">Nếu field đó tham gia tính hashCode: object vẫn nằm ở bucket ứng với hash cũ, nên <code>contains</code>/<code>remove</code> tìm ở bucket mới và không thấy → rò rỉ. Phần tử của Set nên là bất biến.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="stackqueue">
+<h2>5. DSA: Stack và Queue</h2>
+<div class="asked">Câu 15 · Khái niệm + Code · Middle (từ lịch ôn 01–02/12)</div>
+
+<details class="block"><summary>Kiến thức nền</summary><div class="body">
+<div class="tbl"><table><thead><tr><th></th><th>Stack</th><th>Queue</th></tr></thead><tbody>
+<tr><th>Thứ tự</th><td><b>LIFO</b> — vào sau ra trước</td><td><b>FIFO</b> — vào trước ra trước</td></tr>
+<tr><th>Thao tác</th><td><code>push</code>, <code>pop</code>, <code>peek</code> — O(1)</td><td><code>offer</code>, <code>poll</code>, <code>peek</code> — O(1)</td></tr>
+<tr><th>Dùng khi</th><td>Undo, kiểm tra ngoặc, call stack, DFS</td><td>Xử lý theo lượt, BFS, hàng đợi job</td></tr>
+<tr><th>Java nên dùng</th><td colspan="2"><code>Deque&lt;T&gt; d = new ArrayDeque&lt;&gt;()</code> cho cả hai. <b>Không</b> dùng class <code>Stack</code> cũ (kế thừa <code>Vector</code>, mọi method <code>synchronized</code>); Javadoc khuyên dùng <code>Deque</code>.</td></tr>
+</tbody></table></div>
+<ul>
+<li><code>offer/poll/peek</code> trả <code>false</code>/<code>null</code> khi lỗi; <code>add/remove/element</code> ném exception. <code>ArrayDeque</code> không cho phần tử <code>null</code>.</li>
+<li>Đa luồng (producer/consumer): <code>BlockingQueue</code> (<code>ArrayBlockingQueue</code>, <code>LinkedBlockingQueue</code>) — <code>put</code>/<code>take</code> tự chờ.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Câu 15: đề đầy đủ và đáp án (Khái niệm + Code · Middle)</summary><div class="body">
+<p><b>Đề</b></p>
+<ol><li>Viết hàm kiểm tra chuỗi ngoặc hợp lệ: <code>"({[]})"</code> → true, <code>"(]"</code> → false, <code>"(("</code> → false. Độ phức tạp?</li><li>Vì sao không nên dùng <code>java.util.Stack</code>? Dùng gì thay?</li><li>(Hay gặp) BFS duyệt cây/đồ thị theo tầng dùng cấu trúc nào, vì sao?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>Gặp ngoặc mở thì push ngoặc đóng tương ứng; gặp ngoặc đóng thì pop và so. Cuối cùng stack phải rỗng. Thời gian O(n), bộ nhớ O(n).</li>
+<li><code>Stack</code> kế thừa <code>Vector</code>: mọi method đồng bộ (chậm không cần thiết), lại lộ các method của <code>Vector</code> như <code>get(i)</code>, <code>add(i, x)</code> phá nguyên tắc LIFO. Dùng <code>ArrayDeque</code> qua interface <code>Deque</code>.</li>
+<li><b>Queue</b>: lấy ra theo thứ tự đưa vào → xử lý hết tầng 1 rồi mới tới tầng 2. Đánh dấu “đã thăm” <b>ngay khi đưa vào queue</b> để một đỉnh không vào queue nhiều lần.</li></ol>
+
+<p class="src">Nguồn: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html">Java 21 — Deque</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Stack.html">Java 21 — Stack</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html">ArrayDeque</a></p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Viết hàm kiểm tra chuỗi ngoặc hợp lệ: <code>"({[]})"</code> → true, <code>"(]"</code> → false, <code>"(("</code> → false. Độ phức tạp?</div><div class="a">Gặp ngoặc mở thì push ngoặc đóng tương ứng; gặp ngoặc đóng thì pop và so. Cuối cùng stack phải rỗng. Thời gian O(n), bộ nhớ O(n).</div></div>
+<div class="qa"><div class="q">Vì sao không nên dùng <code>java.util.Stack</code>? Dùng gì thay?</div><div class="a"><code>Stack</code> kế thừa <code>Vector</code>: mọi method đồng bộ (chậm không cần thiết), lại lộ các method của <code>Vector</code> như <code>get(i)</code>, <code>add(i, x)</code> phá nguyên tắc LIFO. Dùng <code>ArrayDeque</code> qua interface <code>Deque</code>.</div></div>
+<div class="qa"><div class="q">(Hay gặp) BFS duyệt cây/đồ thị theo tầng dùng cấu trúc nào, vì sao?</div><div class="a"><b>Queue</b>: lấy ra theo thứ tự đưa vào → xử lý hết tầng 1 rồi mới tới tầng 2. Đánh dấu “đã thăm” <b>ngay khi đưa vào queue</b> để một đỉnh không vào queue nhiều lần.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="linked">
+<h2>6. DSA: Linked list, ArrayList và LinkedList</h2>
+<div class="asked">Câu 16 · Khái niệm + Code · Middle (từ lịch ôn 01–02/12)</div>
+<div class="say"><p>“Tôi mặc định dùng ArrayList vì get O(1) và bộ nhớ liền nhau; LinkedList chèn giữa chỉ O(1) khi đã có sẵn vị trí, còn theo index vẫn O(n). Đảo list dùng ba con trỏ prev/curr/next, O(n) và O(1) bộ nhớ; tìm giữa và phát hiện vòng dùng hai con trỏ chậm/nhanh.”</p></div>
+<details class="block"><summary>Kiến thức nền</summary><div class="body">
+<ul>
+<li><b>Linked list:</b> mỗi node giữ giá trị + con trỏ <code>next</code> (doubly: thêm <code>prev</code>). Không nằm liền nhau trong bộ nhớ.</li>
+<li><b>Mẹo hay dùng:</b> giữ <code>prev/curr/next</code> khi đổi con trỏ; hai con trỏ <b>chậm/nhanh</b> (slow đi 1, fast đi 2) để tìm giữa hoặc phát hiện vòng; node giả <code>dummy</code> để khỏi xử lý riêng head.</li>
+</ul>
+<div class="tbl"><table><thead><tr><th>Thao tác</th><th><code>ArrayList</code> (mảng động)</th><th><code>LinkedList</code> (danh sách liên kết đôi)</th></tr></thead><tbody>
+<tr><td><code>get(i)</code></td><td><b>O(1)</b></td><td>O(n) — phải đi từ đầu/cuối</td></tr>
+<tr><td>Thêm cuối</td><td>O(1) trung bình (thỉnh thoảng mở rộng mảng)</td><td>O(1)</td></tr>
+<tr><td>Thêm/xóa ở giữa theo index</td><td>O(n) — dịch phần tử</td><td>O(n) — phải đi tới vị trí trước</td></tr>
+<tr><td>Thêm/xóa đầu</td><td>O(n)</td><td><b>O(1)</b></td></tr>
+<tr><td>Bộ nhớ</td><td>Gọn, liền nhau, tận dụng CPU cache</td><td>Mỗi phần tử thêm 1 node + 2 con trỏ</td></tr>
+</tbody></table></div>
+</div></details>
+
+<details class="block"><summary>Câu 16: đề đầy đủ và đáp án (Khái niệm + Code · Middle)</summary><div class="body">
+<p><b>Đề</b></p>
+<ol><li>Trong thực tế bạn chọn <code>ArrayList</code> hay <code>LinkedList</code>? “LinkedList chèn giữa O(1)” đúng không?</li><li>Viết hàm đảo ngược singly linked list. Độ phức tạp?</li><li>Làm sao tìm node giữa và phát hiện list có vòng (cycle) mà không dùng thêm bộ nhớ?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li>Gần như luôn <b><code>ArrayList</code></b>: truy cập theo index O(1), bộ nhớ gọn, duyệt nhanh nhờ CPU cache. Cần thêm/lấy hai đầu → <code>ArrayDeque</code>. “Chèn giữa O(1)” chỉ đúng khi <b>đã đứng sẵn</b> ở node đó (ví dụ qua <code>ListIterator</code>); chèn theo index vẫn phải đi O(n) để tới vị trí.</li>
+<li><pre><code>static Node reverse(Node head) {
+    Node prev = null, curr = head;
+    while (curr != null) {
+        Node next = curr.next;  // giữ phần còn lại trước khi đổi con trỏ
+        curr.next = prev;
+        prev = curr;
+        curr = next;
+    }
+    return prev;  // head mới
+}</code></pre>Thời gian O(n), bộ nhớ thêm O(1). Danh sách rỗng → <code>null</code>.</li>
+<li>Hai con trỏ: <code>slow</code> đi 1 bước, <code>fast</code> đi 2 bước.
+<pre><code>static Node middle(Node head) {
+    Node slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) { slow = slow.next; fast = fast.next.next; }
+    return slow;            // 1..5 -&gt; 3; 1..4 -&gt; 3
+}
+static boolean hasCycle(Node head) {   // Floyd
+    Node slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) {
+        slow = slow.next; fast = fast.next.next;
+        if (slow == fast) return true;  // so tham chiếu
+    }
+    return false;
+}</code></pre>Khi fast tới cuối thì slow ở giữa. Có vòng thì fast sẽ đuổi kịp slow bên trong vòng; không có thì fast gặp <code>null</code>. O(n) thời gian, O(1) bộ nhớ.</li></ol>
+<p class="model">“Tôi mặc định dùng ArrayList vì get O(1) và bộ nhớ liền nhau; LinkedList chèn giữa chỉ O(1) khi đã có sẵn vị trí, còn theo index vẫn O(n). Đảo list dùng ba con trỏ prev/curr/next, O(n) và O(1) bộ nhớ; tìm giữa và phát hiện vòng dùng hai con trỏ chậm/nhanh.”</p>
+<p class="src">Nguồn: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html">Java 21 — ArrayList</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html">Java 21 — LinkedList</a> · code đã chạy thử: <code>content-drafts/probes/LinkedListTasks.java</code></p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Trong thực tế bạn chọn <code>ArrayList</code> hay <code>LinkedList</code>? “LinkedList chèn giữa O(1)” đúng không?</div><div class="a">Gần như luôn <b><code>ArrayList</code></b>: truy cập theo index O(1), bộ nhớ gọn, duyệt nhanh nhờ CPU cache. Cần thêm/lấy hai đầu → <code>ArrayDeque</code>. “Chèn giữa O(1)” chỉ đúng khi <b>đã đứng sẵn</b> ở node đó (ví dụ qua <code>ListIterator</code>); chèn theo index vẫn phải đi O(n) để tới vị trí.</div></div>
+<div class="qa"><div class="q">Viết hàm đảo ngược singly linked list. Độ phức tạp?</div><div class="a"><pre><code>static Node reverse(Node head) {
+    Node prev = null, curr = head;
+    while (curr != null) {
+        Node next = curr.next;  // giữ phần còn lại trước khi đổi con trỏ
+        curr.next = prev;
+        prev = curr;
+        curr = next;
+    }
+    return prev;  // head mới
+}</code></pre>Thời gian O(n), bộ nhớ thêm O(1). Danh sách rỗng → <code>null</code>.</div></div>
+<div class="qa"><div class="q">Làm sao tìm node giữa và phát hiện list có vòng (cycle) mà không dùng thêm bộ nhớ?</div><div class="a">Hai con trỏ: <code>slow</code> đi 1 bước, <code>fast</code> đi 2 bước.
+<pre><code>static Node middle(Node head) {
+    Node slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) { slow = slow.next; fast = fast.next.next; }
+    return slow;            // 1..5 -&gt; 3; 1..4 -&gt; 3
+}
+static boolean hasCycle(Node head) {   // Floyd
+    Node slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) {
+        slow = slow.next; fast = fast.next.next;
+        if (slow == fast) return true;  // so tham chiếu
+    }
+    return false;
+}</code></pre>Khi fast tới cuối thì slow ở giữa. Có vòng thì fast sẽ đuổi kịp slow bên trong vòng; không có thì fast gặp <code>null</code>. O(n) thời gian, O(1) bộ nhớ.</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn Spring core Java Middle: bean, lifecycle, proxy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-store="on-tap-spring">
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn Spring core (Java Middle)</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: postconstruct, scope, cglib…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#plan">🗓️ Cách học trang này</a>
+  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-java-core/index.html" style="padding:0;display:inline">Java Core</a> · <a href="../on-tap-concurrency/index.html" style="padding:0;display:inline">Concurrency + Kafka</a> · <a href="../on-tap-jpa/index.html" style="padding:0;display:inline">JPA + Transaction</a> · <a href="../on-tap-sql/index.html" style="padding:0;display:inline">SQL</a> · <a href="../on-tap-jwt/index.html" style="padding:0;display:inline">JWT · Keycloak</a> · <a href="../on-tap-microservices/index.html" style="padding:0;display:inline">Microservices + Gateway</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
+</nav>
+
+<main>
+
+<section id="plan" class="quick">
+<h2>🗓️ Cách học trang này</h2>
+<p>Mục 1 là “Bean và lifecycle” của trang 08-12, mục 2 là câu 8 của lịch ôn 01/12. @Transactional, propagation và rollback nằm ở trang <a href="../on-tap-jpa/index.html">JPA + Transaction</a>.</p>
+</section>
+
+<section id="quick" class="quick">
+  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <p>Hai ý middle hay bị hỏi vặn: bean singleton có thread-safe không, và vì sao annotation chạy bằng proxy lại không có tác dụng khi gọi qua <code>this</code>.</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="bean">
+<h2>1. Bean và lifecycle</h2>
+<div class="asked">Họ hỏi: Bean là gì, vòng đời của bean</div>
+
+<div class="say">
+<p>"Bean là <b>object do Spring IoC container tạo và quản lý vòng đời</b>. Thay vì code tự new object, container đọc cấu hình (component scan với <code>@Component</code>, <code>@Service</code>, hoặc <code>@Bean</code> trong <code>@Configuration</code>), tạo BeanDefinition, rồi tạo object và tiêm phụ thuộc vào. Đó là IoC và DI. Em dùng <b>constructor injection</b> để field là final, dễ viết test và lỗi ngay khi khởi động nếu thiếu phụ thuộc.</p>
+<p><b>Vòng đời</b> của một singleton bean:</p>
+<ol>
+<li>Tạo instance qua constructor.</li>
+<li>Inject phụ thuộc.</li>
+<li>Gọi các Aware callback.</li>
+<li>BeanPostProcessor <i>before initialization</i>; <code>@PostConstruct</code> chạy ở đây.</li>
+<li><code>afterPropertiesSet</code>, rồi init-method.</li>
+<li>BeanPostProcessor <i>after initialization</i>: <b>đây là chỗ Spring bọc proxy</b> cho <code>@Transactional</code>, <code>@Async</code>.</li>
+<li>Bean sẵn sàng sử dụng.</li>
+<li>Khi tắt context: <code>@PreDestroy</code>, rồi <code>destroy()</code>.</li>
+</ol>
+<p><b>Scope</b> mặc định là singleton, một instance cho cả container, nên bean phải stateless vì nhiều request dùng chung. Prototype thì mỗi lần lấy tạo mới và Spring không quản lý việc hủy.</p>
+<p>Có hai lỗi hay gặp. Thứ nhất, gọi method <code>@Transactional</code> trong cùng class, hoặc trong <code>@PostConstruct</code>, sẽ không đi qua proxy nên không có transaction. Thứ hai, phụ thuộc vòng tròn mặc định bị cấm từ Spring Boot 2.6, và cách sửa đúng là thiết kế lại."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Container tạo + quản lý · IoC/DI · constructor injection · constructor → inject → Aware → BPP before (@PostConstruct) → afterPropertiesSet → init-method → BPP after (proxy) → dùng → @PreDestroy → destroy · singleton phải stateless · prototype · self-invocation · vòng tròn (Boot 2.6)</div>
+
+<h3>Khái niệm</h3>
+<details class="block"><summary>IoC, DI, ApplicationContext và BeanFactory</summary><div class="body">
+<ul>
+<li><b>IoC (đảo ngược điều khiển)</b>: việc tạo object và nối các phụ thuộc được giao cho container, thay vì code tự làm.</li>
+<li><b>DI</b>: cách thực hiện IoC. Phụ thuộc được "tiêm" vào qua constructor, setter hoặc field.</li>
+<li><b>BeanFactory</b>: interface gốc, tạo bean khi có người cần (lazy).</li>
+<li><b>ApplicationContext</b>: mở rộng của BeanFactory, thêm event, i18n, tích hợp AOP, tự đăng ký BeanPostProcessor, và <b>tạo sẵn các singleton ngay khi khởi động</b> (lỗi cấu hình lộ ra sớm). Thực tế luôn dùng ApplicationContext.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Khai báo bean</summary><div class="body">
+<ul>
+<li><b>Stereotype + component scan</b>: <code>@Component</code>, <code>@Service</code>, <code>@Repository</code> (thêm dịch exception của tầng dữ liệu sang exception của Spring), <code>@Controller</code>/<code>@RestController</code>.</li>
+<li><b><code>@Bean</code> trong <code>@Configuration</code></b>: cho class của thư viện mà bạn không sửa được, hoặc khi cần logic khởi tạo. Ví dụ trong dự án: <code>@Bean(destroyMethod = "shutdown") RedissonClient</code>.</li>
+<li><b><code>@Configuration</code> và <code>@Component</code> chứa <code>@Bean</code></b>:
+  <ul>
+  <li><code>@Configuration</code> (mặc định <code>proxyBeanMethods = true</code>) được bọc bằng CGLIB, nên gọi method <code>@Bean</code> khác bên trong vẫn trả về <b>đúng bean singleton</b>.</li>
+  <li>Trong <code>@Component</code> (chế độ "lite") thì gọi như vậy sẽ <b>tạo object mới</b>.</li>
+  </ul></li>
+<li><b>Auto-configuration</b> của Spring Boot: các class cấu hình có điều kiện như <code>@ConditionalOnClass</code>, <code>@ConditionalOnMissingBean</code>. Bạn tự khai báo bean cùng loại thì Boot sẽ lùi lại, không tạo bean mặc định nữa.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Cách inject; nhiều bean cùng kiểu</summary><div class="body">
+<table>
+<tr><th></th><th>Constructor (nên dùng)</th><th>Setter</th><th>Field <code>@Autowired</code></th></tr>
+<tr><td>final, bất biến</td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td>Thiếu phụ thuộc thì lỗi ngay</td><td>✅</td><td>Không</td><td>Không</td></tr>
+<tr><td>Test không cần Spring</td><td>✅ cứ new và truyền mock vào</td><td>Được</td><td>Phải dùng reflection</td></tr>
+<tr><td>Lộ ra quá nhiều phụ thuộc</td><td>✅ constructor dài là dấu hiệu class làm quá nhiều việc</td><td>—</td><td>Bị giấu đi</td></tr>
+</table>
+<ul>
+<li>Class chỉ có một constructor thì không cần <code>@Autowired</code>.</li>
+<li>Nhiều bean cùng kiểu: <code>@Primary</code> (bean mặc định), <code>@Qualifier("name")</code> (chọn rõ ràng). Inject <code>List&lt;PaymentGateway&gt;</code> hoặc <code>Map&lt;String, PaymentGateway&gt;</code> để lấy <b>tất cả</b> bean cùng kiểu (hợp với strategy pattern).</li>
+<li>Phụ thuộc không bắt buộc: <code>ObjectProvider&lt;T&gt;</code> / <code>Optional&lt;T&gt;</code>.</li>
+</ul>
+</div></details>
+
+<h3>Vòng đời</h3>
+<details class="block" open><summary>Các pha khởi động context</summary><div class="body">
+<ol>
+<li><b>Đọc cấu hình → BeanDefinition</b> (component scan, <code>@Bean</code>, auto-config). Lúc này chưa có object nào.</li>
+<li><b>BeanFactoryPostProcessor</b> sửa BeanDefinition. Ví dụ <code>PropertySourcesPlaceholderConfigurer</code> thay giá trị cho <code>${...}</code>; <code>ConfigurationClassPostProcessor</code> xử lý <code>@Configuration</code>.</li>
+<li>Đăng ký các <b>BeanPostProcessor</b>.</li>
+<li><b>Tạo các singleton</b> (trừ bean <code>@Lazy</code>), mỗi bean đi qua vòng đời ở mục dưới.</li>
+<li>Context sẵn sàng → <code>ContextRefreshedEvent</code>. Với Spring Boot: <code>ApplicationStartedEvent</code> → chạy các <code>CommandLineRunner</code>/<code>ApplicationRunner</code> → <code>ApplicationReadyEvent</code>.</li>
+</ol>
+</div></details>
+
+<details class="block" open><summary>Vòng đời một bean (thứ tự chuẩn)</summary><div class="body">
+<pre><code>1. Instantiate              → gọi constructor (constructor injection xảy ra ở đây)
+2. Populate properties      → inject qua setter / field
+3. Aware callbacks          → BeanNameAware, BeanFactoryAware, ApplicationContextAware…
+4. BPP.postProcessBeforeInitialization   ← @PostConstruct chạy ở bước này
+5. InitializingBean.afterPropertiesSet()
+6. init-method tự khai báo  → @Bean(initMethod = "init")
+7. BPP.postProcessAfterInitialization    ← tạo PROXY AOP (@Transactional, @Async, @Cacheable…)
+8. ✅ Sẵn sàng sử dụng
+— khi context đóng —
+9. @PreDestroy → DisposableBean.destroy() → destroy-method</code></pre>
+<ul>
+<li>Trong constructor, các field inject bằng setter hay field <b>chưa có giá trị</b>. Logic khởi tạo cần đến phụ thuộc thì đặt trong <code>@PostConstruct</code>.</li>
+<li>Bean <b>prototype</b>: Spring không gọi các callback hủy (bước 9).</li>
+<li><code>@Bean</code> tự đoán destroy method: method public tên <code>close</code> hoặc <code>shutdown</code> sẽ được gọi khi đóng context.</li>
+</ul>
+<div class="warn"><b>Bẫy hay hỏi</b>: gọi method <code>@Transactional</code> trong <code>@PostConstruct</code> thì không có transaction, vì:
+<ul>
+<li>Proxy chỉ được tạo ở bước 7, sau <code>@PostConstruct</code>.</li>
+<li>Lời gọi là <code>this.method()</code> (self-invocation), đi thẳng vào object gốc nên bỏ qua proxy.</li>
+</ul>
+Muốn chạy logic có transaction khi khởi động thì dùng <code>ApplicationRunner</code> hoặc <code>@EventListener(ApplicationReadyEvent.class)</code> trên một bean khác.</div>
+</div></details>
+
+<details class="block"><summary>BeanPostProcessor và BeanFactoryPostProcessor</summary><div class="body">
+<table>
+<tr><th></th><th>BeanFactoryPostProcessor</th><th>BeanPostProcessor</th></tr>
+<tr><td>Tác động lên</td><td><b>BeanDefinition</b> (bản mô tả, trước khi tạo object)</td><td><b>Instance</b> của bean (sau khi đã tạo)</td></tr>
+<tr><td>Khi nào</td><td>Một lần, trước khi tạo bất kỳ bean nào</td><td>Với từng bean, trước và sau bước khởi tạo</td></tr>
+<tr><td>Ví dụ</td><td>Thay giá trị <code>${}</code>, xử lý <code>@Configuration</code></td><td>Xử lý <code>@Autowired</code>, <code>@PostConstruct</code>; tạo proxy AOP; kiểm tra <code>@Validated</code></td></tr>
+</table>
+</div></details>
+
+<h3>Scope, proxy, phụ thuộc vòng tròn</h3>
+<details class="block"><summary>Các scope và tính thread-safe của singleton</summary><div class="body">
+<table>
+<tr><th>Scope</th><th>Số instance</th></tr>
+<tr><td>singleton (mặc định)</td><td>Một cho mỗi container</td></tr>
+<tr><td>prototype</td><td>Mỗi lần <code>getBean</code> hay mỗi lần inject tạo một cái mới; Spring không gọi destroy</td></tr>
+<tr><td>request / session / application / websocket</td><td>Theo request, theo session HTTP, theo ServletContext, theo session WebSocket (chỉ có trong web app)</td></tr>
+</table>
+<ul>
+<li><b>Singleton không tự thread-safe</b>: mọi request dùng chung một instance. Không lưu trạng thái riêng của từng request vào field; nếu cần thì dùng biến cục bộ hoặc truyền tham số.</li>
+<li><b>Inject prototype vào singleton</b>: prototype chỉ được tạo <b>một lần</b> lúc singleton được inject. Muốn có cái mới mỗi lần dùng: <code>ObjectProvider&lt;T&gt;.getObject()</code>, <code>@Lookup</code>, hoặc scoped proxy (<code>proxyMode = TARGET_CLASS</code>). Bean request scope inject vào singleton cũng dùng scoped proxy.</li>
+<li><b>Singleton bean ≠ Singleton pattern</b>: singleton bean là một instance <b>mỗi container</b> (vẫn có thể tự <code>new</code> thêm); Singleton pattern là một instance <b>mỗi ClassLoader</b>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Proxy: JDK dynamic proxy và CGLIB, self-invocation</summary><div class="body">
+<ul>
+<li><b>JDK dynamic proxy</b>: chỉ proxy được theo <b>interface</b>. <b>CGLIB</b>: tạo class con của class gốc, nên không proxy được class hoặc method <code>final</code>, và method <code>private</code> cũng không bị chặn.</li>
+<li>Spring Boot mặc định <code>proxyTargetClass = true</code> → dùng CGLIB.</li>
+<li><b>Self-invocation</b>: <code>this.save()</code> bên trong cùng bean thì bỏ qua proxy → không có <code>@Transactional</code>, <code>@Async</code>, <code>@Cacheable</code>. Sửa bằng cách tách sang bean khác.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Phụ thuộc vòng tròn (A cần B, B cần A)</summary><div class="body">
+<ul>
+<li><b>Constructor injection</b>: không giải được, vì muốn tạo A phải có B và ngược lại → <code>BeanCurrentlyInCreationException</code>.</li>
+<li><b>Setter hoặc field injection</b>: Spring từng giải được nhờ <b>3 tầng cache</b> (<code>singletonObjects</code>, <code>earlySingletonObjects</code>, <code>singletonFactories</code>), bằng cách đưa ra tham chiếu "sớm" của A trước khi A khởi tạo xong.</li>
+<li>Từ <b>Spring Boot 2.6</b>: <b>cấm mặc định</b> (<code>spring.main.allow-circular-references=false</code>), app sẽ không khởi động được.</li>
+<li><b>Sửa đúng</b>: thiết kế lại. Tách phần A và B cùng cần ra class C, hoặc dùng event. <code>@Lazy</code> trên tham số constructor chỉ là chữa cháy.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Bean là gì? IoC khác DI?</div><div class="a">Bean là object do IoC container tạo và quản lý. IoC là nguyên lý: giao việc tạo object và nối phụ thuộc cho container. DI là cách thực hiện: phụ thuộc được tiêm vào qua constructor, setter hoặc field.</div></div>
+<div class="qa"><div class="q">Vì sao nên dùng constructor injection?</div><div class="a">Field final (bất biến), thiếu phụ thuộc thì lỗi ngay khi khởi động, test chỉ cần new và truyền mock, lộ ra class có quá nhiều phụ thuộc, và vòng tròn bị phát hiện ngay.</div></div>
+<div class="qa"><div class="q">Có 2 bean cùng implement <code>PaymentGateway</code>, inject thế nào?</div><div class="a"><code>@Primary</code> cho bean mặc định, <code>@Qualifier</code> để chọn rõ ràng, hoặc inject <code>List</code>/<code>Map&lt;String, PaymentGateway&gt;</code> để lấy tất cả và chọn theo tên (strategy pattern).</div></div>
+<div class="qa"><div class="q">Kể thứ tự vòng đời của bean.</div><div class="a">Constructor → inject phụ thuộc → Aware → BPP before (<code>@PostConstruct</code>) → <code>afterPropertiesSet</code> → init-method → BPP after (tạo proxy) → sử dụng → <code>@PreDestroy</code> → <code>destroy()</code> → destroy-method.</div></div>
+<div class="qa"><div class="q">Logic khởi tạo đặt trong constructor hay <code>@PostConstruct</code>?</div><div class="a"><code>@PostConstruct</code>, khi logic cần đến phụ thuộc inject bằng setter hay field, vì lúc chạy constructor chúng chưa có. Với constructor injection thì phụ thuộc đã có sẵn, nhưng logic nặng hoặc gọi ra ngoài vẫn nên để ở <code>@PostConstruct</code> hoặc <code>ApplicationRunner</code>.</div></div>
+<div class="qa"><div class="q">Gọi method <code>@Transactional</code> trong <code>@PostConstruct</code> có transaction không?</div><div class="a">Không. Proxy được tạo ở <code>postProcessAfterInitialization</code>, sau <code>@PostConstruct</code>, và lời gọi là <code>this.x()</code> nên bỏ qua proxy. Dùng <code>ApplicationRunner</code> hoặc <code>@EventListener(ApplicationReadyEvent.class)</code> gọi sang một bean khác.</div></div>
+<div class="qa"><div class="q">BeanPostProcessor khác BeanFactoryPostProcessor?</div><div class="a">BFPP sửa BeanDefinition trước khi tạo bất kỳ bean nào (thay giá trị <code>${}</code>). BPP can thiệp vào từng instance trước và sau bước khởi tạo (<code>@Autowired</code>, <code>@PostConstruct</code>, tạo proxy AOP).</div></div>
+<div class="qa"><div class="q">Singleton bean có thread-safe không?</div><div class="a">Không tự động. Một instance phục vụ mọi request, nên bean phải stateless: không lưu dữ liệu riêng của request vào field. Trạng thái dùng chung thì dùng cấu trúc thread-safe.</div></div>
+<div class="qa"><div class="q">Inject bean prototype vào singleton thì sao?</div><div class="a">Chỉ tạo một lần lúc inject, nên thực tế giống singleton. Muốn có cái mới mỗi lần thì dùng <code>ObjectProvider.getObject()</code>, <code>@Lookup</code>, hoặc scoped proxy.</div></div>
+<div class="qa"><div class="q">Phụ thuộc vòng tròn: Spring xử lý thế nào?</div><div class="a">Constructor injection: lỗi. Setter/field: từng giải bằng 3 tầng cache (tham chiếu sớm), nhưng từ Boot 2.6 bị cấm mặc định. Cách đúng là thiết kế lại (tách ra class C, hoặc dùng event); <code>@Lazy</code> chỉ là chữa cháy.</div></div>
+<div class="qa"><div class="q"><code>@Configuration</code> khác <code>@Component</code> chứa <code>@Bean</code> thế nào?</div><div class="a"><code>@Configuration</code> được bọc CGLIB (proxyBeanMethods=true), nên gọi method <code>@Bean</code> bên trong trả về đúng singleton. Trong <code>@Component</code> (chế độ lite), gọi như vậy là gọi Java thường, tạo object mới.</div></div>
+<div class="qa"><div class="q">Muốn chạy một đoạn code ngay sau khi app khởi động xong?</div><div class="a"><code>CommandLineRunner</code>/<code>ApplicationRunner</code>, hoặc <code>@EventListener(ApplicationReadyEvent.class)</code>. Lúc này mọi bean và proxy đã sẵn sàng.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="proxy">
+<h2>2. JDK proxy, CGLIB và inject theo class</h2>
+<div class="asked">Câu 8 · Cơ chế · Middle · đã hỏi 1/12 (từ lịch ôn 01–02/12)</div>
+<div class="say"><p>“Boot mặc định proxy-target-class=true nên dùng CGLIB, proxy là subclass nên inject theo class vẫn được. Đặt false thì dùng JDK proxy, proxy chỉ là PaymentService nên lúc khởi động báo BeanNotOfRequiredTypeException — vì vậy tôi inject theo interface. this.charge() không qua proxy nên không có transaction, loại proxy nào cũng vậy; tôi tách charge() sang bean khác hoặc đặt transaction ở retry().”</p></div>
+<details class="block"><summary>Kiến thức nền</summary><div class="body">
+<p>Khi bean có <code>@Transactional</code>, Spring inject một <b>proxy</b> bọc ngoài object gốc (target): <code>Controller → proxy (mở transaction) → target.charge() → proxy (commit/rollback)</code>.</p>
+<div class="tbl"><table><thead><tr><th></th><th>JDK dynamic proxy</th><th>CGLIB proxy</th></tr></thead><tbody>
+<tr><th>Cách tạo</th><td>Class mới implement các <b>interface</b> của target</td><td>Sinh <b>subclass</b> kế thừa class target</td></tr>
+<tr><th>Kiểu</th><td>Chỉ là interface (<code>PaymentService</code>), <b>không</b> phải <code>PaymentServiceImpl</code></td><td>Vừa là class gốc vừa là interface</td></tr>
+<tr><th>Giới hạn</th><td>Chỉ chặn method có trong interface</td><td>Không proxy được class <code>final</code>; không chặn method <code>final</code>/<code>private</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Spring Framework thuần:</b> có interface → JDK proxy; không có → CGLIB.</li>
+<li><b>Spring Boot:</b> <code>spring.aop.proxy-target-class</code> mặc định <code>true</code> → luôn CGLIB.</li>
+<li>Inject diễn ra lúc <b>khởi động context</b>: sai kiểu thì app không lên.</li>
+<li>Proxy chỉ chặn lời gọi <b>từ ngoài vào proxy</b>. Trong target, <code>this</code> là object gốc.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Câu 8: đề đầy đủ và đáp án (Cơ chế · Middle · đã hỏi 1/12)</summary><div class="body">
+<p><b>Đề</b></p>
+(Spring Boot 3, mặc định)
+<pre><code>public interface PaymentService { void charge(Long orderId); }
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+    @Transactional
+    public void charge(Long orderId) { /* ... */ }
+    public void retry(Long id) { this.charge(id); }
+}
+
+@RestController
+class PaymentController {
+    private final PaymentServiceImpl paymentService;  // inject theo CLASS
+    PaymentController(PaymentServiceImpl s) { this.paymentService = s; }
+}</code></pre>
+<ol><li>Proxy loại gì? Vì sao inject theo class vẫn chạy?</li><li>Đặt <code>spring.aop.proxy-target-class=false</code> thì khi khởi động chuyện gì xảy ra?</li><li>Controller gọi <code>retry(1L)</code>: <code>charge()</code> có transaction không? Đổi loại proxy có khác không?</li></ol>
+<p><b>Đáp án</b></p>
+<ol><li><b>CGLIB</b>, vì Boot mặc định <code>proxy-target-class=true</code>. Proxy là subclass của <code>PaymentServiceImpl</code> nên gán được vào biến kiểu class.</li>
+<li>Boot dùng <b>JDK proxy</b> (class có interface). Bean là <code>jdk.proxy…$ProxyNN implements PaymentService</code>, không phải <code>PaymentServiceImpl</code> → <b>lỗi ngay lúc khởi động</b>: <code>UnsatisfiedDependencyException</code> do <code>BeanNotOfRequiredTypeException</code>. Bài học: <b>inject theo interface</b>.</li>
+<li><b>Không</b> có transaction riêng: <code>retry()</code> không có <code>@Transactional</code>, vào tới target thì <code>this.charge()</code> gọi thẳng, không qua proxy. Đổi loại proxy <b>không</b> khác: proxy nào cũng chỉ chặn lời gọi từ ngoài; CGLIB proxy của Spring chuyển lời gọi sang object target riêng chứ không gọi <code>super</code>. Sửa: tách <code>charge()</code> sang bean khác, đặt <code>@Transactional</code> ở <code>retry()</code>, hoặc dùng <code>TransactionTemplate</code>.</li></ol>
+<p class="model">“Boot mặc định proxy-target-class=true nên dùng CGLIB, proxy là subclass nên inject theo class vẫn được. Đặt false thì dùng JDK proxy, proxy chỉ là PaymentService nên lúc khởi động báo BeanNotOfRequiredTypeException — vì vậy tôi inject theo interface. this.charge() không qua proxy nên không có transaction, loại proxy nào cũng vậy; tôi tách charge() sang bean khác hoặc đặt transaction ở retry().”</p>
+<p class="src">Nguồn: <a href="https://docs.spring.io/spring-boot/reference/features/aop.html">Spring Boot — AOP</a> · <a href="https://docs.spring.io/spring-framework/reference/core/aop/proxying.html">Spring — Proxying Mechanisms</a></p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q"><div class="ctx">(Spring Boot 3, mặc định)
+<pre><code>public interface PaymentService { void charge(Long orderId); }
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+    @Transactional
+    public void charge(Long orderId) { /* ... */ }
+    public void retry(Long id) { this.charge(id); }
+}
+
+@RestController
+class PaymentController {
+    private final PaymentServiceImpl paymentService;  // inject theo CLASS
+    PaymentController(PaymentServiceImpl s) { this.paymentService = s; }
+}</code></pre></div>Proxy loại gì? Vì sao inject theo class vẫn chạy?</div><div class="a"><b>CGLIB</b>, vì Boot mặc định <code>proxy-target-class=true</code>. Proxy là subclass của <code>PaymentServiceImpl</code> nên gán được vào biến kiểu class.</div></div>
+<div class="qa"><div class="q"><div class="ctx">(Spring Boot 3, mặc định)
+<pre><code>public interface PaymentService { void charge(Long orderId); }
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+    @Transactional
+    public void charge(Long orderId) { /* ... */ }
+    public void retry(Long id) { this.charge(id); }
+}
+
+@RestController
+class PaymentController {
+    private final PaymentServiceImpl paymentService;  // inject theo CLASS
+    PaymentController(PaymentServiceImpl s) { this.paymentService = s; }
+}</code></pre></div>Đặt <code>spring.aop.proxy-target-class=false</code> thì khi khởi động chuyện gì xảy ra?</div><div class="a">Boot dùng <b>JDK proxy</b> (class có interface). Bean là <code>jdk.proxy…$ProxyNN implements PaymentService</code>, không phải <code>PaymentServiceImpl</code> → <b>lỗi ngay lúc khởi động</b>: <code>UnsatisfiedDependencyException</code> do <code>BeanNotOfRequiredTypeException</code>. Bài học: <b>inject theo interface</b>.</div></div>
+<div class="qa"><div class="q"><div class="ctx">(Spring Boot 3, mặc định)
+<pre><code>public interface PaymentService { void charge(Long orderId); }
+
+@Service
+public class PaymentServiceImpl implements PaymentService {
+    @Transactional
+    public void charge(Long orderId) { /* ... */ }
+    public void retry(Long id) { this.charge(id); }
+}
+
+@RestController
+class PaymentController {
+    private final PaymentServiceImpl paymentService;  // inject theo CLASS
+    PaymentController(PaymentServiceImpl s) { this.paymentService = s; }
+}</code></pre></div>Controller gọi <code>retry(1L)</code>: <code>charge()</code> có transaction không? Đổi loại proxy có khác không?</div><div class="a"><b>Không</b> có transaction riêng: <code>retry()</code> không có <code>@Transactional</code>, vào tới target thì <code>this.charge()</code> gọi thẳng, không qua proxy. Đổi loại proxy <b>không</b> khác: proxy nào cũng chỉ chặn lời gọi từ ngoài; CGLIB proxy của Spring chuyển lời gọi sang object target riêng chứ không gọi <code>super</code>. Sửa: tách <code>charge()</code> sang bean khác, đặt <code>@Transactional</code> ở <code>retry()</code>, hoặc dùng <code>TransactionTemplate</code>.</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

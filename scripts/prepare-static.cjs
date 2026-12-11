@@ -22,11 +22,13 @@ for (const file of [...files, ...content.map(name => `content/${name}`)]) {
 // In the repo they live one level deeper (interview-java-spring/), so rewrite the links
 // between them and the notebook: root → "on-tap-x/", page → "../on-tap.html".
 const reviewDirs = [
-  'interview-java-spring/on-tap-08-12',
+  'interview-java-spring/on-tap-java-core',
   'interview-java-spring/on-tap-concurrency',
-  'interview-java-spring/on-tap-sql',
+  'interview-java-spring/on-tap-spring',
   'interview-java-spring/on-tap-jpa',
+  'interview-java-spring/on-tap-sql',
   'interview-java-spring/on-tap-jwt',
+  'interview-java-spring/on-tap-microservices',
   'interview-java-spring/on-tap-redis-kafka',
 ];
 const rewrite = (file, from, to) => {

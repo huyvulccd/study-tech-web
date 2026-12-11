@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn Microservices + API Gateway Java Middle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-store="on-tap-microservices">
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn Microservices + API Gateway (Java Middle)</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: saga, outbox, circuit breaker, rate limit…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#plan">🗓️ Cách học trang này</a>
+  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-java-core/index.html" style="padding:0;display:inline">Java Core</a> · <a href="../on-tap-concurrency/index.html" style="padding:0;display:inline">Concurrency + Kafka</a> · <a href="../on-tap-spring/index.html" style="padding:0;display:inline">Spring core</a> · <a href="../on-tap-jpa/index.html" style="padding:0;display:inline">JPA + Transaction</a> · <a href="../on-tap-sql/index.html" style="padding:0;display:inline">SQL</a> · <a href="../on-tap-jwt/index.html" style="padding:0;display:inline">JWT · Keycloak</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
+</nav>
+
+<main>
+
+<section id="plan" class="quick">
+<h2>🗓️ Cách học trang này</h2>
+<p>Hai mục “API Gateway” và “Microservices và các pattern” chuyển từ trang 08-12. Outbox và idempotent consumer có thêm ở trang <a href="../on-tap-redis-kafka/index.html">Kafka + Redis</a> (K4); xác thực ở gateway có ở trang <a href="../on-tap-jwt/index.html">JWT · Keycloak</a>.</p>
+</section>
+
+<section id="quick" class="quick">
+  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <p>Luôn nêu đánh đổi: microservices đổi độ phức tạp trong code lấy độ phức tạp vận hành và dữ liệu phân tán.</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="gateway">
+<h2>1. API Gateway</h2>
+<div class="asked">Họ hỏi: "Trình bày hết về Gateway."</div>
+
+<div class="say">
+<p>"API Gateway là <b>cổng vào duy nhất</b> của hệ thống microservices. Client chỉ cần biết một địa chỉ; gateway nhận request, xem nó khớp route nào và chuyển tiếp tới đúng service.</p>
+<p>Lý do cần gateway là để <b>gom các việc dùng chung về một chỗ</b>, thay vì service nào cũng phải tự làm: xác thực token, phân quyền thô theo đường dẫn, rate limit, CORS, gắn trace id để log, cân bằng tải, timeout, retry và circuit breaker.</p>
+<p>Với Spring Cloud Gateway, mỗi <b>route</b> gồm id, uri đích, <b>predicate</b> để khớp request (ví dụ theo path hay method) và <b>filter</b> để sửa request hoặc response. Khi request vào, gateway tìm route khớp rồi chạy chuỗi filter: phần "pre" chạy trước khi gọi service, phần "post" chạy sau khi có response. Nếu uri có dạng <code>lb://order-service</code> thì gateway hỏi Eureka danh sách instance, rồi load balancer chọn một instance. Bản WebFlux chạy non-blocking trên Netty, nên trong filter tuyệt đối không gọi code blocking.</p>
+<p>Gateway phải <b>mỏng</b>, không chứa nghiệp vụ, và chạy nhiều instance phía sau load balancer để không thành điểm chết duy nhất. Service phía sau vẫn tự kiểm tra token lần nữa, vì gateway không phải lớp bảo vệ duy nhất.</p>
+<p>Trong dự án e-commerce, gateway của em route 6 service qua Eureka và kiểm tra JWT của Keycloak (chữ ký, issuer, audience). Gateway phân quyền theo role cho từng đường dẫn và chặn hẳn <code>/internal</code> từ bên ngoài. Em còn viết một global filter gắn <code>X-Trace-Id</code> và <code>X-User-Id</code> lấy từ token, đồng thời xóa header <code>X-User-Id</code> do client tự gửi để chống giả mạo."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Cổng vào duy nhất · gom việc dùng chung · Route = predicate + filter · pre/post · lb:// + Eureka · non-blocking · mỏng, nhiều instance · service vẫn kiểm tra lại · dự án: JWT, role, /internal, X-User-Id</div>
+
+<h3>Vì sao cần, gateway làm những gì</h3>
+<details class="block"><summary>Không có gateway thì sao?</summary><div class="body">
+<ul>
+<li>Client phải biết địa chỉ của từng service. Đổi cấu trúc (tách hoặc gộp service) là client phải sửa theo.</li>
+<li>Mỗi service lặp lại code xác thực, CORS, log, rate limit, và dễ làm không đồng nhất.</li>
+<li>Service nội bộ bị lộ trực tiếp ra Internet.</li>
+<li>Client mobile phải gọi nhiều API cho một màn hình.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Các nhiệm vụ của gateway</summary><div class="body">
+<table>
+<tr><th>Nhiệm vụ</th><th>Ví dụ</th></tr>
+<tr><td>Routing</td><td><code>/v1/orders/**</code> → order-service</td></tr>
+<tr><td>Xác thực / phân quyền thô</td><td>Kiểm tra JWT; <code>/v1/categories/**</code> chỉ cho ADMIN</td></tr>
+<tr><td>Cân bằng tải</td><td><code>lb://</code> + Eureka, mặc định round-robin</td></tr>
+<tr><td>Rate limiting</td><td>Mỗi user tối đa 10 request/giây, vượt thì trả 429</td></tr>
+<tr><td>Chống lỗi</td><td>Timeout, retry, circuit breaker + fallback</td></tr>
+<tr><td>Sửa request/response</td><td>Bỏ tiền tố path, đổi đường dẫn, thêm hoặc xóa header</td></tr>
+<tr><td>Quan sát</td><td>Gắn trace id, log truy cập, đo số liệu</td></tr>
+<tr><td>CORS, SSL termination</td><td>Cấu hình CORS một chỗ, HTTPS kết thúc ở gateway hoặc LB</td></tr>
+<tr><td>Gộp dữ liệu / BFF</td><td>Một API trả dữ liệu đã gộp từ nhiều service cho mobile</td></tr>
+</table>
+</div></details>
+
+<h3>Spring Cloud Gateway hoạt động thế nào</h3>
+<details class="block"><summary>Route, Predicate, Filter và luồng xử lý một request</summary><div class="body">
+<ol>
+<li>Client gửi request tới gateway.</li>
+<li><b>Gateway Handler Mapping</b> duyệt các route, tìm route có predicate khớp (Path, Method, Header, Host, Query, thời gian, Weight…).</li>
+<li><b>Gateway Web Handler</b> chạy <b>chuỗi filter</b> của route đó cùng các GlobalFilter, sắp theo thứ tự.</li>
+<li>Phần <b>pre</b> của các filter chạy trước (kiểm tra token, thêm header, ghi log) → gọi tới service đích.</li>
+<li>Có response thì phần <b>post</b> của filter chạy theo thứ tự ngược lại (thêm header response, ghi log thời gian).</li>
+</ol>
+<ul>
+<li><b>GatewayFilter</b>: gắn cho từng route, ví dụ <code>StripPrefix</code>, <code>RewritePath</code>, <code>AddRequestHeader</code>, <code>Retry</code>, <code>CircuitBreaker</code>, <code>RequestRateLimiter</code>, <code>TokenRelay</code>.</li>
+<li><b>GlobalFilter</b>: áp cho mọi route. Thứ tự chạy theo <code>Ordered</code> (số nhỏ chạy trước).</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Hai biến thể WebFlux / MVC, và tên mới từ Spring Cloud 2025</summary><div class="body">
+<ul>
+<li><b>Server WebFlux</b>: bản chạy trên Reactor Netty, non-blocking, ít thread xử lý được rất nhiều kết nối. <b>Không được gọi blocking</b> trong filter (JDBC, <code>RestTemplate</code>, <code>Thread.sleep</code>), vì chặn event-loop là cả gateway bị đứng.</li>
+<li><b>Server Web MVC</b>: chạy trên Servlet, code kiểu thông thường, hợp với virtual thread.</li>
+<li>Từ Spring Cloud 2025.0, starter và prefix cấu hình được đổi tên: <code>spring-cloud-starter-gateway-server-webflux</code>, và prefix <code>spring.cloud.gateway.server.webflux.*</code>. Dự án e-commerce của bạn dùng đúng tên mới này.</li>
+<li>Zuul 1 (Netflix) là gateway kiểu cũ, blocking. Spring Cloud đã bỏ nó và chuyển sang Spring Cloud Gateway.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>lb:// và Eureka: cân bằng tải phía client</summary><div class="body">
+<ul>
+<li>Mỗi service khi khởi động tự đăng ký với <b>Eureka Server</b> (tên + địa chỉ) và gửi heartbeat định kỳ.</li>
+<li>Gateway là Eureka client: lấy danh sách instance về và cache lại. <b>Spring Cloud LoadBalancer</b> chọn một instance (mặc định round-robin).</li>
+<li>Instance vừa chết vẫn có thể bị gọi trong một khoảng thời gian, vì Eureka và cache cần thời gian mới cập nhật → cần timeout + retry.</li>
+<li>Trên Kubernetes thường dùng Service của K8s (cân bằng tải phía server), không cần Eureka.</li>
+</ul>
+</div></details>
+
+<h3>Bảo mật ở gateway</h3>
+<details class="block"><summary>Xác thực ở gateway hay ở service? Chống giả mạo header</summary><div class="body">
+<ul>
+<li><b>Cả hai (phòng thủ nhiều lớp)</b>:
+  <ul>
+  <li>Gateway chặn sớm token sai hoặc hết hạn.</li>
+  <li><b>Service vẫn kiểm tra lại JWT</b>, phòng khi bị gọi vòng qua gateway từ mạng nội bộ.</li>
+  <li>Service tự phân quyền nghiệp vụ, ví dụ đơn hàng có phải của user này không, vì gateway không biết điều đó.</li>
+  </ul></li>
+<li>Chặn endpoint nội bộ từ bên ngoài: <code>.pathMatchers("/internal/**").denyAll()</code>.</li>
+<li><b>Chống giả mạo header</b>: nếu gateway truyền <code>X-User-Id</code> xuống service thì phải <b>xóa header client tự gửi</b> rồi gắn lại từ claim <code>sub</code> của token. Nếu không làm vậy, client chỉ cần tự gửi header là đóng giả được user khác.</li>
+<li>Gateway WebFlux dùng <code>ServerHttpSecurity</code> + <code>ReactiveJwtDecoder</code>; service servlet dùng <code>HttpSecurity</code> + <code>JwtDecoder</code>.</li>
+</ul>
+<pre><code>// Dự án e-commerce: GlobalFilter gắn trace id + user id (rút gọn)
+public Mono&lt;Void&gt; filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+    String traceId = UUID.randomUUID().toString();
+    // xóa X-User-Id client gửi, gắn lại từ jwt.getSubject()
+    return exchange.getPrincipal()
+        .filter(JwtAuthenticationToken.class::isInstance)
+        .cast(JwtAuthenticationToken.class)
+        .map(auth -&gt; withHeaders(exchange, traceId, auth.getToken().getSubject()))
+        .defaultIfEmpty(withHeaders(exchange, traceId, null))
+        .flatMap(chain::filter);
+}</code></pre>
+</div></details>
+
+<details class="block"><summary>Rate limiting: RequestRateLimiter + Redis</summary><div class="body">
+<ul>
+<li>Filter <code>RequestRateLimiter</code> + <code>RedisRateLimiter</code>, chạy thuật toán <b>token bucket</b>:
+  <ul>
+  <li><code>replenishRate</code>: số token nạp lại mỗi giây</li>
+  <li><code>burstCapacity</code>: sức chứa tối đa của xô, cho phép dồn một đợt</li>
+  <li><code>requestedTokens</code>: mỗi request tốn bao nhiêu token</li>
+  </ul></li>
+<li><code>KeyResolver</code> quyết định giới hạn theo cái gì: user, IP hay API key.</li>
+<li>Dùng Redis để <b>nhiều instance gateway đếm chung</b> một bộ đếm.</li>
+<li>Vượt ngưỡng thì trả <b>429 Too Many Requests</b>.</li>
+</ul>
+<pre><code>filters:
+  - name: RequestRateLimiter
+    args:
+      redis-rate-limiter.replenishRate: 10
+      redis-rate-limiter.burstCapacity: 20
+      key-resolver: "#{@userKeyResolver}"</code></pre>
+</div></details>
+
+<h3>Chống lỗi, triển khai, so sánh</h3>
+<details class="block"><summary>Timeout, retry, circuit breaker ở gateway</summary><div class="body">
+<ul>
+<li><b>Timeout</b>: cấu hình chung cho HTTP client (connect-timeout, response-timeout), hoặc riêng từng route qua metadata.</li>
+<li><b>Retry filter</b>: mặc định chỉ retry <b>GET</b>. Chỉ nên retry request idempotent, vì retry một POST tạo đơn có thể tạo ra 2 đơn.</li>
+<li><b>CircuitBreaker filter</b> (Resilience4j): service lỗi nhiều thì ngắt mạch, chuyển sang <code>fallbackUri: forward:/fallback</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Gateway khác Load Balancer, Nginx, Service Mesh thế nào?</summary><div class="body">
+<table>
+<tr><th></th><th>Làm gì</th></tr>
+<tr><td>Load Balancer (L4/L7, ALB, Nginx)</td><td>Chia tải tới các bản sao của <b>cùng</b> dịch vụ, kết thúc SSL. Không hiểu nghiệp vụ API.</td></tr>
+<tr><td>API Gateway</td><td>Route tới <b>nhiều</b> service khác nhau theo API, và chạy các việc dùng chung: xác thực, rate limit, sửa request…</td></tr>
+<tr><td>Ingress (K8s)</td><td>Cửa vào cluster, route theo host/path. Ingress controller (Nginx, Traefik) gần với một gateway đơn giản.</td></tr>
+<tr><td>Service Mesh (Istio)</td><td>Quản lý lưu lượng <b>giữa các service với nhau</b> (đông–tây) qua sidecar: mTLS, retry, trace. Gateway lo lưu lượng từ ngoài vào (bắc–nam).</td></tr>
+</table>
+<p>Thực tế thường xếp nhiều lớp: <b>Client → LB/Ingress → nhiều instance gateway → services</b>.</p>
+</div></details>
+
+<details class="block"><summary>Lỗi thiết kế hay gặp, và BFF</summary><div class="body">
+<ul>
+<li>Nhét logic nghiệp vụ vào gateway → gateway thành một "monolith" mới.</li>
+<li>Gọi blocking trong filter của gateway WebFlux.</li>
+<li>Chỉ chạy một instance gateway → điểm chết duy nhất.</li>
+<li>Một gateway cố phục vụ mọi loại client → <b>BFF (Backend for Frontend)</b>: mỗi loại client (web, mobile) có một gateway hoặc lớp gộp dữ liệu riêng, trả đúng dữ liệu màn hình đó cần.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Cấu hình thật trong dự án e-commerce</summary><div class="body">
+<pre><code>spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/v1/order/**,/v1/orders/**
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+            # … user, product, payment, flashsale
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}</code></pre>
+<pre><code>// SecurityConfig của gateway (rút gọn)
+http.csrf(CsrfSpec::disable)
+    .securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // stateless
+    .authorizeExchange(ex -&gt; ex
+        .pathMatchers("/internal/**").denyAll()
+        .pathMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/otp/**" /* … */).permitAll()
+        .pathMatchers(HttpMethod.GET, "/v1/products/**").permitAll()
+        .pathMatchers("/v1/categories/**").hasRole("ADMIN")
+        .anyExchange().authenticated())
+    .oauth2ResourceServer(o -&gt; o.jwt(j -&gt; j.jwtAuthenticationConverter(jwtAuthConverter)));</code></pre>
+<p><code>ReactiveJwtDecoder</code> kiểm tra chữ ký qua JWKS, thời hạn, issuer, và <code>aud</code> có chứa <code>backend</code>. <code>JwtAuthConverter</code> chuyển <code>realm_access.roles</code> thành <code>ROLE_*</code>.</p>
+<div class="tip">Điểm có thể tự nhận là cần cải thiện, nói ra cho thấy bạn hiểu sâu: dự án chưa có rate limit, timeout hay circuit breaker ở gateway. Nếu được hỏi, nói được bạn sẽ thêm <code>RequestRateLimiter</code> + Redis và <code>CircuitBreaker</code> như thế nào.</div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">API Gateway khác Load Balancer thế nào?</div><div class="a">LB chia tải tới các bản sao của cùng một dịch vụ, không hiểu nghiệp vụ API. Gateway route tới nhiều service khác nhau theo API và chạy các việc dùng chung (xác thực, rate limit, sửa request). Thường dùng cả hai: LB đứng trước nhiều instance gateway.</div></div>
+<div class="qa"><div class="q">Route trong Spring Cloud Gateway gồm những gì? Pre filter và post filter?</div><div class="a">Route = id + uri + predicates + filters. Pre chạy trước khi gọi service (kiểm tra token, thêm header); post chạy khi đã có response (header trả về, log thời gian), theo thứ tự ngược lại.</div></div>
+<div class="qa"><div class="q">GatewayFilter khác GlobalFilter?</div><div class="a">GatewayFilter gắn vào từng route trong cấu hình. GlobalFilter là bean áp cho mọi route, thứ tự chạy theo <code>Ordered.getOrder()</code>. Ví dụ trong dự án: <code>RequestContextFilter</code> là GlobalFilter có order -1.</div></div>
+<div class="qa"><div class="q">Tại sao không được gọi JDBC hay RestTemplate trong filter của gateway?</div><div class="a">Bản WebFlux chạy trên vài event-loop thread của Netty. Gọi blocking sẽ chặn thread đó, mọi request khác dùng chung thread bị treo theo. Phải dùng client reactive (WebClient, R2DBC, Redis reactive).</div></div>
+<div class="qa"><div class="q"><code>lb://order-service</code> hoạt động thế nào? Instance vừa chết thì sao?</div><div class="a">Gateway lấy danh sách instance từ Eureka (có cache), Spring Cloud LoadBalancer chọn một (round-robin). Instance chết vẫn có thể bị chọn cho đến khi Eureka và cache cập nhật → cần timeout và retry cho request idempotent.</div></div>
+<div class="qa"><div class="q">Gateway đã kiểm tra JWT rồi, service có cần kiểm tra lại không?</div><div class="a">Có. Phòng thủ nhiều lớp: service có thể bị gọi vòng qua gateway từ mạng nội bộ. Service còn phải phân quyền nghiệp vụ (chủ sở hữu tài nguyên), việc mà gateway không biết.</div></div>
+<div class="qa"><div class="q">Client tự gửi header <code>X-User-Id: 123</code> để giả làm user khác thì sao?</div><div class="a">Gateway phải xóa header đó rồi gắn lại từ claim <code>sub</code> của JWT đã kiểm tra. Dự án e-commerce làm đúng như vậy trong <code>RequestContextFilter</code>, và service vẫn lấy userId từ <code>jwt.getSubject()</code> chứ không tin header.</div></div>
+<div class="qa"><div class="q">Rate limit ở gateway làm thế nào khi có nhiều instance gateway?</div><div class="a"><code>RequestRateLimiter</code> + <code>RedisRateLimiter</code> (token bucket: replenishRate, burstCapacity). Bộ đếm nằm trong Redis nên mọi instance dùng chung. Key theo user/IP qua <code>KeyResolver</code>, vượt ngưỡng trả 429.</div></div>
+<div class="qa"><div class="q">Gateway có phải là điểm chết duy nhất (SPOF) không? Xử lý thế nào?</div><div class="a">Có, nếu chỉ chạy một instance. Gateway nên stateless, chạy nhiều instance phía sau LB hoặc Ingress, có health check và tự scale. Giữ gateway mỏng để ít lỗi.</div></div>
+<div class="qa"><div class="q">BFF là gì?</div><div class="a">Backend for Frontend: mỗi loại client (web, mobile) có một lớp backend riêng, gộp và cắt dữ liệu đúng nhu cầu màn hình của client đó, thay vì một gateway chung cho tất cả.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="micro">
+<h2>2. Microservices và các pattern</h2>
+<div class="asked">Họ hỏi: "Nói chung về microservices và các pattern"</div>
+
+<div class="say">
+<p>"Microservices là cách chia ứng dụng thành <b>nhiều service nhỏ</b>, mỗi service phụ trách một mảng nghiệp vụ, có <b>database riêng</b>, deploy và scale độc lập, giao tiếp qua mạng bằng REST hoặc gRPC, hoặc qua message như Kafka.</p>
+<p><b>Lợi ích</b>: các team làm độc lập, scale đúng chỗ đang tải cao, lỗi một service không kéo sập cả hệ thống. <b>Cái giá</b>: gọi qua mạng có thể chậm hoặc lỗi, transaction xuyên nhiều service, dữ liệu chỉ nhất quán sau một khoảng thời gian, vận hành và debug khó hơn. Vì vậy có một bộ pattern đi kèm:</p>
+<ul>
+<li><b>Cửa vào</b>: API Gateway, BFF.</li>
+<li><b>Tìm nhau và cấu hình</b>: Service Discovery như Eureka, Config Server.</li>
+<li><b>Dữ liệu</b>: Database per service; Saga cho transaction xuyên service; Transactional Outbox để ghi DB và gửi event không bị lệch nhau; CQRS khi phía đọc và phía ghi khác nhau nhiều.</li>
+<li><b>Chống lỗi dây chuyền</b>: timeout, retry có backoff, circuit breaker, bulkhead, và API idempotent.</li>
+<li><b>Quan sát</b>: log tập trung, distributed tracing, metrics, health check.</li>
+<li><b>Chuyển đổi</b>: Strangler Fig để tách dần từ monolith.</li>
+</ul>
+<p>Em cũng không nghĩ dự án nào cũng nên dùng microservices: team nhỏ hoặc sản phẩm mới thì modular monolith thường hợp lý hơn.</p>
+<p>Trong dự án e-commerce, em dùng Gateway, Eureka, Saga choreography qua Kafka giữa Order, Inventory và Payment có hành động bù khi thanh toán lỗi, cùng Outbox và consumer idempotent."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Service nhỏ theo nghiệp vụ, DB riêng, deploy độc lập · lợi / giá · 6 nhóm pattern: cửa vào · tìm nhau · dữ liệu (Saga, Outbox, CQRS) · chống lỗi · quan sát · chuyển đổi · không phải lúc nào cũng nên · dự án e-commerce</div>
+
+<h3>Tổng quan</h3>
+<details class="block"><summary>Monolith và Microservices</summary><div class="body">
+<table>
+<tr><th></th><th>Monolith</th><th>Microservices</th></tr>
+<tr><td>Deploy</td><td>Một khối, sửa nhỏ cũng deploy lại cả hệ thống</td><td>Từng service độc lập</td></tr>
+<tr><td>Scale</td><td>Nhân bản cả khối</td><td>Scale riêng service đang tải cao</td></tr>
+<tr><td>Dữ liệu</td><td>Một DB, transaction ACID dễ</td><td>Mỗi service một DB, cần Saga, dữ liệu nhất quán sau</td></tr>
+<tr><td>Gọi nhau</td><td>Gọi hàm trong cùng process (nhanh, không lỗi mạng)</td><td>Gọi qua mạng (chậm hơn, có thể lỗi)</td></tr>
+<tr><td>Lỗi</td><td>Một lỗi có thể kéo sập cả khối</td><td>Cô lập được, nếu có pattern chống lỗi</td></tr>
+<tr><td>Vận hành</td><td>Đơn giản</td><td>Cần CI/CD, container, monitoring, tracing</td></tr>
+</table>
+<p><b>Khi nào không nên</b>: team nhỏ, sản phẩm chưa rõ nghiệp vụ, chưa có năng lực DevOps. Có thể bắt đầu bằng <b>modular monolith</b> (chia module rõ ràng bên trong một ứng dụng) rồi tách dần.</p>
+</div></details>
+
+<details class="block"><summary>Tách service thế nào? Distributed monolith là gì?</summary><div class="body">
+<ul>
+<li>Tách theo <b>năng lực nghiệp vụ / bounded context</b> (DDD): Order, Inventory, Payment, User. Không tách theo tầng kỹ thuật (service controller, service DAO).</li>
+<li>Mỗi service <b>sở hữu dữ liệu của mình</b>. Cần dữ liệu của service khác thì gọi API, nghe event, hoặc giữ một bản copy chỉ đọc.</li>
+<li><b>Distributed monolith</b> (phản mẫu): đã tách thành nhiều service nhưng vẫn phải deploy cùng nhau, gọi qua lại dày đặc, dùng chung DB. Gánh cả cái giá của microservices lẫn nhược điểm của monolith.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Giao tiếp đồng bộ và bất đồng bộ</summary><div class="body">
+<table>
+<tr><th></th><th>Đồng bộ (REST, gRPC)</th><th>Bất đồng bộ (Kafka, RabbitMQ)</th></tr>
+<tr><td>Phụ thuộc</td><td>Bên gọi phải chờ, bên kia chết thì bên gọi lỗi theo</td><td>Lỏng: bên nhận chết thì message vẫn nằm chờ</td></tr>
+<tr><td>Độ trễ</td><td>Có kết quả ngay</td><td>Kết quả đến sau</td></tr>
+<tr><td>Dùng khi</td><td>Cần câu trả lời ngay (kiểm tra giá, lấy thông tin)</td><td>Thông báo sự kiện, luồng dài, cần chịu tải đột biến</td></tr>
+<tr><td>Khó khăn</td><td>Lỗi dây chuyền, độ trễ cộng dồn</td><td>Trùng message, thứ tự, theo dõi luồng, nhất quán sau</td></tr>
+</table>
+<p>gRPC dùng HTTP/2 + Protobuf (nhị phân, có schema), nhanh hơn JSON; hợp với gọi nội bộ giữa các service.</p>
+</div></details>
+
+<h3>Các pattern theo nhóm</h3>
+<details class="block"><summary>① Cửa vào: API Gateway, BFF</summary><div class="body">
+<p>Xem chi tiết ở <a href="#gateway">mục Gateway</a>. BFF: mỗi loại client có một lớp backend riêng.</p>
+</div></details>
+
+<details class="block"><summary>② Tìm nhau và cấu hình: Service Discovery, Config Server</summary><div class="body">
+<ul>
+<li><b>Service Registry / Discovery</b>: service đăng ký địa chỉ của mình; bên gọi tra theo tên.
+  <ul>
+  <li><b>Phía client</b> (Eureka + LoadBalancer): client tự lấy danh sách instance và tự chọn.</li>
+  <li><b>Phía server</b> (K8s Service, AWS ALB): client gọi một tên cố định, hạ tầng tự chia tải.</li>
+  </ul></li>
+<li><b>Cấu hình tách khỏi code</b>: Spring Cloud Config, K8s ConfigMap/Secret. Cùng một image chạy được ở mọi môi trường, đổi cấu hình không cần build lại.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>③ Dữ liệu: Database per service, Saga</summary><div class="body">
+<ul>
+<li><b>Database per service</b>: không service nào đọc thẳng DB của service khác. <b>Dùng chung DB</b> là phản mẫu vì sửa schema ảnh hưởng nhiều service, các service bị ràng buộc chặt, khó scale riêng.</li>
+<li><b>Vì sao không dùng 2PC</b>: giữ khóa trong suốt thời gian chờ, coordinator là điểm chết duy nhất, Kafka và REST không tham gia được 2PC.</li>
+<li><b>Saga</b> = một chuỗi transaction cục bộ; bước nào lỗi thì chạy <b>compensating action</b> (hành động bù) cho các bước đã làm xong.
+  <ul>
+  <li><b>Choreography</b>: các service nghe event của nhau, không có ai điều phối. Ít phụ thuộc, nhưng luồng dài thì khó nhìn ra toàn cảnh và dễ thành vòng event.</li>
+  <li><b>Orchestration</b>: một orchestrator gửi lệnh từng bước và giữ trạng thái. Dễ theo dõi và debug, nhưng tập trung logic vào một chỗ.</li>
+  </ul></li>
+</ul>
+<pre><code>Order: tạo đơn PENDING ──OrderCreated──▶ Inventory: khóa tồn kho (FOR UPDATE, khóa theo thứ tự id)
+                                           │ thành công ──▶ Payment: trừ tiền
+                                           │                 ├─ thành công ──▶ Order: CONFIRMED
+                                           │                 └─ thất bại ────▶ Inventory: TRẢ LẠI hàng (bù) ─▶ Order: CANCELLED
+                                           └ hết hàng ───────────────────────▶ Order: CANCELLED</code></pre>
+<p>Hành động bù không phải là rollback: dữ liệu đã được commit, nên bù bằng một nghiệp vụ ngược lại (hoàn tiền, trả hàng về kho). Trong lúc Saga đang chạy, dữ liệu tạm thời chưa nhất quán, nên dùng trạng thái trung gian (<code>PENDING</code>) để người dùng thấy được.</p>
+</div></details>
+
+<details class="block"><summary>③ Dữ liệu: Outbox, idempotent consumer, CQRS, Event Sourcing, gộp dữ liệu qua API</summary><div class="body">
+<ul>
+<li><b>Dual write</b>: <code>save(order)</code> rồi <code>kafka.send()</code>. Có thể commit DB xong nhưng gửi lỗi (mất event), hoặc gửi xong nhưng DB rollback (event "ma").</li>
+<li><b>Transactional Outbox</b>:
+  <ul>
+  <li>Ghi event vào bảng <code>outbox</code> <b>trong cùng transaction</b> với dữ liệu nghiệp vụ.</li>
+  <li>Một relay đọc bảng outbox rồi gửi sang Kafka: poller định kỳ, hoặc CDC như Debezium đọc binlog.</li>
+  <li>Nhiều poller chạy song song thì dùng <code>SELECT … FOR UPDATE SKIP LOCKED</code> để không lấy trùng dòng.</li>
+  <li>Đảm bảo <b>at-least-once</b>: không mất event, nhưng có thể gửi trùng.</li>
+  </ul></li>
+<li><b>Idempotent consumer</b>: vì có thể nhận trùng, consumer lưu <code>event_id</code> đã xử lý (unique) hoặc dựa vào unique key nghiệp vụ, nhận lại lần nữa thì bỏ qua.</li>
+<li><b>CQRS</b>: tách mô hình ghi (command) và mô hình đọc (query, thường là view phi chuẩn hóa được cập nhật bằng event). Dùng khi đọc và ghi khác nhau nhiều. Đổi lại: phía đọc có độ trễ.</li>
+<li><b>Event Sourcing</b>: lưu chuỗi sự kiện thay vì lưu trạng thái hiện tại; trạng thái được tính lại từ các sự kiện. Mạnh về lịch sử và audit nhưng phức tạp, chỉ cần biết khái niệm.</li>
+<li><b>API Composition</b>: cần "JOIN" dữ liệu của 2 service → gọi cả hai rồi gộp ở tầng ứng dụng (hoặc ở BFF), hoặc dựng sẵn một view bằng CQRS.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>④ Chống lỗi dây chuyền: Timeout, Retry, Circuit Breaker, Bulkhead</summary><div class="body">
+<ul>
+<li><b>Timeout</b>: luôn đặt connect timeout và read timeout. Không có timeout thì thread của bên gọi bị treo dần tới khi hết sạch.</li>
+<li><b>Retry + exponential backoff + jitter</b>: chỉ retry lỗi tạm thời, và chỉ với thao tác <b>idempotent</b>. Retry dồn dập làm service đang yếu chết hẳn.</li>
+<li><b>Circuit Breaker</b> (Resilience4j):
+  <ul>
+  <li><b>CLOSED</b>: gọi bình thường, đếm tỉ lệ lỗi.</li>
+  <li>Tỉ lệ lỗi vượt ngưỡng → <b>OPEN</b>: trả lỗi hoặc fallback ngay, không gọi nữa.</li>
+  <li>Sau một thời gian chờ → <b>HALF_OPEN</b>: cho vài request thử. Thành công thì về CLOSED, lỗi thì quay lại OPEN.</li>
+  </ul></li>
+<li><b>Bulkhead</b>: giới hạn số thread hoặc lời gọi dành riêng cho từng service phụ thuộc, để một service chậm không chiếm hết tài nguyên.</li>
+<li><b>Rate limiter</b>, <b>fallback</b> (trả dữ liệu cache hoặc giá trị mặc định).</li>
+<li><b>Idempotency key</b> cho API thanh toán hoặc tạo đơn: client gửi kèm một key duy nhất, server nhận trùng key thì trả lại kết quả cũ.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>⑤ Quan sát và ⑥ Triển khai, chuyển đổi</summary><div class="body">
+<ul>
+<li><b>Log tập trung</b>: ELK (Elasticsearch, Logstash, Kibana) hoặc Loki. Log có traceId.</li>
+<li><b>Distributed tracing</b>: một traceId đi theo request qua mọi service, mỗi bước là một span. Spring Boot 3 dùng Micrometer Tracing, gửi tới Zipkin, Jaeger hoặc OpenTelemetry.</li>
+<li><b>Metrics</b>: Prometheus + Grafana (độ trễ, tỉ lệ lỗi, lag của Kafka).</li>
+<li><b>Health check</b>: Actuator <code>/actuator/health</code>, phân biệt liveness (còn sống không) và readiness (sẵn sàng nhận request chưa) trên K8s.</li>
+<li><b>Triển khai</b>: mỗi service một container image, chạy trên Docker Compose (dev) hoặc K8s. Sidecar / service mesh lo mTLS và retry thay cho code.</li>
+<li><b>Strangler Fig</b>: đặt gateway trước monolith, tách dần từng chức năng sang service mới và chuyển route sang, tới khi monolith không còn gì.</li>
+<li><b>Anti-corruption layer</b>: lớp dịch giữa hệ thống mới và hệ thống cũ, để mô hình cũ không "lây" sang mô hình mới.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Khi nào KHÔNG nên dùng microservices?</div><div class="a">Team nhỏ, nghiệp vụ chưa ổn định, chưa có CI/CD và monitoring, tải chưa cần scale riêng. Khi đó modular monolith rẻ hơn, và có thể tách dần về sau bằng Strangler Fig.</div></div>
+<div class="qa"><div class="q">Vì sao các service không nên dùng chung một database?</div><div class="a">Ràng buộc chặt: sửa schema ảnh hưởng nhiều service, không deploy độc lập được, không scale riêng được, và không rõ ai sở hữu dữ liệu. Thành distributed monolith.</div></div>
+<div class="qa"><div class="q">Saga choreography khác orchestration?</div><div class="a">Choreography: các service nghe event của nhau, không có điều phối, ít phụ thuộc nhưng khó theo dõi. Orchestration: một orchestrator ra lệnh từng bước và giữ trạng thái, dễ theo dõi nhưng tập trung logic. Luồng ngắn (3 service) thì choreography; luồng dài, nhiều nhánh thì orchestration.</div></div>
+<div class="qa"><div class="q">Compensating action là gì? Cho ví dụ.</div><div class="a">Nghiệp vụ ngược lại để "hủy" một bước đã commit, vì không rollback được nữa. Ví dụ: thanh toán lỗi → Inventory trả lại hàng đã giữ → Order chuyển CANCELLED. Hành động bù cũng phải idempotent.</div></div>
+<div class="qa"><div class="q">Outbox giải quyết vấn đề gì? Đảm bảo mức nào?</div><div class="a">Giải quyết dual write (DB và Kafka lệch nhau): ghi event vào bảng outbox trong cùng transaction với dữ liệu, relay gửi sau. Đảm bảo at-least-once: không mất nhưng có thể trùng, nên consumer phải idempotent.</div></div>
+<div class="qa"><div class="q">Làm consumer idempotent bằng cách nào?</div><div class="a">Lưu <code>event_id</code> đã xử lý vào bảng có unique (trong cùng transaction với việc xử lý), hoặc dựa vào unique key nghiệp vụ, hoặc thao tác vốn idempotent (set trạng thái chứ không cộng dồn). Nhận trùng thì bỏ qua.</div></div>
+<div class="qa"><div class="q">Circuit breaker có mấy trạng thái, chuyển đổi thế nào?</div><div class="a">CLOSED (gọi bình thường, đếm lỗi) → lỗi vượt ngưỡng → OPEN (trả lỗi hoặc fallback ngay) → hết thời gian chờ → HALF_OPEN (cho vài request thử) → ổn thì CLOSED, lỗi thì OPEN.</div></div>
+<div class="qa"><div class="q">Retry nguy hiểm khi nào?</div><div class="a">Với thao tác không idempotent (tạo đơn, trừ tiền) thì có thể chạy hai lần. Retry dồn dập không backoff làm service đang yếu sập hẳn (retry storm). Cần backoff, jitter, giới hạn số lần, kết hợp circuit breaker.</div></div>
+<div class="qa"><div class="q">Làm sao theo dõi một request đi qua 5 service?</div><div class="a">Distributed tracing: traceId sinh ở cửa vào, truyền qua header (W3C <code>traceparent</code>) và qua header của message Kafka; mỗi service ghi span và gắn traceId vào log. Xem trên Zipkin, Jaeger, hoặc tìm theo traceId trong Kibana.</div></div>
+<div class="qa"><div class="q">Cần hiển thị đơn hàng kèm tên user (dữ liệu ở 2 service) thì làm sao?</div><div class="a">API Composition: gọi cả hai rồi gộp (gọi theo lô danh sách id để tránh N+1), hoặc Order lưu sẵn bản copy tên user nhận qua event, hoặc dựng view đọc riêng (CQRS).</div></div>
+<div class="qa"><div class="q">CQRS là gì, khi nào dùng?</div><div class="a">Tách mô hình ghi và mô hình đọc; phía đọc là view tối ưu cho query, được cập nhật bằng event. Dùng khi đọc nhiều và phức tạp hơn ghi rất nhiều. Đổi lại: phía đọc có độ trễ, và tốn thêm hạ tầng.</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

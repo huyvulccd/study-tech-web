@@ -25,18 +25,16 @@
   <a href="#plan">🗓️ Cách học trang này</a>
   <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
-  <div class="overall" style="margin-top:18px"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
-  <div class="overall"><a href="../on-tap-jpa/index.html" style="padding:0">→ Trang JPA + transaction</a></div>
-  <div class="overall"><a href="../on-tap-concurrency/index.html" style="padding:0">← Trang Concurrency</a></div>
-  <div class="overall"><a href="../on-tap-08-12/index.html" style="padding:0">← Trang 8 chủ đề (08/12)</a></div>
+  <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
+  <div class="overall">Trang ôn khác:<br><a href="../on-tap-java-core/index.html" style="padding:0;display:inline">Java Core</a> · <a href="../on-tap-concurrency/index.html" style="padding:0;display:inline">Concurrency + Kafka</a> · <a href="../on-tap-spring/index.html" style="padding:0;display:inline">Spring core</a> · <a href="../on-tap-jpa/index.html" style="padding:0;display:inline">JPA + Transaction</a> · <a href="../on-tap-jwt/index.html" style="padding:0;display:inline">JWT · Keycloak</a> · <a href="../on-tap-microservices/index.html" style="padding:0;display:inline">Microservices + Gateway</a> · <a href="../on-tap-redis-kafka/index.html" style="padding:0;display:inline">Kafka + Redis</a></div>
 </nav>
 
 <main>
 
 <section id="plan" class="quick">
 <h2>🗓️ Cách học trang này (T6 11/12 · 2,5h)</h2>
-<p>Mặc định là <b>MySQL 8 / InnoDB</b>, vì các dự án của bạn chạy trên MySQL. Chỗ nào PostgreSQL khác thì có ghi chú. Trang 08-12 đã có phần “6 nhóm tối ưu SQL”, còn trang này đào sâu những chỗ bạn từng trả lời hổng: đọc EXPLAIN (câu 18), FOR UPDATE và index (câu 17), cạn pool (câu 11).</p>
+<p>Mặc định là <b>MySQL 8 / InnoDB</b>, vì các dự án của bạn chạy trên MySQL. Chỗ nào PostgreSQL khác thì có ghi chú. Mục 1 là tổng quan “6 nhóm tối ưu SQL” (chuyển từ trang 08-12). Các mục sau đào sâu những chỗ bạn từng trả lời hổng: đọc EXPLAIN (câu 18), FOR UPDATE và index (câu 17), cạn pool (câu 11).</p>
 <table>
 <tr><th>Thời gian</th><th>Việc</th><th>Mục</th></tr>
 <tr><td>15 phút</td><td>Quiz trang Concurrency (mục 1, 2)</td><td>—</td></tr>
@@ -54,8 +52,116 @@
 </section>
 
 <!-- ============================================================ -->
+<section class="topic" id="tuning">
+<h2>1. SQL tuning</h2>
+<div class="asked">Họ hỏi: "Có bao nhiêu cách tối ưu SQL? Trình bày chi tiết."</div>
+
+<div class="say">
+<p>"Theo em, tối ưu SQL có thể chia thành 6 nhóm cách, làm theo thứ tự từ rẻ đến đắt.</p>
+<p>Đầu tiên là <b>đo trước khi sửa</b>. Em dùng slow query log để tìm query chậm, rồi chạy EXPLAIN hoặc EXPLAIN ANALYZE để xem query có dùng index không, quét bao nhiêu dòng, có bị filesort hay tạo bảng tạm không.</p>
+<p>Thứ hai là <b>index</b>: tạo composite index đúng thứ tự, cột so sánh bằng đặt trước, cột so sánh khoảng đặt sau; dùng covering index để khỏi phải đọc lại bảng; và xóa index thừa vì index làm chậm thao tác ghi.</p>
+<p>Thứ ba là <b>viết lại query</b>: không bọc hàm lên cột trong WHERE, tránh ép kiểu ngầm, chỉ SELECT những cột cần, và phân trang sâu thì dùng keyset thay cho OFFSET.</p>
+<p>Thứ tư là <b>tầng ứng dụng</b>: bỏ N+1 query, gom insert/update theo batch, và cache những dữ liệu đọc nhiều.</p>
+<p>Thứ năm là <b>thiết kế dữ liệu</b>: chọn kiểu dữ liệu gọn, dùng bảng tổng hợp, partition theo thời gian, và chuyển dữ liệu cũ sang kho lưu trữ.</p>
+<p>Cuối cùng là <b>hạ tầng</b>: chỉnh buffer pool, connection pool, thêm read replica.</p>
+<p>Trong dự án, em từng tối ưu màn search member trên 700 nghìn bản ghi từ khoảng 4 phút xuống 0.5 giây. Nguyên nhân là index có cột bị bọc hàm <code>DATE()</code> nên query không dùng được, em sửa lại index. Em cũng tối ưu xử lý file CSV từ 3 phút xuống dưới 10 giây bằng cách gom batch và chia nhỏ để không vượt giới hạn tham số của DB."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Đo → Index → Viết lại query → Ứng dụng → Thiết kế dữ liệu → Hạ tầng · chuyện 4 phút → 0.5s · chuyện CSV</div>
+
+<h3>Nhóm 1: Đo và chẩn đoán</h3>
+<details class="block"><summary>Tìm query chậm ở đâu?</summary><div class="body">
+<ul>
+<li><b>Slow query log</b>: <code>slow_query_log=ON</code>, <code>long_query_time=1</code> (giây). Có thể bật thêm <code>log_queries_not_using_indexes</code>.</li>
+<li><b>Performance Schema / sys schema</b>: view <code>sys.statement_analysis</code> xếp các câu query theo tổng thời gian chạy.</li>
+<li><b>Từ ứng dụng</b>: APM, log thời gian chạy query, log SQL của Hibernate (chỉ bật ở môi trường dev).</li>
+</ul>
+<p>Nguyên tắc: <b>sửa query tốn nhiều tổng thời gian nhất</b> (thời gian mỗi lần × số lần gọi), không nhất thiết là query chậm nhất một lần.</p>
+</div></details>
+
+
+<h3>Nhóm 2: Index</h3>
+<p>Index, EXPLAIN và phân trang có mục riêng ở dưới (mục 2, 3, 4).</p>
+
+
+
+
+<h3>Nhóm 3: Viết lại query</h3>
+
+<details class="block"><summary>Các mẹo viết query khác</summary><div class="body">
+<ul>
+<li><b>Chỉ SELECT cột cần</b>: ít dữ liệu truyền đi hơn, và có cơ hội dùng covering index.</li>
+<li><code>NOT IN (subquery)</code> có NULL sẽ cho kết quả sai hoặc rỗng → dùng <code>NOT EXISTS</code>.</li>
+<li>Subquery tương quan chạy theo từng dòng → thử viết lại bằng JOIN hoặc EXISTS. Optimizer của MySQL 8 tự xử lý được nhiều trường hợp, nên <b>đo lại</b> sau khi sửa.</li>
+<li>JOIN: cột nối ở bảng bên trong phải có index; lọc bớt dữ liệu trước khi JOIN. MySQL 8.0.18+ có hash join cho phép nối bằng mà không có index.</li>
+<li>Tránh <code>ORDER BY RAND()</code> trên bảng lớn.</li>
+</ul>
+</div></details>
+
+
+<h3>Nhóm 4: Tầng ứng dụng</h3>
+<details class="block"><summary>N+1, batch, cache, transaction</summary><div class="body">
+<ul>
+<li><b>N+1</b>: 1 query lấy danh sách + N query lấy dữ liệu liên quan cho từng dòng. Sửa bằng <code>JOIN FETCH</code> / <code>@EntityGraph</code>, <code>@BatchSize</code>, hoặc tự gom thành query <code>WHERE id IN (...)</code>.</li>
+<li><b>Batch insert/update</b>: JDBC batch theo cụm 500–1000 dòng. Với MySQL Connector/J nên bật <code>rewriteBatchedStatements=true</code> để driver gộp thành INSERT nhiều giá trị. Lưu ý: Hibernate không batch được INSERT khi id sinh bằng <code>IDENTITY</code>.</li>
+<li><b>Giới hạn tham số</b>: một prepared statement của MySQL tối đa <b>65.535 placeholder</b>. INSERT 10.000 dòng × 7 cột = 70.000 tham số → lỗi → phải <b>chia nhỏ</b>.</li>
+<li><b>Cache</b> (Redis) cho dữ liệu đọc nhiều, ít đổi: cấu hình, bảng giá, danh mục. Phải tính chuyện cache lệch với DB và TTL.</li>
+<li><b>Transaction ngắn</b>: không gọi HTTP hay gửi mail khi đang giữ transaction. Transaction dài giữ lock lâu và chiếm connection.</li>
+</ul>
+<div class="cv">CSV 3 phút → dưới 10 giây. <b>[Kiểm lại cho đúng dự án]</b>: trước đó insert từng dòng hay một câu khổng lồ? Lỗi giới hạn tham số là của MySQL (65.535) hay do <code>&lt;foreach&gt;</code> của MyBatis? Mỗi cụm bao nhiêu dòng?</div>
+</div></details>
+
+<h3>Nhóm 5: Thiết kế dữ liệu</h3>
+<details class="block"><summary>Kiểu dữ liệu, bảng tổng hợp, partition, lưu trữ dữ liệu cũ</summary><div class="body">
+<ul>
+<li><b>Kiểu dữ liệu gọn</b>: <code>INT</code> thay vì <code>BIGINT</code> nếu đủ, <code>DATETIME</code> thay vì chuỗi, VARCHAR vừa đủ độ dài. Dữ liệu nhỏ thì nhiều dòng nằm vừa trong một trang và trong RAM hơn.</li>
+<li><b>Chuẩn hóa / phi chuẩn hóa</b>: chuẩn hóa để tránh trùng dữ liệu; chấp nhận lưu trùng một chút (ví dụ lưu sẵn <code>total</code>) khi đọc nhiều hơn ghi rất nhiều.</li>
+<li><b>Bảng tổng hợp</b>: báo cáo theo ngày hoặc tháng được batch tính sẵn, thay vì GROUP BY trên hàng triệu dòng mỗi lần mở báo cáo.</li>
+<li><b>Partition</b> (ví dụ RANGE theo tháng): query có điều kiện trên cột partition sẽ chỉ quét đúng phân vùng (partition pruning), và xóa dữ liệu cũ bằng <code>DROP PARTITION</code> rất nhanh. Ràng buộc: cột partition phải nằm trong <b>mọi</b> unique key, kể cả PK.</li>
+<li><b>Lưu trữ dữ liệu cũ</b>: chuyển dữ liệu lâu năm sang bảng hoặc kho lưu trữ riêng.</li>
+<li><b>Sharding</b>: chia dữ liệu sang nhiều DB. Đây là phương án cuối cùng vì rất phức tạp (JOIN và transaction xuyên shard).</li>
+</ul>
+</div></details>
+
+<h3>Nhóm 6: Hạ tầng và cấu hình</h3>
+<details class="block"><summary>Buffer pool, connection pool, replica</summary><div class="body">
+<ul>
+<li><code>innodb_buffer_pool_size</code>: bộ nhớ đệm dữ liệu và index. Trên máy chỉ chạy DB thường đặt phần lớn RAM, khoảng 50–75%. Bật <code>innodb_dedicated_server</code> (MySQL 8) thì MySQL tự đặt 75% khi RAM &gt; 4GB. Nhiều bài viết nói "tới 80%", nhưng phải chừa đủ RAM cho hệ điều hành và connection.</li>
+<li><b>Connection pool (HikariCP)</b>: pool to không có nghĩa là nhanh hơn. Nhiều connection quá thì DB phải chuyển ngữ cảnh liên tục. Cần đo thời gian chờ lấy connection.</li>
+<li><b>Read replica</b>: tách các query đọc sang replica. Lưu ý độ trễ đồng bộ: vừa ghi xong đọc ngay ở replica có thể chưa thấy dữ liệu mới, nên các trường hợp cần đọc lại ngay dữ liệu vừa ghi thì đọc ở master.</li>
+<li><b>Lock</b>: <code>UPDATE</code> hoặc <code>FOR UPDATE</code> trên cột không có index sẽ khóa rất nhiều dòng → luôn kiểm tra EXPLAIN cho các câu ghi.</li>
+</ul>
+</div></details>
+
+<h3>Chuyện thật trong dự án</h3>
+<details class="block" open><summary>Search member: 4 phút → 0.5 giây (STAR)</summary><div class="body">
+<ul>
+<li><b>S (bối cảnh)</b>: màn search member của admin, bảng khoảng 700k member, mất khoảng 4 phút.</li>
+<li><b>T (nhiệm vụ)</b>: tìm nguyên nhân và đưa thời gian về mức dùng được.</li>
+<li><b>A (hành động)</b>:
+  <ul>
+  <li>Khoanh vùng thấy chậm nằm ở query. EXPLAIN ANALYZE cho thấy optimizer <b>không chọn composite index mới</b>.</li>
+  <li>Lý do: cột cuối của index khai báo dạng hàm <code>DATE(col)</code>, trong khi query so sánh <code>&lt;</code>, <code>&gt;</code> trên cột gốc nên biểu thức không khớp.</li>
+  <li>Hậu quả: MySQL chọn index khác kém chọn lọc, lấy ra khoảng 100k dòng rồi lọc tiếp và filesort.</li>
+  <li>Cách sửa: đổi index về cột gốc (so sánh bằng trước, so sánh khoảng cuối, khớp ORDER BY), rồi kiểm chứng trên dữ liệu cỡ production.</li>
+  </ul></li>
+<li><b>R (kết quả)</b>: khoảng 0.5 giây (nhanh hơn khoảng 480 lần). Plan chuyển sang <code>range</code> và không còn <code>Using filesort</code>.</li>
+</ul>
+<div class="warn">Chuẩn bị câu "100k dòng mà mất 4 phút?". Hãy biết thời gian tốn vào đâu: đọc lại bảng cho từng dòng, filesort tràn ra đĩa, JOIN, hay COUNT để phân trang. <b>[điền nguyên nhân thật]</b></div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Kể 5 trường hợp index không được dùng.</div><div class="a">Bọc hàm hoặc phép tính lên cột · <code>LIKE '%x'</code> · ép kiểu ngầm (cột VARCHAR so với số) · thiếu cột đầu của composite index · OR giữa các cột khác nhau · điều kiện khớp quá nhiều dòng nên optimizer thấy quét bảng còn rẻ hơn.</div></div>
+<div class="qa"><div class="q">Composite index <code>(a, b, c)</code>, query <code>WHERE a=1 AND b&gt;5 AND c=3</code> dùng index tới đâu?</div><div class="a">Dùng <code>a</code> (so sánh bằng) và <code>b</code> (so sánh khoảng) để định vị. <code>c</code> sau cột so sánh khoảng thì không dùng để định vị được nữa, chỉ có thể được lọc sớm nhờ ICP. Index tốt hơn cho query này: <code>(a, c, b)</code>.</div></div>
+<div class="qa"><div class="q">Insert 10.000 dòng một lần bị lỗi quá nhiều tham số. Vì sao, sửa thế nào?</div><div class="a">Một prepared statement của MySQL tối đa 65.535 placeholder; 10k dòng × 7 cột đã vượt. Sửa: chia thành cụm (ví dụ 1000 dòng) và dùng JDBC batch, bật <code>rewriteBatchedStatements=true</code>.</div></div>
+<div class="qa"><div class="q">Thêm index vào bảng 700k dòng ở production có khóa bảng không?</div><div class="a">InnoDB tạo secondary index bằng online DDL (<code>INPLACE</code>, <code>LOCK=NONE</code>), vẫn đọc ghi được trong lúc build; chỉ có metadata lock ngắn ở đầu và cuối. Vẫn nên chạy ngoài giờ cao điểm và theo dõi độ trễ của replica.</div></div>
+<div class="qa"><div class="q">Partition khác index thế nào? Khi nào dùng partition?</div><div class="a">Index giúp tìm nhanh trong một bảng. Partition chia bảng thành nhiều phần vật lý theo một cột (thường là thời gian); query có điều kiện trên cột đó chỉ quét phần liên quan (pruning), xóa dữ liệu cũ bằng DROP PARTITION. Dùng cho bảng rất lớn chia được theo thời gian (log, lịch sử). Ràng buộc: cột partition phải nằm trong mọi unique key.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
 <section class="topic" id="index">
-<h2>1. Index trong InnoDB</h2>
+<h2>2. Index trong InnoDB</h2>
 <div class="asked">Hay gặp: “Index hoạt động thế nào? Vì sao có index mà query vẫn chậm? Composite index đặt cột nào trước?”</div>
 
 <div class="say">
@@ -137,7 +243,7 @@ CREATE INDEX idx_booking_status_pickup ON booking(status, pickup_time, car_id);<
 
 <!-- ============================================================ -->
 <section class="topic" id="explain">
-<h2>2. Đọc EXPLAIN và chẩn đoán query chậm</h2>
+<h2>3. Đọc EXPLAIN và chẩn đoán query chậm</h2>
 <div class="asked">Câu bạn từng sai (câu 18): nhầm <code>type = index</code> là tốt, nhầm “Using index” là có dùng index.</div>
 
 <div class="say">
@@ -197,7 +303,7 @@ ORDER BY created_at DESC LIMIT 50;
 
 <!-- ============================================================ -->
 <section class="topic" id="paging">
-<h2>3. Phân trang: OFFSET và keyset</h2>
+<h2>4. Phân trang: OFFSET và keyset</h2>
 <div class="asked">Hay gặp: “Trang 10.000 load rất chậm, vì sao và sửa thế nào?”</div>
 
 <div class="say">
@@ -241,7 +347,7 @@ ORDER BY b.created_at DESC, b.id DESC;</code></pre>
 
 <!-- ============================================================ -->
 <section class="topic" id="isolation">
-<h2>4. Transaction và isolation level</h2>
+<h2>5. Transaction và isolation level</h2>
 <div class="asked">Hay gặp: “Có mấy mức isolation? Mặc định của MySQL là gì? Phantom read là gì, MySQL có chặn không?”</div>
 
 <div class="say">
@@ -310,7 +416,7 @@ Wallet lockById(long id);
 
 <!-- ============================================================ -->
 <section class="topic" id="mvcc">
-<h2>5. MVCC: đọc không khóa</h2>
+<h2>6. MVCC: đọc không khóa</h2>
 <div class="asked">Hay gặp: “MVCC là gì? Vì sao đọc không chặn ghi?”</div>
 
 <div class="say">
@@ -340,7 +446,7 @@ Wallet lockById(long id);
 
 <!-- ============================================================ -->
 <section class="topic" id="locks">
-<h2>6. Lock trong InnoDB và deadlock</h2>
+<h2>7. Lock trong InnoDB và deadlock</h2>
 <div class="asked">Câu bạn từng làm (câu 17): <code>SELECT … FOR UPDATE</code> trên cột không có index thì khóa gì?</div>
 
 <div class="say">
@@ -411,7 +517,7 @@ UPDATE car SET status='FREE' WHERE id = 2; -- chờ  UPDATE car SET status='FREE
 
 <!-- ============================================================ -->
 <section class="topic" id="optimistic">
-<h2>7. Optimistic và pessimistic lock</h2>
+<h2>8. Optimistic và pessimistic lock</h2>
 <div class="asked">Câu bạn từng làm (câu 3, 17): “Hai người cùng sửa một bản ghi” và “form sửa giá xe”.</div>
 
 <div class="say">
@@ -461,7 +567,7 @@ public CarDto updatePrice(long id, UpdatePriceRequest req) {
 
 <!-- ============================================================ -->
 <section class="topic" id="hikari">
-<h2>8. Connection pool: HikariCP</h2>
+<h2>9. Connection pool: HikariCP</h2>
 <div class="asked">Câu bạn từng làm (câu 11, C1): REQUIRES_NEW làm cạn pool; batch 80 thread mà pool 20 connection.</div>
 
 <div class="say">
@@ -511,7 +617,7 @@ public CarDto updatePrice(long id, UpdatePriceRequest req) {
 
 <!-- ============================================================ -->
 <section class="topic" id="scale">
-<h2>9. Scale database: replica, partition, sharding</h2>
+<h2>10. Scale database: replica, partition, sharding</h2>
 <div class="asked">Hay gặp: “Dữ liệu và tải tăng gấp 10 lần thì em làm gì với DB?”</div>
 
 <div class="say">
