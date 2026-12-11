@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn SQL Java Middle: index, EXPLAIN, isolation, lock, HikariCP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-store="on-tap-sql">
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn SQL (Java Middle)</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: explain, gap lock, mvcc, hikari…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#plan">🗓️ Cách học trang này</a>
+  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+  <div class="overall"><a href="../on-tap-jpa/index.html" style="padding:0">→ Trang JPA + transaction</a></div>
+  <div class="overall"><a href="../on-tap-concurrency/index.html" style="padding:0">← Trang Concurrency</a></div>
+  <div class="overall"><a href="../on-tap-08-12/index.html" style="padding:0">← Trang 8 chủ đề (08/12)</a></div>
+</nav>
+
+<main>
+
+<section id="plan" class="quick">
+<h2>🗓️ Cách học trang này (T6 11/12 · 2,5h)</h2>
+<p>Mặc định là <b>MySQL 8 / InnoDB</b>, vì các dự án của bạn chạy trên MySQL. Chỗ nào PostgreSQL khác thì có ghi chú. Trang 08-12 đã có phần “6 nhóm tối ưu SQL”, còn trang này đào sâu những chỗ bạn từng trả lời hổng: đọc EXPLAIN (câu 18), FOR UPDATE và index (câu 17), cạn pool (câu 11).</p>
+<table>
+<tr><th>Thời gian</th><th>Việc</th><th>Mục</th></tr>
+<tr><td>15 phút</td><td>Quiz trang Concurrency (mục 1, 2)</td><td>—</td></tr>
+<tr><td>60 phút</td><td>Index, EXPLAIN, phân trang keyset</td><td>1, 2, 3</td></tr>
+<tr><td>50 phút</td><td>Isolation, MVCC, lock của InnoDB, deadlock, optimistic/pessimistic</td><td>4, 5, 6, 7</td></tr>
+<tr><td>20 phút</td><td>HikariCP, scale DB</td><td>8, 9</td></tr>
+<tr><td>20 phút</td><td>Nói to 3 bài nói: index/EXPLAIN, isolation/lock, HikariCP. Quiz “chỉ câu chưa thuộc”</td><td>—</td></tr>
+</table>
+</section>
+
+<section id="quick" class="quick">
+  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <p>Nhớ <b>từ khóa</b> rồi tự nói bằng lời của mình. Mỗi bài nói kết bằng một chuyện thật trong dự án, đừng kết bằng “tùy trường hợp” mà không nêu tiêu chí.</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="index">
+<h2>1. Index trong InnoDB</h2>
+<div class="asked">Hay gặp: “Index hoạt động thế nào? Vì sao có index mà query vẫn chậm? Composite index đặt cột nào trước?”</div>
+
+<div class="say">
+<p>"InnoDB lưu index dạng <b>B+Tree</b>. <b>Clustered index</b> chính là primary key, lá của nó chứa cả dòng dữ liệu. <b>Secondary index</b> thì lá chỉ chứa giá trị cột index cộng với primary key, nên cần cột khác thì phải quay lại clustered index đọc thêm, gọi là <b>đọc lại bảng</b>. Với nhiều dòng, việc này là rất nhiều lần đọc ngẫu nhiên, nên đôi khi optimizer bỏ index và quét cả bảng.</p>
+<p>Composite index tuân theo quy tắc <b>leftmost prefix</b>: index (a, b, c) dùng được cho a, (a, b), (a, b, c), không dùng được nếu thiếu a. Em đặt cột so sánh bằng trước, cột so sánh khoảng hoặc cột ORDER BY sau cùng, vì sau cột khoảng đầu tiên các cột còn lại không dùng để định vị được nữa. Nếu index chứa đủ cột query cần thì là <b>covering index</b>, không phải đọc lại bảng.</p>
+<p>Index mất tác dụng khi bọc hàm lên cột, ép kiểu ngầm, LIKE bắt đầu bằng %, hoặc OR giữa hai cột khác nhau. Index cũng có giá: mỗi lần ghi phải cập nhật thêm index.</p>
+<p>Trong dự án, màn tìm member trên 700 nghìn bản ghi mất khoảng 4 phút vì điều kiện bọc DATE() lên cột thời gian. Em đổi thành so sánh khoảng &gt;= đầu ngày và &lt; đầu ngày hôm sau, sửa index cho đúng thứ tự, còn khoảng 0,5 giây."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> B+Tree · clustered = PK, lá chứa dòng · secondary = cột + PK → đọc lại bảng · leftmost prefix · bằng trước, khoảng/ORDER BY sau · covering · hàm/ép kiểu/%x/OR làm mất index · ghi chậm hơn · chuyện DATE() 4 phút → 0,5s</div>
+
+<h3>Cấu trúc</h3>
+<details class="block"><summary>B+Tree, clustered và secondary index</summary><div class="body">
+<ul>
+<li><b>B+Tree</b>: cây cân bằng, nút trong chỉ chứa khóa để dẫn đường, dữ liệu nằm ở lá, các lá nối thành danh sách liên kết nên quét theo khoảng (<code>BETWEEN</code>, <code>ORDER BY</code>) chỉ cần đi dọc lá. Mỗi nút là một trang 16KB, nên cây thường chỉ cao 3–4 tầng cho hàng chục triệu dòng.</li>
+<li><b>Clustered index</b>: mỗi bảng InnoDB có đúng một, theo PK (không có PK thì lấy UNIQUE NOT NULL đầu tiên, không có nữa thì InnoDB tự tạo cột ẩn). Dữ liệu được sắp vật lý theo PK.</li>
+<li><b>Secondary index</b>: lá chứa (giá trị cột index, PK). Tra theo secondary index → được PK → tra tiếp clustered index. MySQL gọi bước thứ hai là đọc lại bảng; nhiều người gọi là “back to table” hay “bookmark lookup”.</li>
+<li><b>PK nên ngắn và tăng dần</b>: chèn luôn vào cuối cây. UUID v4 ngẫu nhiên làm chèn rải khắp cây → tách trang, phân mảnh, và mọi secondary index to thêm vì chứa PK 16 byte (hoặc 36 byte nếu lưu chuỗi). Cần UUID thì dùng loại có thứ tự thời gian (UUID v7) lưu <code>BINARY(16)</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Composite index: thứ tự cột và leftmost prefix</summary><div class="body">
+<p>Với <code>INDEX(a, b, c)</code>, dữ liệu trong index được sắp theo a, rồi b trong cùng a, rồi c trong cùng (a, b). Vì vậy:</p>
+<table>
+<tr><th>Điều kiện</th><th>Dùng index?</th></tr>
+<tr><td><code>a = 1</code></td><td>Có (1 cột)</td></tr>
+<tr><td><code>a = 1 AND b = 2</code></td><td>Có (2 cột)</td></tr>
+<tr><td><code>b = 2</code></td><td>Không định vị được (thiếu a). Có thể quét toàn bộ index nếu covering</td></tr>
+<tr><td><code>a = 1 AND b &gt; 5 AND c = 3</code></td><td>Định vị bằng a, b; <code>c</code> chỉ được lọc trong index nhờ ICP</td></tr>
+<tr><td><code>a = 1 ORDER BY b</code></td><td>Có, và không cần filesort</td></tr>
+<tr><td><code>a &gt; 1 ORDER BY b</code></td><td>Có cho a, nhưng phải filesort vì b không còn sắp sẵn trên nhiều giá trị a</td></tr>
+</table>
+<p><b>Cách chọn thứ tự</b>: (1) cột so sánh bằng, cột chọn lọc cao trước; (2) cột so sánh khoảng hoặc cột ORDER BY sau cùng; (3) nếu có thể thì thêm cột SELECT vào cuối để thành covering.</p>
+<pre><code>-- Đặt xe: tìm đơn đang chờ nhận xe trong khung giờ, mới nhất trước
+SELECT id, car_id, pickup_time FROM booking
+WHERE status = 'CONFIRMED'
+  AND pickup_time &gt;= '2026-12-11 00:00' AND pickup_time &lt; '2026-12-12 00:00'
+ORDER BY pickup_time;
+-- Index đúng: bằng trước, khoảng/ORDER BY sau; thêm car_id để covering
+CREATE INDEX idx_booking_status_pickup ON booking(status, pickup_time, car_id);</code></pre>
+<div class="tip">Câu 18 bạn từng làm: viết điều kiện ngày bằng <code>&gt;=</code> và <code>&lt;</code> chứ đừng dùng <code>BETWEEN '…00:00' AND '…23:59:59'</code>, vì sẽ sót các bản ghi có phần lẻ giây (DATETIME(6)) như 23:59:59.5.</div>
+</div></details>
+
+<h3>Khi index không được dùng</h3>
+<details class="block"><summary>Các cách viết làm index vô dụng</summary><div class="body">
+<table>
+<tr><th>Viết sai</th><th>Vì sao</th><th>Sửa</th></tr>
+<tr><td><code>WHERE DATE(created_at) = '2026-12-11'</code></td><td>Bọc hàm lên cột: index sắp theo giá trị gốc, không theo DATE()</td><td><code>created_at &gt;= '2026-12-11' AND created_at &lt; '2026-12-12'</code>, hoặc functional index (MySQL 8.0.13+)</td></tr>
+<tr><td><code>WHERE phone = 971119202</code> (cột VARCHAR)</td><td>So chuỗi với số → MySQL đổi từng dòng sang số</td><td>Viết đúng kiểu: <code>phone = '0971119202'</code></td></tr>
+<tr><td><code>LIKE '%vu'</code></td><td>Không biết bắt đầu từ đâu trên cây</td><td><code>LIKE 'vu%'</code>, full-text index, Elasticsearch</td></tr>
+<tr><td><code>a = 1 OR b = 2</code></td><td>Một index không phục vụ được cả hai nhánh</td><td><code>UNION ALL</code> hai query; đôi khi optimizer tự dùng index merge</td></tr>
+<tr><td>Join hai cột khác charset/collation</td><td>Phải đổi charset trước khi so</td><td>Thống nhất <code>utf8mb4</code> và collation</td></tr>
+<tr><td>Điều kiện khớp quá nhiều dòng (status = 'ACTIVE' chiếm 90%)</td><td>Optimizer thấy đọc lại bảng đắt hơn quét bảng</td><td>Đây là quyết định đúng; thêm cột chọn lọc hơn vào index hoặc làm covering</td></tr>
+</table>
+</div></details>
+
+<details class="block"><summary>Covering, ICP, functional, invisible, cái giá của index</summary><div class="body">
+<ul>
+<li><b>Covering index</b>: mọi cột query cần đều nằm trong index → <code>Extra: Using index</code>. Nhớ PK luôn có sẵn trong secondary index, nên <code>SELECT id, status FROM t WHERE status=?</code> với <code>INDEX(status)</code> là covering.</li>
+<li><b>ICP (Index Condition Pushdown)</b>: điều kiện trên cột thuộc index nhưng không dùng định vị được thì vẫn lọc ngay trong index trước khi đọc dòng đầy đủ → <code>Using index condition</code>.</li>
+<li><b>Functional index</b>: <code>INDEX((DATE(created_at)))</code>, chỉ dùng được khi query viết đúng biểu thức. Là phương án phụ; ưu tiên sửa query.</li>
+<li><b>Invisible index</b>: <code>ALTER TABLE t ALTER INDEX idx INVISIBLE</code>: optimizer bỏ qua nhưng index vẫn được cập nhật → thử “xóa index” an toàn, bật lại tức thì.</li>
+<li><b>Cái giá</b>: mỗi INSERT/UPDATE/DELETE phải sửa thêm từng index; tốn đĩa và buffer pool. Index <code>(a)</code> là thừa khi đã có <code>(a, b)</code>.</li>
+<li>Thêm index trên bảng lớn ở production: online DDL <code>ALGORITHM=INPLACE, LOCK=NONE</code> vẫn cho ghi trong lúc build, nhưng vẫn tốn I/O và có thể làm replica trễ → chạy giờ thấp điểm, hoặc dùng gh-ost / pt-online-schema-change.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Clustered index khác secondary index thế nào trong InnoDB?</div><div class="a">Clustered index là PK, lá chứa cả dòng; mỗi bảng có đúng một. Secondary index: lá chứa giá trị cột index + PK, cần cột khác thì tra tiếp clustered index (đọc lại bảng).</div></div>
+<div class="qa"><div class="q">Vì sao không nên dùng UUID v4 làm PK trong InnoDB?</div><div class="a">Ngẫu nhiên → chèn rải khắp B+Tree → tách trang, phân mảnh, buffer pool kém hiệu quả; PK dài làm mọi secondary index to hơn. Dùng BIGINT tăng dần, hoặc UUID v7 (có thứ tự thời gian) lưu BINARY(16).</div></div>
+<div class="qa"><div class="q">INDEX(status, pickup_time). Query <code>WHERE pickup_time &gt; ?</code> có dùng index để định vị không?</div><div class="a">Không, vì thiếu cột đầu status (leftmost prefix). Có thể vẫn quét toàn bộ index nếu covering (type = index), nhưng không nhảy thẳng tới được.</div></div>
+<div class="qa"><div class="q">Query có <code>status = ? AND created_at &gt;= ? ORDER BY created_at</code>. Index nên là (created_at, status) hay (status, created_at)? Vì sao?</div><div class="a">(status, created_at): cột bằng trước, cột khoảng + ORDER BY sau. Định vị bằng status rồi quét khoảng created_at đã sắp sẵn → không filesort. Đặt created_at trước thì status chỉ lọc được, không định vị được.</div></div>
+<div class="qa"><div class="q">Covering index là gì? Nhìn ở đâu để biết query đang dùng covering?</div><div class="a">Index chứa đủ mọi cột query cần (kể cả PK có sẵn), không phải đọc lại bảng. EXPLAIN cột Extra có “Using index”.</div></div>
+<div class="qa"><div class="q">Cột phone là VARCHAR có index. <code>WHERE phone = 971119202</code> chậm, vì sao?</div><div class="a">So chuỗi với số → MySQL ép kiểu từng dòng sang số → không dùng index (và còn sai nghĩa: mất số 0 đầu). Viết đúng kiểu chuỗi.</div></div>
+<div class="qa"><div class="q">Có index trên status mà optimizer vẫn quét toàn bảng. Có phải optimizer sai không?</div><div class="a">Thường là đúng: status khớp tỉ lệ lớn dòng thì đọc lại bảng ngẫu nhiên đắt hơn quét tuần tự. Sửa bằng index chọn lọc hơn/covering, hoặc kiểm thống kê (ANALYZE TABLE) nếu ước lượng lệch.</div></div>
+<div class="qa"><div class="q">Nhiều index có hại gì?</div><div class="a">Ghi chậm (mỗi index phải cập nhật), tốn đĩa và buffer pool, optimizer có nhiều lựa chọn dễ chọn sai. Xóa index trùng prefix và index không dùng (sys.schema_unused_indexes).</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="explain">
+<h2>2. Đọc EXPLAIN và chẩn đoán query chậm</h2>
+<div class="asked">Câu bạn từng sai (câu 18): nhầm <code>type = index</code> là tốt, nhầm “Using index” là có dùng index.</div>
+
+<div class="say">
+<p>"Khi có query chậm, em làm theo thứ tự: tìm query qua slow query log, ưu tiên query có tổng thời gian lớn nhất chứ không chỉ chậm nhất một lần, rồi chạy EXPLAIN.</p>
+<p>Trong EXPLAIN em nhìn bốn chỗ. Cột <b>type</b>, từ tốt đến xấu: const, eq_ref, ref, range, index, ALL. Phải nhớ <b>index ở đây là quét toàn bộ index</b>, chỉ hơn ALL một chút, không phải tốt. Cột <b>key</b> và <b>key_len</b> cho biết index nào được chọn và dùng tới cột thứ mấy của composite index. <b>rows</b> nhân <b>filtered</b> là số dòng ước lượng; đọc nhiều mà giữ lại ít là index chưa đủ chọn lọc. Cột <b>Extra</b>: Using filesort và Using temporary là dấu hiệu xấu; Using index là covering index, Using index condition là ICP.</p>
+<p>EXPLAIN chỉ là ước lượng. Muốn số thật thì dùng EXPLAIN ANALYZE từ MySQL 8.0.18, nó chạy thật query và cho thời gian từng bước. Nếu ước lượng lệch nhiều so với thật thì chạy ANALYZE TABLE để cập nhật thống kê.</p>
+<p>Sửa xong em so lại EXPLAIN: type từ ALL thành range hoặc ref, rows giảm mạnh, mất Using filesort."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> slow log, tổng thời gian · type: const &gt; eq_ref &gt; ref &gt; range &gt; index &gt; ALL · <b>index = quét toàn index, không tốt</b> · key, key_len (dùng tới cột mấy) · rows × filtered · Extra: filesort, temporary xấu; Using index = covering · EXPLAIN ANALYZE 8.0.18 · ANALYZE TABLE</div>
+
+<h3>Đọc từng cột</h3>
+<details class="block"><summary>Bảng các cột quan trọng</summary><div class="body">
+<table>
+<tr><th>Cột</th><th>Ý nghĩa</th><th>Đọc thế nào</th></tr>
+<tr><td><code>type</code></td><td>Cách truy cập bảng</td><td><code>const</code> (PK/UNIQUE = hằng, 1 dòng) · <code>eq_ref</code> (join theo PK/UNIQUE) · <code>ref</code> (index không unique, so bằng) · <code>range</code> (khoảng, IN) · <code>index</code> (<b>quét toàn bộ index</b>) · <code>ALL</code> (quét toàn bảng)</td></tr>
+<tr><td><code>possible_keys</code> / <code>key</code></td><td>Index có thể dùng / index được chọn</td><td><code>key = NULL</code>: không dùng index</td></tr>
+<tr><td><code>key_len</code></td><td>Số byte của phần index được dùng</td><td>Tính ra được composite index dùng tới cột thứ mấy (INT = 4, cột NULL được +1, VARCHAR(n) utf8mb4 = 4n + 2)</td></tr>
+<tr><td><code>rows</code>, <code>filtered</code></td><td>Số dòng ước lượng đọc, % còn lại sau lọc</td><td>rows lớn mà filtered nhỏ → đọc nhiều bỏ nhiều</td></tr>
+<tr><td><code>Extra</code></td><td>Thông tin thêm</td><td>Xấu: <code>Using filesort</code>, <code>Using temporary</code>, <code>Using join buffer</code>. Tốt: <code>Using index</code> (covering), <code>Using index condition</code> (ICP). <code>Using where</code>: lọc thêm sau khi đọc dòng</td></tr>
+</table>
+<div class="warn">Hai bẫy trong câu 18: (1) <code>type = index</code> nghĩa là quét hết index, không phải “có dùng index tốt”. (2) “Using index” chỉ xuất hiện khi covering; query có dùng index để định vị nhưng phải đọc lại bảng thì không có dòng này.</div>
+</div></details>
+
+<details class="block"><summary>Ví dụ trước và sau khi sửa</summary><div class="body">
+<pre><code>-- Trước: bọc hàm lên cột
+EXPLAIN SELECT * FROM member WHERE DATE(created_at) = '2026-11-01' ORDER BY created_at DESC LIMIT 50;
+-- type: ALL | key: NULL | rows: 700000 | Extra: Using where; Using filesort
+
+-- Sau: so sánh khoảng + index (created_at)
+EXPLAIN SELECT * FROM member
+WHERE created_at &gt;= '2026-11-01' AND created_at &lt; '2026-11-02'
+ORDER BY created_at DESC LIMIT 50;
+-- type: range | key: idx_member_created | rows: ~1200 | Extra: Using index condition; Backward index scan</code></pre>
+<p>Đọc kết quả: từ ALL thành range, rows giảm hàng trăm lần, mất filesort (index đã sắp sẵn, đọc ngược được nhờ “Backward index scan”).</p>
+</div></details>
+
+<details class="block"><summary>EXPLAIN ANALYZE, optimizer trace, thống kê</summary><div class="body">
+<ul>
+<li><code>EXPLAIN ANALYZE</code> (MySQL 8.0.18+): chạy thật, in cây thực thi với <code>actual time</code> và <code>rows</code> thật của từng bước. Cẩn thận với query nặng trên production.</li>
+<li><code>EXPLAIN FORMAT=TREE</code>: xem dạng cây, dễ đọc thứ tự join.</li>
+<li>Ước lượng lệch nhiều so với thật → thống kê index cũ → <code>ANALYZE TABLE t</code>. Dữ liệu lệch phân bố (một giá trị chiếm 90%) → histogram: <code>ANALYZE TABLE t UPDATE HISTOGRAM ON col</code>.</li>
+<li>Optimizer chọn index sai mà không sửa được bằng thống kê: <code>FORCE INDEX</code> là phương án cuối, vì dữ liệu đổi thì gợi ý cố định có thể thành sai.</li>
+<li>Tìm query: slow query log (<code>long_query_time</code>), <code>sys.statement_analysis</code>, APM. Ưu tiên theo <b>tổng thời gian = thời gian mỗi lần × số lần</b>.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Thứ tự các giá trị cột type từ tốt đến xấu? <code>type = index</code> có tốt không?</div><div class="a">const &gt; eq_ref &gt; ref &gt; range &gt; index &gt; ALL. <code>index</code> là quét toàn bộ index, chỉ hơn ALL vì index nhỏ hơn bảng. Không tốt.</div></div>
+<div class="qa"><div class="q">Extra “Using index” khác “Using index condition” thế nào?</div><div class="a">Using index: covering index, không đọc lại bảng. Using index condition: ICP, lọc điều kiện ngay trong index trước khi đọc dòng, nhưng vẫn đọc lại bảng.</div></div>
+<div class="qa"><div class="q">Có index (a, b, c) mà key_len chỉ bằng độ dài của a. Nghĩa là gì?</div><div class="a">Chỉ cột a dùng để định vị; b, c không dùng được (thiếu điều kiện b, hoặc a là so sánh khoảng, hoặc điều kiện trên b bị bọc hàm/ép kiểu).</div></div>
+<div class="qa"><div class="q">Using filesort xuất hiện khi nào, sửa thế nào?</div><div class="a">ORDER BY không khớp thứ tự index đang dùng (hoặc có cột khoảng chen giữa). Sửa: index (cột bằng…, cột ORDER BY) để đọc theo thứ tự sẵn. Filesort với LIMIT nhỏ, ít dòng thì không đáng lo.</div></div>
+<div class="qa"><div class="q">EXPLAIN khác EXPLAIN ANALYZE?</div><div class="a">EXPLAIN chỉ ước lượng, không chạy. EXPLAIN ANALYZE (8.0.18+) chạy thật, cho thời gian và số dòng thật từng bước. Lệch lớn → ANALYZE TABLE / histogram.</div></div>
+<div class="qa"><div class="q">Có 2 query: A chạy 2s, gọi 10 lần/ngày; B chạy 50ms, gọi 200 nghìn lần/ngày. Sửa cái nào trước?</div><div class="a">B: tổng 10.000s/ngày so với 20s của A. Ưu tiên theo tổng thời gian (sys.statement_analysis), trừ khi A chặn luồng nghiệp vụ quan trọng.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="paging">
+<h2>3. Phân trang: OFFSET và keyset</h2>
+<div class="asked">Hay gặp: “Trang 10.000 load rất chậm, vì sao và sửa thế nào?”</div>
+
+<div class="say">
+<p>"<code>LIMIT 20 OFFSET 200000</code> không nhảy thẳng tới dòng 200.000 được: database phải đọc và bỏ đi 200.000 dòng đầu rồi mới trả 20 dòng, nên trang càng sâu càng chậm. Thêm nữa, nếu giữa hai lần bấm trang có bản ghi mới chèn vào thì người dùng sẽ thấy dòng bị lặp hoặc bị sót.</p>
+<p>Cách sửa là <b>keyset pagination</b>, còn gọi là seek: nhớ giá trị sắp xếp của dòng cuối trang trước, trang sau lấy <code>WHERE (created_at, id) &lt; (giá trị cuối)</code> ORDER BY created_at DESC, id DESC LIMIT 20. Có index (created_at, id) thì mỗi trang đều nhanh như trang đầu. Phải thêm id vào để thứ tự là duy nhất khi nhiều dòng trùng created_at.</p>
+<p>Đánh đổi: keyset không nhảy tới trang bất kỳ được, chỉ đi tới và lui, hợp với cuộn vô hạn và API cho mobile. Nếu nghiệp vụ bắt buộc có số trang thì giữ OFFSET nhưng giới hạn số trang tối đa, hoặc dùng <b>deferred join</b>: lấy id bằng covering index trước rồi mới join lấy dòng đầy đủ."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> OFFSET đọc rồi bỏ · trùng/sót khi có dữ liệu mới · keyset: WHERE (sort, id) &lt; cursor · id phá hòa · index (sort, id) · không nhảy trang · deferred join · COUNT(*) cũng đắt</div>
+
+<details class="block"><summary>Code: OFFSET, keyset, deferred join</summary><div class="body">
+<pre><code>-- 1. OFFSET: chậm dần theo độ sâu
+SELECT * FROM booking ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 200000;
+
+-- 2. Keyset: client gửi lại cursor = (created_at, id) của dòng cuối trang trước
+SELECT * FROM booking
+WHERE (created_at, id) &lt; ('2026-12-10 08:00:00', 98765)
+ORDER BY created_at DESC, id DESC
+LIMIT 20;
+-- Index: (created_at, id). Nếu MySQL không tối ưu tốt điều kiện dạng hàng thì viết tách:
+-- WHERE created_at &lt; :t OR (created_at = :t AND id &lt; :id)
+
+-- 3. Deferred join: phần OFFSET chạy trên covering index nhỏ, chỉ 20 dòng phải đọc đầy đủ
+SELECT b.* FROM booking b
+JOIN (SELECT id FROM booking ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 200000) x
+  ON x.id = b.id
+ORDER BY b.created_at DESC, b.id DESC;</code></pre>
+<ul>
+<li>Spring Data: <code>Page</code> chạy thêm một query <code>COUNT(*)</code> mỗi lần, đắt trên bảng lớn. Không cần tổng số trang thì trả <code>Slice</code>; Spring Data 3.1+ có <code>ScrollPosition</code> / <code>Window</code> hỗ trợ keyset.</li>
+<li>Cursor gửi cho client nên mã hóa (Base64 của JSON) để client không tự sửa và API đổi được cấu trúc sau này.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Vì sao OFFSET lớn chậm?</div><div class="a">DB phải đọc rồi bỏ OFFSET dòng đầu (theo thứ tự index), không nhảy thẳng được. Chi phí tăng tuyến tính theo độ sâu trang.</div></div>
+<div class="qa"><div class="q">Keyset pagination: vì sao phải thêm id vào ORDER BY và điều kiện?</div><div class="a">Nhiều dòng có thể trùng created_at; chỉ dùng created_at thì cursor mơ hồ → lặp hoặc sót dòng. id làm thứ tự duy nhất.</div></div>
+<div class="qa"><div class="q">Nhược điểm của keyset?</div><div class="a">Không nhảy tới trang N bất kỳ, không có tổng số trang sẵn; cursor gắn với thứ tự sắp xếp, đổi bộ lọc/sắp xếp thì phải bắt đầu lại.</div></div>
+<div class="qa"><div class="q">Spring Data <code>Page</code> và <code>Slice</code> khác nhau gì về hiệu năng?</div><div class="a">Page chạy thêm COUNT(*) để biết tổng; Slice chỉ lấy size + 1 dòng để biết còn trang sau không → rẻ hơn trên bảng lớn.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="isolation">
+<h2>4. Transaction và isolation level</h2>
+<div class="asked">Hay gặp: “Có mấy mức isolation? Mặc định của MySQL là gì? Phantom read là gì, MySQL có chặn không?”</div>
+
+<div class="say">
+<p>"Transaction có bốn tính chất ACID. Trong đó isolation quyết định các transaction chạy song song thấy dữ liệu của nhau tới đâu. Có bốn mức chuẩn SQL: <b>READ UNCOMMITTED</b> cho phép dirty read, đọc dữ liệu chưa commit. <b>READ COMMITTED</b> chặn dirty read nhưng còn non-repeatable read, tức đọc lại một dòng thấy giá trị khác. <b>REPEATABLE READ</b> bảo đảm đọc lại thấy như cũ, theo chuẩn thì còn phantom, tức đọc lại theo điều kiện thấy thêm dòng mới. <b>SERIALIZABLE</b> chặn hết.</p>
+<p>MySQL InnoDB mặc định là REPEATABLE READ, PostgreSQL mặc định READ COMMITTED. Ở MySQL, SELECT thường đọc theo snapshot nên không thấy phantom; còn đọc có khóa như SELECT FOR UPDATE thì dùng next-key lock để chặn dòng mới chèn vào khoảng đó.</p>
+<p>Điểm hay bị bỏ qua là <b>lost update</b>: hai transaction cùng đọc số dư 100, mỗi bên trừ 30 rồi ghi 70, mất một lần trừ. REPEATABLE READ của MySQL <b>không</b> chặn chuyện này nếu đọc ở ứng dụng rồi ghi lại. Cách chặn là ghi nguyên tử <code>UPDATE … SET balance = balance - 30 WHERE balance &gt;= 30</code>, hoặc khóa bi quan FOR UPDATE, hoặc khóa lạc quan bằng cột version."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> ACID · RU: dirty · RC: non-repeatable · RR: phantom (theo chuẩn) · SERIALIZABLE · MySQL mặc định RR, PG mặc định RC · snapshot read vs locking read · next-key chặn phantom · <b>lost update RR không tự chặn</b> → UPDATE nguyên tử / FOR UPDATE / version</div>
+
+<h3>Các hiện tượng và mức isolation</h3>
+<details class="block"><summary>Bảng hiện tượng × mức isolation</summary><div class="body">
+<table>
+<tr><th>Hiện tượng</th><th>Mô tả</th><th>RU</th><th>RC</th><th>RR</th><th>SER</th></tr>
+<tr><td>Dirty read</td><td>Đọc được dữ liệu transaction khác chưa commit</td><td>Có</td><td>Không</td><td>Không</td><td>Không</td></tr>
+<tr><td>Non-repeatable read</td><td>Đọc lại 1 dòng thấy giá trị khác</td><td>Có</td><td>Có</td><td>Không</td><td>Không</td></tr>
+<tr><td>Phantom</td><td>Đọc lại theo điều kiện thấy thêm/bớt dòng</td><td>Có</td><td>Có</td><td>Chuẩn: có. InnoDB: snapshot read không thấy; locking read chặn bằng next-key</td><td>Không</td></tr>
+<tr><td>Lost update</td><td>Hai bên đọc rồi ghi đè lên nhau</td><td>Có</td><td>Có</td><td>InnoDB: <b>có</b> (đọc snapshot, ghi bản mới nhất). PG RR: báo lỗi serialization</td><td>Không</td></tr>
+</table>
+<ul>
+<li>Đổi mức: <code>SET TRANSACTION ISOLATION LEVEL READ COMMITTED</code>; trong Spring: <code>@Transactional(isolation = Isolation.READ_COMMITTED)</code>.</li>
+<li>Nhiều hệ thống MySQL chuyển sang RC để giảm gap lock và deadlock (khi binlog_format = ROW). Đánh đổi: mất repeatable read trong transaction.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>MySQL RR và PostgreSQL RR khác nhau thế nào</summary><div class="body">
+<table>
+<tr><th></th><th>MySQL InnoDB RR</th><th>PostgreSQL RR</th></tr>
+<tr><td>SELECT thường</td><td>Snapshot từ lần đọc đầu tiên trong transaction</td><td>Snapshot từ câu lệnh đầu tiên trong transaction</td></tr>
+<tr><td>UPDATE dòng đã bị transaction khác sửa và commit sau snapshot</td><td>Ghi lên <b>bản mới nhất</b> (current read), không báo lỗi → lost update nếu ứng dụng đã đọc giá trị cũ</td><td>Báo lỗi <code>could not serialize access due to concurrent update</code>; ứng dụng phải retry</td></tr>
+<tr><td>Chặn phantom khi ghi</td><td>Next-key lock / gap lock</td><td>Không dùng gap lock; SERIALIZABLE dùng SSI</td></tr>
+</table>
+<p>Ý nói ngắn khi bị hỏi: “Cùng tên REPEATABLE READ nhưng hành vi khác: MySQL ghi đè im lặng, PostgreSQL báo lỗi để mình retry.”</p>
+</div></details>
+
+<details class="block"><summary>Code: lost update và 3 cách chặn</summary><div class="body">
+<pre><code>// Sai: đọc rồi ghi ở ứng dụng (lost update, kể cả ở RR của MySQL)
+@Transactional
+public void withdraw(long id, long amount) {
+    Wallet w = repo.findById(id).orElseThrow();      // T1 và T2 cùng đọc 100
+    w.setBalance(w.getBalance() - amount);           // cùng tính 70
+}                                                    // cùng ghi 70 → mất 30
+
+// Cách 1: UPDATE nguyên tử, kiểm điều kiện trong chính câu lệnh
+@Modifying
+@Query("update Wallet w set w.balance = w.balance - :amt where w.id = :id and w.balance &gt;= :amt")
+int withdraw(long id, long amt);                     // trả 0 → không đủ tiền
+
+// Cách 2: khóa bi quan (SELECT … FOR UPDATE)
+@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("select w from Wallet w where w.id = :id")
+Wallet lockById(long id);
+
+// Cách 3: khóa lạc quan: @Version, ghi thua thì OptimisticLockException → retry hoặc 409</code></pre>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Isolation mặc định của MySQL InnoDB và PostgreSQL?</div><div class="a">MySQL InnoDB: REPEATABLE READ. PostgreSQL: READ COMMITTED.</div></div>
+<div class="qa"><div class="q">Non-repeatable read khác phantom read?</div><div class="a">Non-repeatable: cùng một dòng, đọc lại thấy giá trị đổi (do UPDATE). Phantom: cùng điều kiện, đọc lại thấy thêm/bớt dòng (do INSERT/DELETE).</div></div>
+<div class="qa"><div class="q">MySQL RR có chặn phantom không?</div><div class="a">SELECT thường đọc snapshot nên không thấy dòng mới. SELECT … FOR UPDATE/ UPDATE theo khoảng thì đọc bản mới nhất và dùng next-key lock chặn chèn vào khoảng. Trộn hai kiểu đọc trong một transaction vẫn có thể thấy hiện tượng lạ.</div></div>
+<div class="qa"><div class="q">Hai request cùng trừ ví 30 từ số dư 100 qua code “findById → set → save” ở RR. Kết quả? Sửa thế nào?</div><div class="a">Có thể còn 70 (lost update) vì RR không chặn đọc-rồi-ghi. Sửa: UPDATE nguyên tử có điều kiện, FOR UPDATE, hoặc @Version + retry.</div></div>
+<div class="qa"><div class="q">Vì sao nhiều team chuyển MySQL sang READ COMMITTED?</div><div class="a">RC gần như không dùng gap lock (chỉ khóa dòng thật, nhả sớm dòng không khớp) → ít deadlock và chặn chèn hơn. Đánh đổi: đọc lại trong transaction có thể thấy giá trị mới.</div></div>
+<div class="qa"><div class="q">Ở PostgreSQL RR, hai transaction cùng UPDATE một dòng thì sao?</div><div class="a">Transaction sau chờ transaction trước; nếu transaction trước commit thì transaction sau bị lỗi “could not serialize access due to concurrent update” → ứng dụng phải retry cả transaction.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="mvcc">
+<h2>5. MVCC: đọc không khóa</h2>
+<div class="asked">Hay gặp: “MVCC là gì? Vì sao đọc không chặn ghi?”</div>
+
+<div class="say">
+<p>"MVCC là cơ chế giữ nhiều phiên bản của một dòng để <b>đọc không chặn ghi, ghi không chặn đọc</b>. Trong InnoDB, mỗi dòng có cột ẩn ghi id của transaction sửa nó gần nhất và con trỏ tới bản cũ trong <b>undo log</b>. Khi đọc, transaction tạo một <b>read view</b>, tức danh sách transaction còn đang chạy tại thời điểm đó. Nếu bản hiện tại do transaction mà read view không được thấy tạo ra thì InnoDB lần ngược undo log tới bản phù hợp.</p>
+<p>Khác biệt giữa hai mức: READ COMMITTED tạo read view mới cho <b>mỗi câu SELECT</b>, nên thấy dữ liệu vừa commit. REPEATABLE READ tạo read view <b>một lần ở lần đọc đầu</b> rồi dùng suốt transaction.</p>
+<p>Có hai kiểu đọc: <b>snapshot read</b> là SELECT thường, đọc theo read view, không khóa. <b>Current read</b> là SELECT FOR UPDATE, FOR SHARE, UPDATE, DELETE: luôn đọc bản mới nhất đã commit và có khóa. Hệ quả thực tế: transaction chạy quá lâu giữ read view cũ làm undo log không dọn được, phình to và làm chậm cả hệ thống."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> nhiều phiên bản · đọc không chặn ghi · trx id + roll pointer → undo log · read view · RC: mỗi câu SELECT; RR: một lần · snapshot read vs current read · transaction dài → undo phình (history list length)</div>
+
+<details class="block"><summary>Chi tiết: read view, undo log, purge</summary><div class="body">
+<ul>
+<li>Mỗi dòng có cột ẩn <code>DB_TRX_ID</code> (transaction ghi gần nhất) và <code>DB_ROLL_PTR</code> (trỏ tới bản ghi undo). Các bản cũ nối thành chuỗi phiên bản.</li>
+<li><b>Read view</b> ghi nhận: các transaction đang hoạt động, id nhỏ nhất và id kế tiếp sẽ cấp. Bản do transaction đã commit trước khi tạo read view → thấy; do transaction còn đang chạy hoặc bắt đầu sau → không thấy, lần về bản cũ hơn.</li>
+<li><b>Purge</b>: luồng nền xóa bản undo không còn read view nào cần. Transaction mở quá lâu (kể cả chỉ SELECT rồi để đó) chặn purge → <code>History list length</code> trong <code>SHOW ENGINE INNODB STATUS</code> tăng, query chậm dần vì phải lần chuỗi phiên bản dài.</li>
+<li>Liên hệ Spring: <code>@Transactional</code> bọc cả việc gọi HTTP ra ngoài làm transaction kéo dài vô ích → giữ connection, giữ read view, giữ khóa. Gọi ngoài trước hoặc sau transaction.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">MVCC giải quyết vấn đề gì?</div><div class="a">Cho đọc không cần khóa: người đọc thấy một phiên bản nhất quán (từ undo log) trong khi người khác đang ghi, nên đọc không chặn ghi và ngược lại.</div></div>
+<div class="qa"><div class="q">Read view ở RC và RR khác nhau thế nào?</div><div class="a">RC: tạo read view mới cho mỗi câu SELECT → thấy dữ liệu vừa commit. RR: tạo một lần ở lần đọc đầu tiên, dùng suốt transaction.</div></div>
+<div class="qa"><div class="q">Snapshot read và current read?</div><div class="a">Snapshot read: SELECT thường, đọc theo read view, không khóa. Current read: FOR UPDATE / FOR SHARE / UPDATE / DELETE, đọc bản mới nhất đã commit và đặt khóa.</div></div>
+<div class="qa"><div class="q">Vì sao transaction mở lâu làm chậm cả DB dù chỉ đọc?</div><div class="a">Read view cũ chặn purge dọn undo log → undo phình, các query khác phải lần chuỗi phiên bản dài; cộng thêm giữ connection và giữ khóa (nếu có).</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="locks">
+<h2>6. Lock trong InnoDB và deadlock</h2>
+<div class="asked">Câu bạn từng làm (câu 17): <code>SELECT … FOR UPDATE</code> trên cột không có index thì khóa gì?</div>
+
+<div class="say">
+<p>"InnoDB khóa <b>trên index</b>, không khóa trên dòng trừu tượng. Có ba loại chính: <b>record lock</b> khóa một bản ghi index, <b>gap lock</b> khóa khoảng trống giữa hai bản ghi để chặn chèn, và <b>next-key lock</b> là record cộng gap phía trước, là mặc định ở REPEATABLE READ.</p>
+<p>Hệ quả quan trọng: SELECT FOR UPDATE trên cột <b>không có index</b> thì InnoDB phải quét clustered index và khóa <b>mọi dòng nó quét qua</b>, gần như khóa cả bảng. Các request khác bị chờ tới <code>innodb_lock_wait_timeout</code>, mặc định 50 giây, rồi báo lỗi 1205. Sửa bằng index, tốt nhất là UNIQUE index: tìm chính xác theo unique thì chỉ khóa đúng một bản ghi, không có gap lock.</p>
+<p><b>Deadlock</b> xảy ra khi hai transaction khóa tài nguyên theo thứ tự ngược nhau. InnoDB tự phát hiện, rollback transaction nhỏ hơn và báo lỗi 1213. Cách giảm: khóa theo thứ tự cố định, ví dụ sắp id tăng dần; transaction ngắn; có index cho điều kiện khóa; và retry ở ứng dụng vì deadlock không thể loại bỏ hoàn toàn. Khi có deadlock, em đọc mục LATEST DETECTED DEADLOCK trong SHOW ENGINE INNODB STATUS."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> khóa trên index · record / gap / next-key (mặc định RR) · không index → khóa mọi dòng quét qua · lỗi 1205 sau 50s · UNIQUE + bằng → chỉ khóa 1 bản ghi · deadlock 1213, rollback bên nhỏ · thứ tự khóa cố định · retry · SHOW ENGINE INNODB STATUS</div>
+
+<h3>Các loại khóa</h3>
+<details class="block"><summary>Shared/exclusive, record, gap, next-key, insert intention</summary><div class="body">
+<table>
+<tr><th>Khóa</th><th>Khóa gì</th><th>Khi nào</th></tr>
+<tr><td>S (shared)</td><td>Cho người khác đọc có khóa, cấm ghi</td><td><code>SELECT … FOR SHARE</code>; kiểm khóa ngoại</td></tr>
+<tr><td>X (exclusive)</td><td>Cấm người khác khóa S/X</td><td><code>SELECT … FOR UPDATE</code>, UPDATE, DELETE</td></tr>
+<tr><td>Record lock</td><td>Đúng một bản ghi index</td><td>Tìm chính xác theo UNIQUE/PK</td></tr>
+<tr><td>Gap lock</td><td>Khoảng trống giữa hai bản ghi (không gồm bản ghi)</td><td>RR, khóa theo khoảng hoặc tìm theo giá trị không tồn tại. Gap lock không xung đột với nhau, chỉ chặn chèn</td></tr>
+<tr><td>Next-key lock</td><td>Bản ghi + khoảng trống phía trước</td><td>Mặc định khi quét index ở RR</td></tr>
+<tr><td>Insert intention</td><td>Loại gap lock đặc biệt khi INSERT</td><td>Bị chặn bởi gap lock của người khác</td></tr>
+</table>
+<ul>
+<li>Xem khóa đang giữ/chờ (MySQL 8): <code>performance_schema.data_locks</code>, <code>data_lock_waits</code>, <code>sys.innodb_lock_waits</code>.</li>
+<li>Khóa giữ <b>tới khi transaction commit/rollback</b>, không nhả sau từng câu lệnh.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>FOR UPDATE: có index, không index, UNIQUE, giá trị không tồn tại</summary><div class="body">
+<pre><code>-- Bảng car(id PK, plate, status), ở RR
+-- 1. Theo PK, tồn tại → record lock 1 dòng
+SELECT * FROM car WHERE id = 10 FOR UPDATE;
+
+-- 2. plate KHÔNG có index → quét clustered index → khóa mọi dòng quét qua
+SELECT * FROM car WHERE plate = '30A-12345' FOR UPDATE;   -- người khác sửa car bất kỳ đều phải chờ
+
+-- 3. plate có UNIQUE index, tồn tại → chỉ khóa đúng bản ghi đó (index + PK)
+-- 4. Tìm theo giá trị KHÔNG tồn tại → gap lock: chặn người khác INSERT vào khoảng đó
+SELECT * FROM car WHERE id = 15 FOR UPDATE;   -- id 15 chưa có → khóa gap (10, 20)
+-- Hai request cùng làm "kiểm tra chưa có rồi INSERT" → cả hai giữ gap lock (không xung đột),
+-- cả hai INSERT bị chặn bởi gap của nhau → DEADLOCK. Dùng UNIQUE + INSERT … ON DUPLICATE KEY / bắt lỗi trùng.</code></pre>
+<div class="tip">Ý câu 17 cần nói đủ: (1) không index → khóa gần cả bảng, request khác chờ 50s rồi lỗi 1205; (2) sửa bằng UNIQUE index; (3) kiểm lại bằng EXPLAIN là type = const/eq_ref/ref chứ không phải ALL.</div>
+</div></details>
+
+<details class="block"><summary>Deadlock: ví dụ đặt xe và cách xử lý</summary><div class="body">
+<pre><code>-- T1: đổi xe cho khách, khóa xe 1 rồi xe 2      -- T2: đổi xe theo chiều ngược
+UPDATE car SET status='HELD' WHERE id = 1;        UPDATE car SET status='HELD' WHERE id = 2;
+UPDATE car SET status='FREE' WHERE id = 2; -- chờ  UPDATE car SET status='FREE' WHERE id = 1; -- chờ → deadlock
+-- InnoDB phát hiện, rollback một bên: ERROR 1213 Deadlock found when trying to get lock</code></pre>
+<ul>
+<li><b>Thứ tự cố định</b>: luôn khóa id nhỏ trước (<code>WHERE id IN (1,2) ORDER BY id FOR UPDATE</code>).</li>
+<li><b>Transaction ngắn</b>, không gọi HTTP/Kafka bên trong khi đang giữ khóa.</li>
+<li><b>Index</b> cho điều kiện UPDATE/DELETE để khóa ít dòng.</li>
+<li><b>Retry</b>: bắt <code>CannotAcquireLockException</code>/<code>DeadlockLoserDataAccessException</code> (Spring dịch lỗi 1213), retry cả transaction vài lần có backoff. Retry phải đặt <b>ngoài</b> <code>@Transactional</code>.</li>
+<li>Chẩn đoán: <code>SHOW ENGINE INNODB STATUS</code> mục <code>LATEST DETECTED DEADLOCK</code>; ghi lại mọi deadlock bằng <code>innodb_print_all_deadlocks=ON</code>.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Bảng car 50 nghìn dòng, cột plate không có index. <code>SELECT … WHERE plate = ? FOR UPDATE</code> trong transaction đặt xe. Chuyện gì xảy ra khi nhiều người đặt cùng lúc?</div><div class="a">Quét toàn bảng và khóa mọi dòng quét qua → mọi request đặt xe khác (kể cả xe khác) phải chờ; quá innodb_lock_wait_timeout (50s) thì lỗi 1205. Sửa: UNIQUE index trên plate → chỉ khóa 1 bản ghi.</div></div>
+<div class="qa"><div class="q">Gap lock là gì? Có ở READ COMMITTED không?</div><div class="a">Khóa khoảng trống giữa hai bản ghi index để chặn INSERT (chống phantom). Ở RC gần như tắt (chỉ còn khi kiểm khóa ngoại và kiểm trùng unique).</div></div>
+<div class="qa"><div class="q">Next-key lock gồm những gì?</div><div class="a">Record lock trên bản ghi + gap lock trên khoảng ngay trước bản ghi. Là mặc định khi InnoDB quét index ở RR.</div></div>
+<div class="qa"><div class="q">Hai request cùng “SELECT … FOR UPDATE theo id chưa tồn tại, không có thì INSERT” bị deadlock. Vì sao?</div><div class="a">Cả hai giữ gap lock trên cùng khoảng (gap lock không xung đột nhau), rồi INSERT của mỗi bên cần insert intention bị gap của bên kia chặn → vòng chờ. Sửa: UNIQUE + INSERT … ON DUPLICATE KEY UPDATE hoặc bắt lỗi trùng.</div></div>
+<div class="qa"><div class="q">InnoDB xử lý deadlock thế nào? Ứng dụng nên làm gì?</div><div class="a">Tự phát hiện vòng chờ, rollback transaction “nhỏ” hơn (ít dòng sửa), báo lỗi 1213. Ứng dụng retry cả transaction (ngoài @Transactional), và giảm nguy cơ bằng thứ tự khóa cố định, transaction ngắn, index đúng.</div></div>
+<div class="qa"><div class="q">Lỗi 1205 khác 1213?</div><div class="a">1205: chờ khóa quá innodb_lock_wait_timeout (mặc định 50s), chỉ câu lệnh bị lỗi rollback (mặc định). 1213: deadlock, InnoDB rollback cả transaction bị chọn.</div></div>
+<div class="qa"><div class="q">Khóa của <code>UPDATE … WHERE …</code> giữ tới khi nào?</div><div class="a">Tới khi transaction commit hoặc rollback. Vì vậy transaction dài = giữ khóa lâu.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="optimistic">
+<h2>7. Optimistic và pessimistic lock</h2>
+<div class="asked">Câu bạn từng làm (câu 3, 17): “Hai người cùng sửa một bản ghi” và “form sửa giá xe”.</div>
+
+<div class="say">
+<p>"<b>Pessimistic lock</b> là khóa trước rồi mới sửa, bằng SELECT FOR UPDATE: người đến sau phải chờ. <b>Optimistic lock</b> không khóa, mà thêm cột version: khi lưu thì <code>UPDATE … SET …, version = version + 1 WHERE id = ? AND version = ?</code>. Nếu số dòng cập nhật là 0 nghĩa là đã có người sửa trước, JPA ném OptimisticLockException.</p>
+<p>Tiêu chí chọn của em: xung đột <b>hiếm</b> và thao tác kéo dài qua thời gian người dùng suy nghĩ, như form sửa giá xe mở vài phút, thì dùng optimistic, vì không thể giữ khóa DB trong lúc người dùng điền form. Điểm then chốt là version phải <b>đi theo form về client</b> và gửi lại khi lưu, nếu không thì so version chẳng có ý nghĩa; xung đột thì trả <b>409 Conflict</b> để người dùng tải lại. Còn xung đột <b>thường xuyên</b> trong một transaction ngắn, như nhiều người giành cùng một xe, cùng một suất flash sale, thì dùng pessimistic hoặc UPDATE nguyên tử có điều kiện, vì optimistic sẽ retry liên tục.</p>
+<p>Khi chạy nhiều instance, khóa DB vẫn đúng vì mọi instance dùng chung DB; không cần distributed lock chỉ vì có nhiều instance."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> pessimistic = FOR UPDATE, chờ · optimistic = version, WHERE version = ?, 0 dòng → lỗi · ít xung đột + thao tác dài (form) → optimistic, <b>version đi theo form</b>, 409 · tranh chấp cao + ngắn → pessimistic / UPDATE có điều kiện · nhiều instance vẫn dùng khóa DB được</div>
+
+<details class="block"><summary>Code: form sửa giá xe với @Version</summary><div class="body">
+<pre><code>@Entity
+class Car {
+    @Id Long id;
+    BigDecimal pricePerDay;
+    @Version Long version;   // Hibernate tự thêm "and version = ?" và tăng version khi UPDATE
+}
+
+// GET /cars/10 → trả {id, pricePerDay, version: 7} (hoặc ETag: "7")
+record UpdatePriceRequest(BigDecimal pricePerDay, long version) {}
+
+@Transactional
+public CarDto updatePrice(long id, UpdatePriceRequest req) {
+    Car car = repo.findById(id).orElseThrow();
+    if (car.getVersion() != req.version())                // so với version client đang cầm
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Giá đã bị người khác sửa, tải lại");
+    car.setPricePerDay(req.pricePerDay());
+    return CarDto.from(car);                              // flush: UPDATE … WHERE id=? AND version=7
+}
+// Hai request vượt qua kiểm tra cùng lúc → bên flush sau cập nhật 0 dòng
+// → ObjectOptimisticLockingFailureException → @ExceptionHandler trả 409</code></pre>
+<ul>
+<li>Vì sao phải so tay version từ client: entity vừa load trong transaction mới luôn có version mới nhất, Hibernate chỉ bắt được xung đột trong khoảng load → flush (vài ms), không bắt được người khác sửa trong 5 phút bạn mở form.</li>
+<li>Chuẩn HTTP: gửi version bằng <code>ETag</code>, client gửi lại <code>If-Match</code>; sai thì <code>412 Precondition Failed</code>. Trả 409 trong body JSON cũng phổ biến.</li>
+<li>Pessimistic trong JPA: <code>@Lock(LockModeType.PESSIMISTIC_WRITE)</code> + timeout <code>@QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000"))</code>. Queue công việc dùng <code>FOR UPDATE SKIP LOCKED</code> (MySQL 8+).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Optimistic lock hoạt động thế nào ở mức SQL?</div><div class="a"><code>UPDATE … SET …, version = version + 1 WHERE id = ? AND version = ?</code>. 0 dòng bị ảnh hưởng → đã có người sửa trước → ném lỗi (OptimisticLockException).</div></div>
+<div class="qa"><div class="q">Form sửa giá mở 5 phút. Chỉ đặt @Version trên entity có đủ không?</div><div class="a">Không. Phải trả version cho client và client gửi lại khi lưu, server so với version hiện tại (hoặc set vào entity tách rời rồi merge). Không thì Hibernate chỉ bắt xung đột trong vài ms giữa load và flush.</div></div>
+<div class="qa"><div class="q">Khi nào chọn pessimistic thay vì optimistic?</div><div class="a">Tranh chấp cao trên cùng dòng, transaction ngắn, retry tốn kém (giành xe, tồn kho flash sale, trừ tiền). Optimistic hợp khi xung đột hiếm và thao tác kéo dài qua thời gian người dùng.</div></div>
+<div class="qa"><div class="q">3 instance service cùng cập nhật một bản ghi. Có cần Redis distributed lock không?</div><div class="a">Không bắt buộc: DB dùng chung nên FOR UPDATE / @Version / UPDATE có điều kiện vẫn đúng. Distributed lock chỉ cần khi tài nguyên cần bảo vệ không nằm trong một transaction DB (gọi API ngoài, job chỉ được chạy 1 nơi…).</div></div>
+<div class="qa"><div class="q">SKIP LOCKED dùng để làm gì?</div><div class="a">Bỏ qua dòng đang bị khóa thay vì chờ. Dùng cho nhiều worker lấy việc từ bảng (outbox, job queue): mỗi worker <code>SELECT … LIMIT 100 FOR UPDATE SKIP LOCKED</code>, không giành nhau.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="hikari">
+<h2>8. Connection pool: HikariCP</h2>
+<div class="asked">Câu bạn từng làm (câu 11, C1): REQUIRES_NEW làm cạn pool; batch 80 thread mà pool 20 connection.</div>
+
+<div class="say">
+<p>"Mở connection tới DB rất đắt vì phải bắt tay TCP, xác thực, khởi tạo phiên, nên dùng <b>connection pool</b>. Spring Boot mặc định là HikariCP. Các tham số chính: <code>maximumPoolSize</code> mặc định 10; <code>connectionTimeout</code> mặc định 30 giây là thời gian chờ mượn connection, quá thì ném SQLTransientConnectionException; <code>maxLifetime</code> 30 phút, nên đặt ngắn hơn timeout phía DB hoặc proxy vài chục giây; và <code>leakDetectionThreshold</code> để log stack trace của chỗ mượn connection quá lâu.</p>
+<p>Pool <b>không phải càng to càng tốt</b>: DB chỉ xử lý song song được cỡ số core, nhiều connection hơn chỉ làm chúng tranh nhau CPU và đĩa. Công thức khởi đầu của PostgreSQL wiki là số core × 2 cộng số ổ đĩa, rồi đo. Còn tổng connection của mọi instance cộng lại phải nhỏ hơn max_connections của DB.</p>
+<p>Dấu hiệu cạn pool: request chậm đều rồi lỗi đúng 30 giây, metric <code>hikaricp.connections.pending</code> tăng, thread dump thấy nhiều thread TIMED_WAITING ở getConnection. Nguyên nhân hay gặp: transaction giữ connection quá lâu vì gọi API ngoài bên trong, rò connection, hoặc <b>REQUIRES_NEW</b>: mỗi request giữ một connection rồi xin thêm connection thứ hai, 10 request cùng lúc giữ hết 10 connection và chờ nhau mãi, tức deadlock ở pool."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> mở connection đắt · maximumPoolSize 10 · connectionTimeout 30s → SQLTransientConnectionException · maxLifetime &lt; timeout DB · leakDetectionThreshold · pool nhỏ thường nhanh hơn · core × 2 + ổ đĩa · tổng instance &lt; max_connections · pending tăng · REQUIRES_NEW → deadlock ở pool · công thức Tn × (Cm − 1) + 1</div>
+
+<details class="block"><summary>Cấu hình và giá trị mặc định</summary><div class="body">
+<pre><code>spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 20        # mặc định 10
+      minimum-idle: 20             # mặc định = maximum-pool-size (pool cố định, Hikari khuyên giữ vậy)
+      connection-timeout: 3000     # mặc định 30000 ms; fail nhanh hơn để không treo thread web
+      max-lifetime: 1770000        # mặc định 1800000 (30 phút); ngắn hơn wait_timeout của DB/proxy
+      leak-detection-threshold: 20000  # mặc định 0 (tắt); log stack trace nếu mượn quá 20s
+  jpa:
+    open-in-view: false            # tránh giữ connection suốt cả request (xem trang JPA)</code></pre>
+<ul>
+<li>Lỗi khi hết hạn chờ: <code>SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms</code>.</li>
+<li>Metric (Micrometer): <code>hikaricp.connections.active</code>, <code>idle</code>, <code>pending</code>, <code>hikaricp.connections.acquire</code> (thời gian mượn), <code>usage</code> (thời gian giữ).</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Chọn kích thước pool và tránh deadlock ở pool</summary><div class="body">
+<ul>
+<li><b>Khởi đầu</b> (theo trang “About Pool Sizing” của HikariCP, dẫn công thức PostgreSQL): <code>connections = core_count × 2 + effective_spindle_count</code>. DB 8 core, SSD → khoảng 17–20. Sau đó đo bằng tải thật.</li>
+<li><b>Nhiều instance</b>: 5 pod × 20 = 100 connection, phải &lt; <code>max_connections</code> của MySQL (mặc định 151) và chừa cho migration, công cụ quản trị.</li>
+<li><b>Chống deadlock ở pool</b> khi mỗi task cần nhiều connection cùng lúc: <code>pool = Tn × (Cm − 1) + 1</code>, Tn là số thread tối đa, Cm là số connection tối đa một thread giữ cùng lúc. Ví dụ 10 thread, mỗi thread cần 2 (REQUIRES_NEW): 10 × 1 + 1 = 11.</li>
+<li>Cách sửa tốt hơn tăng pool: bỏ REQUIRES_NEW nếu không thật cần; hoặc cho phần ghi log/audit chạy sau commit (<code>@TransactionalEventListener(phase = AFTER_COMMIT)</code>); hoặc giới hạn số thread vào đoạn đó bằng Semaphore.</li>
+<li>Batch nhiều thread: số thread chạm DB ≤ pool size; thread thừa chỉ đứng chờ connection (bài C1).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">HikariCP mặc định maximumPoolSize và connectionTimeout bao nhiêu? Hết hạn thì lỗi gì?</div><div class="a">10 connection, chờ tối đa 30 giây. Hết hạn: SQLTransientConnectionException “Connection is not available, request timed out after 30000ms”.</div></div>
+<div class="qa"><div class="q">Pool 10. Method A @Transactional gọi B @Transactional(REQUIRES_NEW). 10 request cùng vào A. Chuyện gì xảy ra?</div><div class="a">Mỗi request giữ 1 connection cho A, rồi xin connection thứ 2 cho B. Cả 10 đã giữ hết pool → tất cả chờ nhau tới connectionTimeout (30s) rồi lỗi: deadlock ở pool. Sửa: bỏ REQUIRES_NEW / chạy sau commit / pool ≥ Tn × (Cm − 1) + 1 = 11.</div></div>
+<div class="qa"><div class="q">Vì sao pool to hơn chưa chắc nhanh hơn?</div><div class="a">DB chỉ chạy song song thật cỡ số core; nhiều connection hơn → tranh CPU, đĩa, khóa, chuyển ngữ cảnh. Pool nhỏ + hàng chờ ở ứng dụng thường cho throughput tốt hơn.</div></div>
+<div class="qa"><div class="q">maxLifetime đặt thế nào? Đặt sai thì lỗi gì?</div><div class="a">Ngắn hơn timeout đóng kết nối của DB/proxy/firewall vài chục giây. Dài hơn → DB đã đóng mà pool vẫn đưa ra → lỗi “Communications link failure” / connection closed.</div></div>
+<div class="qa"><div class="q">Dấu hiệu nào cho thấy cạn pool?</div><div class="a">Request lỗi đúng 30s, hikaricp.connections.pending tăng, active = max liên tục, thread dump nhiều thread chờ ở HikariPool.getConnection; leakDetection log stack trace chỗ giữ lâu.</div></div>
+<div class="qa"><div class="q">Transaction gọi API thanh toán mất 3s ở giữa. Ảnh hưởng gì tới pool?</div><div class="a">Connection bị giữ suốt 3s mà không làm gì → pool 10 chỉ phục vụ ~3 request/giây cho luồng này. Gọi API ngoài transaction, transaction chỉ bọc phần đọc/ghi DB.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="scale">
+<h2>9. Scale database: replica, partition, sharding</h2>
+<div class="asked">Hay gặp: “Dữ liệu và tải tăng gấp 10 lần thì em làm gì với DB?”</div>
+
+<div class="say">
+<p>"Em đi theo thứ tự từ rẻ đến đắt. Đầu tiên tối ưu query, index, cache những dữ liệu đọc nhiều. Thứ hai, tải đọc lớn thì thêm <b>read replica</b>: ghi vào primary, đọc từ replica. Phải chấp nhận <b>replication lag</b>: vừa ghi xong đọc từ replica có thể chưa thấy, nên luồng “ghi rồi đọc lại ngay” vẫn đọc ở primary. Thứ ba, bảng quá lớn theo thời gian thì <b>partition</b> trong cùng một DB, ví dụ theo tháng; lợi nhất là xóa dữ liệu cũ bằng DROP PARTITION và query có điều kiện thời gian chỉ quét partition liên quan. Cuối cùng, khi một máy không chịu nổi lượng ghi thì mới <b>sharding</b>: chia dữ liệu ra nhiều DB theo shard key như user_id. Sharding rất đắt: query chéo shard, transaction chéo shard, đổi số shard đều khó, nên phải chọn shard key theo cách truy vấn chính.</p>
+<p>Lưu ý: nhiều shard không có nghĩa là phải dùng distributed lock; dữ liệu của một key nằm trên một shard thì khóa DB trên shard đó vẫn đủ."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> tối ưu → cache → read replica (lag, đọc-sau-ghi ở primary) → partition (theo thời gian, DROP PARTITION, pruning) → sharding (shard key, chéo shard khó) · nhiều shard ≠ distributed lock</div>
+
+<details class="block"><summary>Chi tiết từng bước</summary><div class="body">
+<table>
+<tr><th>Cách</th><th>Giải quyết</th><th>Cái giá</th></tr>
+<tr><td>Read replica</td><td>Tải đọc</td><td>Replication bất đồng bộ → lag; định tuyến đọc/ghi (Spring: <code>AbstractRoutingDataSource</code> theo <code>readOnly</code>)</td></tr>
+<tr><td>Partition (MySQL)</td><td>Bảng lớn, dữ liệu theo thời gian, xóa dữ liệu cũ</td><td>Cột partition phải nằm trong mọi UNIQUE/PK; query không có điều kiện partition thì quét hết các partition</td></tr>
+<tr><td>Tách bảng lạnh/nóng, lưu trữ</td><td>Dữ liệu cũ ít đọc</td><td>Truy vấn lịch sử phải đi đường khác</td></tr>
+<tr><td>Sharding</td><td>Ghi vượt khả năng một máy, dữ liệu quá lớn</td><td>Join/aggregate chéo shard, transaction phân tán, tái phân phối khi thêm shard (consistent hashing / bảng ánh xạ), sinh ID toàn cục</td></tr>
+</table>
+<ul>
+<li>Kiểm tra partition pruning: <code>EXPLAIN</code> cột <code>partitions</code>.</li>
+<li>ID toàn cục khi sharding: Snowflake (thời gian + máy + số đếm), hoặc UUID v7.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">User vừa cập nhật hồ sơ, tải lại trang thấy dữ liệu cũ. Hệ thống dùng read replica. Vì sao, sửa thế nào?</div><div class="a">Replication lag: đọc từ replica chưa kịp nhận bản ghi mới. Sửa: đọc-sau-ghi của chính user đi primary (trong vài giây sau khi ghi, hoặc theo session), các trang khác đọc replica.</div></div>
+<div class="qa"><div class="q">Partition khác sharding?</div><div class="a">Partition: chia một bảng thành nhiều phần trong cùng một DB server, trong suốt với ứng dụng. Sharding: chia dữ liệu ra nhiều DB server, ứng dụng/middleware phải định tuyến theo shard key.</div></div>
+<div class="qa"><div class="q">Chọn shard key thế nào?</div><div class="a">Theo truy vấn chính (đa số query có key đó, ví dụ user_id), phân bố đều (tránh hot shard), không đổi theo thời gian. Tránh key tăng dần theo thời gian làm mọi ghi dồn vào một shard.</div></div>
+<div class="qa"><div class="q">Lợi ích lớn nhất của partition theo tháng cho bảng log/giao dịch?</div><div class="a">Xóa dữ liệu cũ bằng DROP PARTITION (tức thì, không DELETE hàng triệu dòng), và query có điều kiện thời gian chỉ quét partition liên quan (pruning).</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

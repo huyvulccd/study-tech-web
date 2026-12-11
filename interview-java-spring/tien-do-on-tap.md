@@ -44,6 +44,12 @@ Chiến lược trả lời (mentor góp ý, đã chỉnh): họ hỏi thread th
 
 Trang ôn: [on-tap-concurrency/index.html](./on-tap-concurrency/index.html) (10 mục, 63 flashcard, quiz, phần cầu nối Kafka ↔ thread, 5 bài code).
 
+Thêm 11/12/2026, 4 trang cùng khung (bài nói, flashcard, quiz):
+- [on-tap-sql/](./on-tap-sql/index.html): 9 mục, 50 thẻ. Index, EXPLAIN, keyset, isolation, MVCC, lock InnoDB/deadlock, optimistic/pessimistic, HikariCP, scale DB.
+- [on-tap-jpa/](./on-tap-jpa/index.html): 8 mục, 37 thẻ. Persistence context, lazy/OSIV, N+1, phân trang + fetch collection, proxy, propagation, rollback/readOnly, batch.
+- [on-tap-jwt/](./on-tap-jwt/index.html): 10 mục, 40 thẻ. Có đáp án câu 21 (mất điện thoại).
+- [on-tap-redis-kafka/](./on-tap-redis-kafka/index.html): 14 mục K1–K6, R1–R8, 59 thẻ.
+
 | Ngày | Giờ | Nội dung | Trạng thái |
 |---|---|---|---|
 | T4 9/12 | 2,5h | Concurrency nền tảng: race condition, JMM, volatile/synchronized/Atomic, Lock, deadlock, ConcurrentHashMap, BlockingQueue, CountDownLatch, Semaphore (trang concurrency mục 1, 2, 5) | Dở: xong mục 1 (câu C1, C2); chưa học mục 2, 5 → học bù |
@@ -118,6 +124,6 @@ Thứ tự gợi ý, ưu tiên các câu hay gặp ở phỏng vấn middle và 
 
 ## Cách tiếp tục
 
-Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Các file .md không nằm trong website. Riêng hai trang ôn `on-tap-08-12/` và `on-tap-concurrency/` được `scripts/prepare-static.cjs` copy lên Pages: https://huyvulccd.github.io/study-tech-web/on-tap-08-12/ và https://huyvulccd.github.io/study-tech-web/on-tap-concurrency/.
+Bộ ôn nằm trong repo public `huyvulccd/study-tech-web` (tên cũ `study-tech`), thư mục `interview-java-spring/` (trên máy: `D:\life-os\study-tech\interview-java-spring`). Xem trên điện thoại không cần đăng nhập: https://github.com/huyvulccd/study-tech-web/tree/main/interview-java-spring. Các file .md không nằm trong website. Riêng các trang ôn `on-tap-08-12/`, `on-tap-concurrency/`, `on-tap-sql/`, `on-tap-jpa/`, `on-tap-jwt/`, `on-tap-redis-kafka/` được `scripts/prepare-static.cjs` copy lên Pages, ví dụ https://huyvulccd.github.io/study-tech-web/on-tap-concurrency/ (thay tên thư mục cho trang khác).
 
 Mở Claude Code ở `D:\life-os` và nói: **“tiếp tục ôn phỏng vấn”**. Claude sẽ đọc file này và hỏi tiếp từ câu đang dở.

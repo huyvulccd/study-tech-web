@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn Kafka + Redis Java Middle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-store="on-tap-redis-kafka">
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn Kafka + Redis (Java Middle)</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: isr, rebalance, dlt, eviction, redlock…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#plan">🗓️ Lộ trình K1–K6, R1–R8</a>
+  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+  <div class="overall"><a href="../on-tap-concurrency/index.html#kafka" style="padding:0">← Concurrency: cầu nối Kafka ↔ thread</a></div>
+  <div class="overall"><a href="../on-tap-jwt/index.html" style="padding:0">← Trang JWT/Keycloak</a></div>
+</nav>
+
+<main>
+
+<section id="plan" class="quick">
+<h2>🗓️ Lộ trình học 1:1 (K1–K6, R1–R8)</h2>
+<p>Mỗi mục ứng với một bài trong lộ trình 1:1 đã chốt ngày 06/12. Cách học vẫn như cũ: đọc bài nói và phần chi tiết → mình hỏi 2–3 câu có ngữ cảnh → chấm. Flashcard dùng để tự ôn. Mục Kafka nối với dự án loyalty; mục Redis nối với OTP, rate limit và cache.</p>
+<table>
+<tr><th>Bài</th><th>Nội dung</th><th>Ưu tiên phỏng vấn</th></tr>
+<tr><td>K1</td><td>Lưu log, replication, ISR, acks, min.insync, KRaft</td><td>Cao</td></tr>
+<tr><td>K2</td><td>Producer: batching, key/partition, retry, idempotence, thứ tự</td><td>Cao</td></tr>
+<tr><td>K3</td><td>Consumer group, poll, heartbeat, rebalance</td><td>Rất cao (câu 19)</td></tr>
+<tr><td>K4</td><td>Offset, commit, delivery semantics, transaction</td><td>Rất cao</td></tr>
+<tr><td>K5</td><td>Spring Kafka: container, AckMode, error handler, DLT</td><td>Cao</td></tr>
+<tr><td>K6</td><td>Lag, hot partition, số partition, compaction, replay</td><td>Cao</td></tr>
+<tr><td>R1–R2</td><td>Single thread, kiểu dữ liệu, TTL, eviction</td><td>Cao</td></tr>
+<tr><td>R3–R4</td><td>RDB/AOF, replication, Sentinel, Cluster</td><td>Trung bình</td></tr>
+<tr><td>R5–R6</td><td>Cache patterns, distributed lock</td><td>Rất cao</td></tr>
+<tr><td>R7–R8</td><td>Pub/Sub vs Streams, big key, hot key, pipeline</td><td>Trung bình</td></tr>
+</table>
+<p>Giá trị mặc định ghi theo Kafka 3.x/4.0 và Redis 7.x. Chỗ nào đổi theo phiên bản thì có ghi chú.</p>
+</section>
+
+<section id="quick" class="quick">
+  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <p>Kafka: luôn quay về <b>partition</b> (đơn vị song song và thứ tự) và <b>offset</b> (khi nào commit). Redis: luôn quay về <b>single thread</b> (lệnh nguyên tử, nhưng lệnh chậm chặn tất cả) và <b>dữ liệu trong RAM</b> (TTL, eviction, bền dữ liệu).</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="k1">
+<h2>K1. Kafka lưu dữ liệu và replication</h2>
+<div class="asked">Hay gặp: “acks=all có chắc không mất message không? ISR là gì?”</div>
+
+<div class="say">
+<p>"Kafka lưu mỗi partition thành một <b>log chỉ ghi nối đuôi</b> trên đĩa, chia thành các segment, mỗi segment có file index theo offset và theo thời gian. Ghi tuần tự cộng page cache của hệ điều hành và zero-copy khi gửi cho consumer là lý do Kafka nhanh dù ghi đĩa. Dữ liệu bị xóa theo retention, mặc định 7 ngày, chứ không xóa khi consumer đọc xong, nên đọc lại được.</p>
+<p>Mỗi partition có một <b>leader</b> và các follower. Follower bắt kịp leader thì nằm trong <b>ISR</b>, in-sync replicas. Consumer chỉ đọc tới <b>high watermark</b>, tức offset đã được mọi replica trong ISR có.</p>
+<p>Độ bền do producer chọn qua <b>acks</b>: acks=0 không chờ; acks=1 chờ leader ghi; acks=all chờ mọi replica trong ISR. Nhưng acks=all một mình chưa đủ: nếu ISR co lại chỉ còn leader thì all cũng chỉ là một bản. Nên cấu hình chuẩn là replication factor 3, <b>min.insync.replicas=2</b>, acks=all: chịu được mất một broker mà không mất dữ liệu; ISR dưới 2 thì producer bị từ chối thay vì ghi không an toàn. Và để unclean.leader.election tắt như mặc định, để replica lạc hậu không được lên làm leader. Từ Kafka 4.0, metadata do <b>KRaft</b> quản lý, không còn ZooKeeper."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> log nối đuôi, segment + index · ghi tuần tự, page cache, zero-copy · retention 7 ngày, đọc lại được · leader/follower, ISR · high watermark · acks 0/1/all · RF=3 + min.insync=2 + acks=all · NotEnoughReplicas · unclean election tắt · KRaft, 4.0 bỏ ZooKeeper</div>
+
+<details class="block"><summary>Chi tiết: segment, ISR, high watermark</summary><div class="body">
+<ul>
+<li>Thư mục partition: <code>00000000000000000000.log</code>, <code>.index</code> (offset → vị trí byte, thưa), <code>.timeindex</code>. Segment mặc định 1GB (<code>log.segment.bytes</code>); retention chỉ xóa nguyên segment đã đóng.</li>
+<li><code>cleanup.policy</code>: <code>delete</code> (theo thời gian/kích thước) hoặc <code>compact</code> (giữ bản mới nhất mỗi key, xem K6).</li>
+<li>Follower bị loại khỏi ISR nếu không bắt kịp leader trong <code>replica.lag.time.max.ms</code> (30 giây).</li>
+<li><b>High watermark</b>: offset lớn nhất đã được nhân bản lên mọi ISR. Consumer không đọc quá HW, nên không đọc phải dữ liệu có thể mất khi đổi leader.</li>
+<li>RF=3, min.insync=2: 1 broker chết → vẫn ghi được; 2 broker chết → producer acks=all nhận <code>NotEnoughReplicasException</code> (đọc vẫn được).</li>
+<li><code>unclean.leader.election.enable=true</code>: ưu tiên sẵn sàng, chấp nhận mất các message replica lạc hậu chưa có.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Topic RF=3, min.insync.replicas=1, producer acks=all. Có thể mất message đã được ack không?</div><div class="a">Có: ISR co còn mỗi leader, acks=all chỉ chờ leader; leader chết trước khi follower kịp chép → mất. Cần min.insync.replicas=2.</div></div>
+<div class="qa"><div class="q">ISR là gì? Replica bị loại khỏi ISR khi nào?</div><div class="a">Tập replica đang bắt kịp leader (gồm leader). Bị loại khi tụt lại quá replica.lag.time.max.ms (30s).</div></div>
+<div class="qa"><div class="q">High watermark dùng để làm gì?</div><div class="a">Offset đã được mọi ISR có; consumer chỉ đọc tới đó, tránh đọc message có thể biến mất khi đổi leader.</div></div>
+<div class="qa"><div class="q">Vì sao Kafka nhanh dù ghi đĩa?</div><div class="a">Ghi tuần tự nối đuôi, dựa vào page cache của OS, zero-copy (sendfile) khi gửi cho consumer, gom batch và nén ở producer.</div></div>
+<div class="qa"><div class="q">Consumer đọc xong thì message có bị xóa không?</div><div class="a">Không. Message ở lại tới khi hết retention (mặc định 7 ngày) hoặc bị compact; mỗi consumer group tự giữ offset riêng → nhiều group đọc độc lập, đọc lại được.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="k2">
+<h2>K2. Producer: batching, key, retry, idempotence</h2>
+<div class="asked">Hay gặp: “Làm sao bảo đảm thứ tự message? Producer retry có gây trùng không?”</div>
+
+<div class="say">
+<p>"Producer không gửi từng message mà gom vào <b>batch</b> theo partition: gửi khi batch đầy <code>batch.size</code>, mặc định 16KB, hoặc khi chờ quá <code>linger.ms</code>. Tăng linger thêm vài mili giây đổi một chút độ trễ lấy throughput và nén tốt hơn.</p>
+<p>Partition được chọn theo <b>key</b>: hash murmur2 của key chia lấy dư cho số partition, nên cùng key luôn vào cùng partition, và Kafka chỉ bảo đảm <b>thứ tự trong một partition</b>. Muốn mọi sự kiện của một member theo thứ tự thì dùng memberId làm key. Lưu ý: tăng số partition làm đổi ánh xạ key.</p>
+<p>Producer tự <b>retry</b> khi lỗi tạm thời. Retry có thể gây trùng, ví dụ broker đã ghi nhưng ack bị mất. <b>Idempotent producer</b>, bật mặc định từ Kafka 3.0, gắn producer id và số thứ tự cho từng partition, broker thấy trùng thì bỏ; nó cũng giữ đúng thứ tự khi max.in.flight không quá 5. Nhưng nó chỉ chống trùng <b>trong một phiên producer</b>: ứng dụng restart rồi gửi lại thì vẫn trùng, như chuyện outbox gửi lại ở câu 20."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> batch theo partition · batch.size 16KB, linger.ms · key → murmur2 % partitions · thứ tự chỉ trong partition · thêm partition đổi ánh xạ key · null key → sticky · retry gây trùng · idempotence mặc định từ 3.0: PID + sequence · giữ thứ tự với in.flight ≤ 5 · chỉ trong 1 phiên producer</div>
+
+<details class="block"><summary>Cấu hình producer quan trọng</summary><div class="body">
+<table>
+<tr><th>Tham số</th><th>Mặc định</th><th>Ý nghĩa</th></tr>
+<tr><td><code>acks</code></td><td><code>all</code> (từ 3.0)</td><td>Độ bền, xem K1</td></tr>
+<tr><td><code>enable.idempotence</code></td><td><code>true</code> (từ 3.0)</td><td>Chống trùng do retry trong một phiên, giữ thứ tự</td></tr>
+<tr><td><code>batch.size</code></td><td>16384 byte</td><td>Kích thước batch tối đa mỗi partition</td></tr>
+<tr><td><code>linger.ms</code></td><td>5 ms (Kafka 4.0; trước đó 0)</td><td>Chờ thêm để gom batch</td></tr>
+<tr><td><code>compression.type</code></td><td><code>none</code></td><td>lz4/zstd: giảm mạng và đĩa, nén theo batch</td></tr>
+<tr><td><code>retries</code> / <code>delivery.timeout.ms</code></td><td>rất lớn / 120000 ms</td><td>Retry tới khi hết 2 phút tổng</td></tr>
+<tr><td><code>max.in.flight.requests.per.connection</code></td><td>5</td><td>&gt; 1 mà không idempotent → retry có thể đảo thứ tự</td></tr>
+</table>
+<ul>
+<li>Key <code>null</code>: sticky partitioner, dính một partition tới khi đầy batch rồi chuyển, để batch to hơn.</li>
+<li><code>send()</code> là bất đồng bộ; lỗi nằm trong callback/Future. Không kiểm callback = mất message im lặng.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Muốn các sự kiện của cùng một đơn đặt xe xử lý đúng thứ tự. Làm thế nào?</div><div class="a">Dùng bookingId làm key → cùng partition → thứ tự trong partition được giữ; consumer xử lý tuần tự trong partition. Thêm idempotent producer để retry không đảo thứ tự.</div></div>
+<div class="qa"><div class="q">Tăng topic từ 6 lên 12 partition. Ảnh hưởng gì tới thứ tự theo key?</div><div class="a">hash(key) % 12 khác % 6 → key chuyển partition; message mới và cũ của cùng key nằm ở hai partition, có thể xử lý lệch thứ tự trong lúc chuyển. Nên chọn đủ partition từ đầu.</div></div>
+<div class="qa"><div class="q">enable.idempotence có chống được trùng khi service restart rồi gửi lại không?</div><div class="a">Không. Producer mới có PID mới, broker không biết là trùng. Chống trùng xuyên phiên phải ở consumer (idempotent consumer) hoặc dùng transaction.</div></div>
+<div class="qa"><div class="q">linger.ms tăng từ 0 lên 20 thì được và mất gì?</div><div class="a">Được: batch to hơn, nén tốt hơn, ít request → throughput cao. Mất: mỗi message chờ thêm tối đa 20ms.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="k3">
+<h2>K3. Consumer group và rebalance</h2>
+<div class="asked">Câu bạn từng làm (câu 19): lag tăng, rebalance lặp vì xử lý một lô quá max.poll.interval.ms.</div>
+
+<div class="say">
+<p>"Các consumer cùng <b>group.id</b> chia nhau partition: mỗi partition chỉ giao cho <b>một</b> consumer trong group, nên số consumer làm việc tối đa bằng số partition, thừa thì ngồi không. Mỗi group có offset riêng, nên nhiều group đọc cùng topic độc lập.</p>
+<p>Consumer phải gọi <b>poll</b> đều đặn. Có hai cơ chế sống: heartbeat chạy ở thread nền, quá <code>session.timeout.ms</code>, 45 giây, không có heartbeat thì bị coi là chết; và khoảng cách giữa hai lần poll không được quá <code>max.poll.interval.ms</code>, mặc định 5 phút, nếu không consumer bị đá khỏi group dù vẫn sống.</p>
+<p>Câu 19 chính là trường hợp này: max.poll.records 500, mỗi record xử lý 3 giây, một lô mất 1.500 giây, vượt 300 giây, nên bị đá, <b>rebalance</b>, offset chưa commit, partition giao cho consumer khác xử lý lại từ đầu, rồi lại vượt, lặp mãi, lag tăng. Sửa: giảm max.poll.records sao cho số record nhân thời gian mỗi record nhỏ hơn max.poll.interval với dư địa, tăng tốc xử lý, hoặc tăng max.poll.interval.</p>
+<p>Rebalance kiểu cũ là <b>eager</b>, dừng cả group; nên dùng <b>cooperative sticky</b> chỉ chuyển những partition cần chuyển, hoặc giao thức consumer mới của Kafka 4.0. Static membership với group.instance.id giúp restart nhanh không gây rebalance."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> 1 partition → 1 consumer/group · consumer ≤ partition · heartbeat thread, session.timeout 45s · max.poll.interval 5 phút · <b>records × thời gian &lt; max.poll.interval</b> · bị đá → rebalance → xử lý lại → lặp · eager vs cooperative sticky · KIP-848 (4.0) · static membership</div>
+
+<details class="block"><summary>Tính toán câu 19 và cấu hình</summary><div class="body">
+<pre><code>max.poll.records     = 500       (mặc định)
+thời gian / record   = 3 s
+→ một lô             = 1500 s  &gt;  max.poll.interval.ms = 300 s  → bị đá khỏi group
+
+Chọn max.poll.records: 300 s / 3 s = 100 → lấy ~50 để có dư địa (gấp đôi)
+Hoặc: tăng max.poll.interval.ms (nhưng phát hiện consumer treo chậm hơn)
+Hoặc: tăng tốc xử lý (batch DB, bỏ gọi ngoài đồng bộ), tăng partition + consumer</code></pre>
+<table>
+<tr><th>Tham số</th><th>Mặc định</th><th>Phát hiện</th></tr>
+<tr><td><code>session.timeout.ms</code></td><td>45000 (từ 3.0)</td><td>Process chết / mất mạng (heartbeat)</td></tr>
+<tr><td><code>heartbeat.interval.ms</code></td><td>3000</td><td>Tần suất heartbeat</td></tr>
+<tr><td><code>max.poll.interval.ms</code></td><td>300000</td><td>Process sống nhưng xử lý treo/chậm</td></tr>
+<tr><td><code>max.poll.records</code></td><td>500</td><td>Số record tối đa mỗi poll</td></tr>
+</table>
+</div></details>
+
+<details class="block"><summary>Các kiểu rebalance</summary><div class="body">
+<ul>
+<li><b>Eager</b> (Range, RoundRobin): mọi consumer thu hồi hết partition rồi chia lại → cả group dừng.</li>
+<li><b>Cooperative sticky</b>: chỉ thu hồi partition cần chuyển, qua nhiều vòng; consumer khác vẫn chạy.</li>
+<li><b>Giao thức consumer mới (KIP-848)</b>, GA từ Kafka 4.0, bật bằng <code>group.protocol=consumer</code>: broker tính phân công, rebalance tăng dần, không cần “dừng cả group”.</li>
+<li><b>Static membership</b>: <code>group.instance.id</code> cố định cho từng instance; restart trong session timeout thì nhận lại đúng partition, không rebalance.</li>
+<li>Rebalance được kích hoạt khi: consumer vào/ra, bị đá (heartbeat, poll interval), số partition thay đổi.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Topic 6 partition, 3 instance, mỗi instance concurrency 4. Bao nhiêu consumer làm việc?</div><div class="a">12 consumer nhưng chỉ 6 có partition; 6 ngồi không. Concurrency của Spring Kafka = số KafkaConsumer trong một JVM.</div></div>
+<div class="qa"><div class="q">max.poll.records=500, mỗi record 3s, max.poll.interval=300s. Chuyện gì xảy ra và sửa thế nào?</div><div class="a">Lô 1500s &gt; 300s → bị đá → rebalance → offset chưa commit → xử lý lại → lặp, lag tăng. Sửa: max.poll.records ≈ 50 (300/3 = 100, chừa gấp đôi), tăng tốc xử lý, hoặc tăng max.poll.interval.</div></div>
+<div class="qa"><div class="q">session.timeout.ms khác max.poll.interval.ms?</div><div class="a">session.timeout: heartbeat thread không gửi được (process chết, mất mạng). max.poll.interval: process sống nhưng thread xử lý không quay lại poll kịp (xử lý chậm, treo).</div></div>
+<div class="qa"><div class="q">Cooperative sticky khác eager rebalance?</div><div class="a">Eager: tất cả thu hồi hết rồi chia lại, cả group dừng. Cooperative: chỉ chuyển partition cần chuyển, phần còn lại chạy tiếp.</div></div>
+<div class="qa"><div class="q">Deploy rolling 3 instance gây 6 lần rebalance. Giảm thế nào?</div><div class="a">Static membership (group.instance.id) để restart nhanh không rebalance; cooperative sticky hoặc giao thức mới để mỗi lần rebalance nhẹ hơn.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="k4">
+<h2>K4. Offset, commit và delivery semantics</h2>
+<div class="asked">Hay gặp: “At-least-once, at-most-once, exactly-once khác nhau thế nào? Dự án em dùng cái nào?”</div>
+
+<div class="say">
+<p>"Offset của consumer group được lưu trong topic nội bộ <code>__consumer_offsets</code>. Commit offset nghĩa là ghi lại vị trí <b>tiếp theo</b> cần đọc. Thời điểm commit quyết định ngữ nghĩa giao nhận.</p>
+<p>Commit <b>trước</b> khi xử lý là <b>at-most-once</b>: xử lý lỗi hoặc process chết thì message mất. Commit <b>sau</b> khi xử lý xong là <b>at-least-once</b>: chết giữa chừng thì xử lý lại, nên có thể trùng. <b>Exactly-once</b> của Kafka dùng idempotent producer cộng transaction, áp dụng cho luồng đọc từ Kafka, xử lý, ghi lại vào Kafka; offset được commit trong cùng transaction.</p>
+<p>Nhưng khi đầu ra là <b>database</b> thì transaction Kafka không bao trùm được DB. Thực tế dùng at-least-once cộng <b>idempotent consumer</b>. Ở dự án loyalty: mỗi message khoảng 20 member xử lý trong một transaction DB, chỉ ack sau khi commit; xử lý lại thì unique constraint trên member, kỳ và loại điểm chặn cấp trùng."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> __consumer_offsets · commit = offset tiếp theo · commit trước = at-most-once · commit sau = at-least-once, trùng · exactly-once = idempotent producer + transaction, chỉ Kafka → Kafka · DB: at-least-once + idempotent consumer · loyalty: ack sau commit DB, unique (member_id, period, point_id)</div>
+
+<details class="block"><summary>Commit tự động, thủ công, auto.offset.reset</summary><div class="body">
+<ul>
+<li>Kafka client: <code>enable.auto.commit=true</code> mặc định, commit mỗi 5 giây trong lúc poll → có thể commit message chưa xử lý xong (mất) hoặc chưa commit message đã xử lý (trùng). Spring Kafka đặt mặc định <code>false</code> và tự commit theo AckMode (K5).</li>
+<li><code>commitSync</code> chặn và retry; <code>commitAsync</code> không chặn, không retry (tránh commit cũ đè commit mới).</li>
+<li><code>auto.offset.reset</code> (khi group chưa có offset hoặc offset đã bị xóa do retention): <code>latest</code> mặc định (bỏ qua message cũ), <code>earliest</code> (đọc từ đầu), <code>none</code> (báo lỗi).</li>
+<li>Exactly-once Kafka → Kafka: producer có <code>transactional.id</code>, <code>sendOffsetsToTransaction</code>, consumer phía sau đặt <code>isolation.level=read_committed</code>.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Idempotent consumer: 3 cách</summary><div class="body">
+<table>
+<tr><th>Cách</th><th>Làm thế nào</th><th>Hợp khi</th></tr>
+<tr><td>Unique constraint nghiệp vụ</td><td>Như loyalty: UNIQUE(member_id, period, point_id), trùng thì bỏ qua</td><td>Kết quả có khóa tự nhiên</td></tr>
+<tr><td>Bảng processed_event</td><td>INSERT event_id vào bảng trong <b>cùng transaction</b> với nghiệp vụ; trùng khóa → đã xử lý</td><td>Mọi trường hợp có event id ổn định</td></tr>
+<tr><td>Ghi có điều kiện</td><td>UPDATE … WHERE version = ? / status = 'PENDING'</td><td>Chuyển trạng thái</td></tr>
+</table>
+<div class="warn">Kiểm “đã xử lý chưa” bằng SELECT rồi mới INSERT ở hai bước là race condition (hai consumer sau rebalance cùng thấy “chưa”). Phải dựa vào UNIQUE của DB.</div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Consumer commit offset rồi mới ghi DB. Ghi DB lỗi. Hậu quả?</div><div class="a">At-most-once: offset đã qua, message không được xử lý lại → mất dữ liệu.</div></div>
+<div class="qa"><div class="q">Ghi DB xong, chưa kịp commit offset thì process chết. Hậu quả và cách xử lý?</div><div class="a">Consumer mới đọc lại từ offset cũ → xử lý trùng. Cần idempotent consumer (unique constraint, bảng processed_event trong cùng transaction).</div></div>
+<div class="qa"><div class="q">Kafka exactly-once có áp dụng cho “đọc Kafka → ghi MySQL” không?</div><div class="a">Không trực tiếp: transaction Kafka chỉ bao offset và message ghi vào Kafka. Ghi DB phải dùng at-least-once + idempotent (hoặc lưu offset vào DB cùng transaction).</div></div>
+<div class="qa"><div class="q">Group mới, auto.offset.reset mặc định. Group đọc message cũ không?</div><div class="a">Không: mặc định latest, chỉ đọc message đến sau khi group bắt đầu. Muốn đọc từ đầu: earliest.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="k5">
+<h2>K5. Spring Kafka: container, AckMode, xử lý lỗi, DLT</h2>
+<div class="asked">Hay gặp: “Message lỗi thì em xử lý thế nào? Retry ra sao, có chặn partition không?”</div>
+
+<div class="say">
+<p>"Trong Spring Kafka, mỗi @KafkaListener chạy trong một <b>listener container</b>. ConcurrentMessageListenerContainer với <b>concurrency</b> bằng N tạo N KafkaConsumer, mỗi cái một thread. Spring tắt auto commit của Kafka và tự commit theo <b>AckMode</b>: mặc định BATCH, commit sau khi xử lý xong cả lô poll; RECORD commit sau từng record; MANUAL thì code tự gọi acknowledge.</p>
+<p>Lỗi được xử lý bởi <b>DefaultErrorHandler</b>: mặc định retry thêm 9 lần, tổng 10 lần, không chờ giữa các lần; retry bằng cách seek lại về record lỗi, nên <b>chặn partition</b> trong lúc retry, giữ đúng thứ tự. Hết retry thì gọi recoverer, thường là <b>DeadLetterPublishingRecoverer</b> đẩy sang topic <code>.DLT</code> rồi đi tiếp. Lỗi không thể khỏi khi retry như sai định dạng hay lỗi validate thì đánh dấu không retry, đẩy thẳng DLT.</p>
+<p>Nếu không muốn chặn partition thì dùng <b>@RetryableTopic</b>: record lỗi được chuyển sang các topic retry có độ trễ tăng dần, partition chính chạy tiếp; đổi lại mất thứ tự. Em chọn: luồng cần thứ tự thì retry chặn với backoff ngắn rồi DLT; luồng độc lập thì retry topic."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> container, concurrency = N KafkaConsumer · AckMode mặc định BATCH; RECORD; MANUAL · DefaultErrorHandler: 10 lần, seek lại, chặn partition, giữ thứ tự · DeadLetterPublishingRecoverer → .DLT · addNotRetryableExceptions · ErrorHandlingDeserializer cho poison pill · @RetryableTopic: không chặn, mất thứ tự</div>
+
+<details class="block"><summary>Code: error handler + DLT</summary><div class="body">
+<pre><code>@Bean
+DefaultErrorHandler errorHandler(KafkaTemplate&lt;Object, Object&gt; template) {
+    var recoverer = new DeadLetterPublishingRecoverer(template);       // → "&lt;topic&gt;.DLT", cùng partition
+    var backoff = new ExponentialBackOffWithMaxRetries(4);             // 1s, 2s, 4s, 8s
+    backoff.setInitialInterval(1000); backoff.setMultiplier(2);
+    var handler = new DefaultErrorHandler(recoverer, backoff);
+    handler.addNotRetryableExceptions(ValidationException.class);     // lỗi dữ liệu: vào DLT ngay
+    return handler;
+}
+
+// Message không deserialize được (poison pill) → không lặp vô hạn
+spring.kafka.consumer.value-deserializer=org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+spring.kafka.consumer.properties.spring.deserializer.value.delegate.class=org.springframework.kafka.support.serializer.JsonDeserializer
+
+// Retry không chặn
+@RetryableTopic(attempts = "4", backoff = @Backoff(delay = 1000, multiplier = 2))
+@KafkaListener(topics = "booking-events")
+void on(BookingEvent e) { … }
+@DltHandler void dlt(BookingEvent e) { alert(e); }</code></pre>
+<ul>
+<li>Tổng thời gian retry chặn phải nhỏ hơn <code>max.poll.interval.ms</code>, nếu không lại bị đá khỏi group (K3).</li>
+<li>DLT không phải thùng rác: cần cảnh báo và công cụ đẩy lại (replay) sau khi sửa lỗi.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">AckMode mặc định của Spring Kafka? Khác RECORD thế nào?</div><div class="a">BATCH: commit sau khi listener xử lý xong mọi record của một lần poll. RECORD: commit sau từng record (nhiều commit hơn, ít xử lý lại hơn khi chết).</div></div>
+<div class="qa"><div class="q">DefaultErrorHandler mặc định retry bao nhiêu lần? Có chặn partition không?</div><div class="a">FixedBackOff(0, 9): 1 lần đầu + 9 retry = 10 lần, không chờ. Có chặn: seek về record lỗi, các record sau trong partition chờ.</div></div>
+<div class="qa"><div class="q">Một message JSON hỏng làm consumer lỗi lặp vô hạn. Vì sao, sửa thế nào?</div><div class="a">Lỗi deserialize xảy ra trước listener, record không bao giờ qua được. Dùng ErrorHandlingDeserializer để biến lỗi thành exception cho error handler → DLT.</div></div>
+<div class="qa"><div class="q">@RetryableTopic khác retry của DefaultErrorHandler?</div><div class="a">RetryableTopic: chuyển record sang topic retry có độ trễ, không chặn partition chính, nhưng mất thứ tự. DefaultErrorHandler: retry tại chỗ, chặn partition, giữ thứ tự.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="k6">
+<h2>K6. Vận hành: lag, hot partition, số partition, compaction</h2>
+<div class="asked">Hay gặp: “Lag tăng thì em làm gì?” “Hot partition là gì?”</div>
+
+<div class="say">
+<p>"<b>Lag</b> là log end offset trừ offset đã commit, tức số message group chưa xử lý. Em theo dõi bằng kafka-consumer-groups describe hoặc metric records-lag-max. Lag tăng thì xem nó tăng đều mọi partition hay chỉ một partition.</p>
+<p>Tăng đều nghĩa là consumer chậm hơn producer: tăng consumer nếu còn ít hơn số partition, tăng tốc xử lý như gom batch ghi DB, bỏ gọi ngoài đồng bộ; nhưng cẩn thận, consumer nhanh hơn có thể dồn tải xuống DB, nên ở loyalty em chỉnh concurrency theo khả năng chịu của DB chứ không theo lag.</p>
+<p>Lag dồn vào <b>một partition</b> là <b>hot partition</b>: một key quá nhiều message, ví dụ một khách hàng doanh nghiệp lớn. Thêm partition không giúp vì key đó vẫn vào một partition. Cách sửa là đổi key, thêm hậu tố để chia key nóng ra nhiều partition, đánh đổi mất thứ tự trên key đó.</p>
+<p>Chọn số partition: lấy throughput mục tiêu chia throughput một consumer, cộng dư địa; chỉ tăng được, không giảm được, và tăng thì đổi ánh xạ key. <b>Compaction</b> giữ bản mới nhất của mỗi key, hợp cho topic dạng trạng thái; gửi value null là tombstone để xóa key."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> lag = LEO − committed · đều mọi partition → consumer chậm: thêm consumer (≤ partition), tăng tốc, nhưng giới hạn bởi DB · dồn 1 partition → hot key → salting key · partition = throughput mục tiêu / throughput 1 consumer · chỉ tăng · compaction + tombstone · replay bằng reset offset</div>
+
+<details class="block"><summary>Lệnh và công cụ</summary><div class="body">
+<pre><code># Xem lag từng partition
+kafka-consumer-groups.sh --bootstrap-server b:9092 --describe --group loyalty-grant
+# GROUP  TOPIC  PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG  CONSUMER-ID …
+
+# Replay: đặt lại offset về thời điểm (group phải dừng hết consumer)
+kafka-consumer-groups.sh --bootstrap-server b:9092 --group loyalty-grant --topic loyalty-workload \
+  --reset-offsets --to-datetime 2026-12-10T00:00:00.000 --execute</code></pre>
+<ul>
+<li>Hot key: <code>key = customerId + "-" + (hash(orderId) % 4)</code> chia key nóng ra 4 partition; consumer phải chấp nhận mất thứ tự giữa 4 phần.</li>
+<li>Compaction không xóa ngay: chỉ chạy trên segment đã đóng; consumer đọc từ đầu vẫn có thể thấy vài bản cũ.</li>
+<li>Replay chỉ an toàn khi consumer idempotent (K4).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Lag chỉ tăng ở partition 3, các partition khác gần 0. Nguyên nhân thường gặp và cách sửa?</div><div class="a">Hot key (một key chiếm phần lớn message) hoặc một record lỗi đang retry chặn partition 3. Hot key: đổi/salting key. Retry chặn: xem log error handler, đẩy DLT.</div></div>
+<div class="qa"><div class="q">Lag tăng đều. Có nên tăng consumer lên gấp đôi số partition không?</div><div class="a">Không: phần thừa ngồi không. Tăng partition (cẩn thận ánh xạ key) hoặc tăng tốc xử lý; và kiểm DB phía sau có chịu được không.</div></div>
+<div class="qa"><div class="q">Có giảm số partition của topic được không?</div><div class="a">Không. Chỉ tăng được. Muốn giảm phải tạo topic mới và chuyển dữ liệu/consumer.</div></div>
+<div class="qa"><div class="q">Log compaction dùng để làm gì? Xóa một key thế nào?</div><div class="a">Giữ bản mới nhất của mỗi key (topic trạng thái, ví dụ cấu hình, trạng thái xe). Xóa bằng cách gửi message value null (tombstone).</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r1">
+<h2>R1. Redis single thread, kiểu dữ liệu, độ phức tạp</h2>
+<div class="asked">Câu mở màn: “Redis single thread sao vẫn nhanh?”</div>
+
+<div class="say">
+<p>"Redis chạy lệnh trên <b>một thread chính</b>: dữ liệu trong RAM, mỗi lệnh chỉ vài micro giây, dùng I/O multiplexing kiểu epoll để một thread phục vụ hàng chục nghìn kết nối, và không tốn chi phí lock hay chuyển ngữ cảnh. Từ Redis 6 có thêm <b>I/O threads</b> để đọc ghi socket, nhưng thực thi lệnh vẫn một thread.</p>
+<p>Hệ quả có hai mặt. Tốt: mỗi lệnh là <b>nguyên tử</b>, INCR từ nhiều client không bao giờ mất cập nhật, và Lua script chạy trọn không bị chen. Xấu: một lệnh chậm <b>chặn tất cả</b>, ví dụ KEYS trên triệu key, HGETALL một hash khổng lồ, xóa một big key bằng DEL.</p>
+<p>Kiểu dữ liệu chính: String, Hash, List, Set, Sorted Set, cùng Stream, Bitmap, HyperLogLog, Geo. Em chọn theo thao tác: đếm và cache thì String, object nhiều field thì Hash, xếp hạng và cửa sổ thời gian thì Sorted Set, như rate limit cửa sổ trượt trong dự án em dùng Sorted Set chạy trong Lua."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> 1 thread thực thi lệnh · RAM + epoll + không lock · I/O threads từ 6.0 · lệnh nguyên tử, Lua nguyên tử · lệnh chậm chặn tất cả (KEYS, HGETALL lớn, DEL big key) · String, Hash, List, Set, ZSet, Stream, Bitmap, HLL, Geo · rate limit = ZSet + Lua</div>
+
+<details class="block"><summary>Kiểu dữ liệu, encoding, độ phức tạp</summary><div class="body">
+<table>
+<tr><th>Kiểu</th><th>Dùng cho</th><th>Encoding (Redis 7)</th><th>Lệnh cần cẩn thận</th></tr>
+<tr><td>String</td><td>Cache JSON, bộ đếm, lock</td><td>int / embstr / raw</td><td>Value lớn</td></tr>
+<tr><td>Hash</td><td>Object nhiều field (session, giỏ hàng)</td><td>listpack (nhỏ) → hashtable</td><td><code>HGETALL</code> O(n)</td></tr>
+<tr><td>List</td><td>Hàng đợi đơn giản, N mục mới nhất</td><td>quicklist (các listpack nối nhau)</td><td><code>LRANGE 0 -1</code>, <code>LINDEX</code> O(n)</td></tr>
+<tr><td>Set</td><td>Tập duy nhất, giao/hợp</td><td>intset / listpack → hashtable</td><td><code>SMEMBERS</code>, <code>SINTER</code> lớn</td></tr>
+<tr><td>Sorted Set</td><td>Bảng xếp hạng, cửa sổ thời gian, delay queue</td><td>listpack → skiplist + hashtable</td><td>ZADD O(log n); ZRANGE O(log n + m)</td></tr>
+<tr><td>Stream</td><td>Log sự kiện, consumer group</td><td>radix tree + listpack</td><td>Quên trim → phình RAM</td></tr>
+</table>
+<ul>
+<li>Listpack (thay ziplist từ Redis 7) dùng cho tập nhỏ (mặc định ≤ 128 phần tử, mỗi phần tử ≤ 64 byte) → rất tiết kiệm RAM; vượt ngưỡng thì chuyển sang cấu trúc thường.</li>
+<li>Không dùng <code>KEYS pattern</code> trên production; dùng <code>SCAN</code> (R8).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Redis single thread sao vẫn nhanh?</div><div class="a">Dữ liệu trong RAM, lệnh rất ngắn, I/O multiplexing (epoll) cho một thread phục vụ nhiều kết nối, không có lock và chuyển ngữ cảnh. Từ 6.0 có I/O threads cho phần mạng.</div></div>
+<div class="qa"><div class="q">100 instance cùng INCR một key. Có mất cập nhật không?</div><div class="a">Không: lệnh chạy tuần tự trên một thread, INCR nguyên tử. Mất cập nhật chỉ xảy ra khi GET rồi SET từ ứng dụng.</div></div>
+<div class="qa"><div class="q">Một dev chạy KEYS user:* trên production có 5 triệu key. Hậu quả?</div><div class="a">KEYS O(n) chạy trên thread chính → chặn mọi client trong vài giây, timeout dây chuyền. Dùng SCAN theo cursor.</div></div>
+<div class="qa"><div class="q">Làm bảng xếp hạng điểm loyalty top 100. Kiểu dữ liệu nào?</div><div class="a">Sorted Set: ZINCRBY khi cộng điểm, ZREVRANGE 0 99 WITHSCORES để lấy top, O(log n + m).</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r2">
+<h2>R2. TTL, xóa key hết hạn, eviction</h2>
+<div class="asked">Hay gặp: “Key hết hạn có bị xóa ngay không? Redis đầy RAM thì sao?”</div>
+
+<div class="say">
+<p>"Key hết hạn <b>không</b> bị xóa đúng lúc. Redis dùng hai cách: <b>xóa lười</b>, lúc có ai truy cập thì kiểm và xóa; và <b>xóa chủ động</b>, chu kỳ nền lấy mẫu ngẫu nhiên các key có TTL, xóa những key đã hết hạn, nếu tỉ lệ hết hạn trong mẫu cao thì lặp tiếp. Nên key hết hạn mà không ai đụng tới vẫn tốn RAM một thời gian, nhưng client không bao giờ đọc được nó.</p>
+<p>Khi dùng chạm <b>maxmemory</b> thì áp dụng <b>eviction policy</b>. Mặc định là <b>noeviction</b>: lệnh ghi bị báo lỗi OOM. Làm cache thì em đặt allkeys-lru hoặc allkeys-lfu; nếu Redis vừa làm cache vừa giữ dữ liệu không được mất như session thì volatile-lru, chỉ đuổi key có TTL. LRU của Redis là xấp xỉ, lấy mẫu vài key rồi đuổi key cũ nhất trong mẫu.</p>
+<p>Một lỗi hay gặp: đặt hàng loạt key cùng TTL thì chúng hết hạn cùng lúc, DB bị dồn tải, nên cộng thêm độ lệch ngẫu nhiên vào TTL."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> xóa lười (khi truy cập) + xóa chủ động (lấy mẫu định kỳ) · hết hạn không đọc được nhưng còn tốn RAM · maxmemory · mặc định noeviction → lỗi OOM khi ghi · cache: allkeys-lru/lfu · trộn dữ liệu bền: volatile-* · LRU xấp xỉ (lấy mẫu) · TTL + jitter</div>
+
+<details class="block"><summary>Các eviction policy</summary><div class="body">
+<table>
+<tr><th>Policy</th><th>Đuổi key nào</th><th>Hợp khi</th></tr>
+<tr><td><code>noeviction</code> (mặc định)</td><td>Không đuổi, lệnh ghi lỗi OOM</td><td>Redis là kho dữ liệu chính, không được mất</td></tr>
+<tr><td><code>allkeys-lru</code></td><td>Ít dùng gần đây nhất, trong mọi key</td><td>Cache thuần</td></tr>
+<tr><td><code>allkeys-lfu</code></td><td>Ít dùng thường xuyên nhất</td><td>Cache có tập key nóng ổn định</td></tr>
+<tr><td><code>volatile-lru</code> / <code>volatile-lfu</code></td><td>Như trên nhưng chỉ key có TTL</td><td>Trộn cache (có TTL) với dữ liệu bền (không TTL)</td></tr>
+<tr><td><code>volatile-ttl</code></td><td>Key có TTL sắp hết nhất</td><td>Ít dùng</td></tr>
+<tr><td><code>allkeys-random</code> / <code>volatile-random</code></td><td>Ngẫu nhiên</td><td>Mọi key như nhau</td></tr>
+</table>
+<ul>
+<li><code>maxmemory-samples</code> (mặc định 5): số key lấy mẫu mỗi lần đuổi; tăng thì gần LRU thật hơn nhưng tốn CPU.</li>
+<li>Replica không tự xóa key hết hạn; master gửi lệnh DEL xuống. Đọc trên replica vẫn không trả key đã hết hạn.</li>
+<li><code>SET key value EX 60</code> một lệnh, đừng SET rồi EXPIRE riêng (chết giữa hai lệnh → key sống mãi).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Key TTL 60s, sau 70s không ai đọc. Key còn trong RAM không?</div><div class="a">Có thể còn, tới khi chu kỳ xóa chủ động lấy mẫu trúng nó hoặc có ai truy cập (xóa lười). Nhưng nếu đọc thì không bao giờ trả về.</div></div>
+<div class="qa"><div class="q">Redis đầy maxmemory, policy mặc định. Ứng dụng thấy gì?</div><div class="a">noeviction: lệnh ghi lỗi “OOM command not allowed when used memory &gt; 'maxmemory'”; lệnh đọc vẫn chạy.</div></div>
+<div class="qa"><div class="q">Redis vừa cache sản phẩm vừa giữ OTP và session. Chọn policy nào?</div><div class="a">Nếu mọi key đều có TTL (cache, OTP, session đều có): volatile-lru/lfu hoặc allkeys-lru đều đuổi được, nhưng có thể đuổi cả OTP/session. An toàn hơn: tách instance cache (allkeys-lru) và instance dữ liệu quan trọng (noeviction).</div></div>
+<div class="qa"><div class="q">Vì sao phải dùng SET … EX thay vì SET rồi EXPIRE?</div><div class="a">Hai lệnh không nguyên tử; app chết giữa hai lệnh thì key không có TTL, sống mãi (với lock là khóa chết vĩnh viễn).</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r3">
+<h2>R3. Bền dữ liệu: RDB và AOF</h2>
+<div class="asked">Hay gặp: “Redis restart có mất dữ liệu không?”</div>
+
+<div class="say">
+<p>"Redis có hai cơ chế lưu xuống đĩa. <b>RDB</b> là ảnh chụp toàn bộ dữ liệu theo chu kỳ: Redis fork tiến trình con để ghi file, nhờ copy-on-write nên tiến trình chính vẫn phục vụ. File gọn, khởi động nhanh, nhưng mất dữ liệu từ lần chụp cuối. Fork trên dataset lớn cũng có thể gây khựng và tốn thêm RAM nếu ghi nhiều trong lúc chụp.</p>
+<p><b>AOF</b> ghi lại mọi lệnh ghi. Mức an toàn do <code>appendfsync</code>: always là fsync mỗi lệnh, an toàn nhất nhưng chậm; <b>everysec</b> là mặc định, mất tối đa khoảng một giây; no thì để hệ điều hành tự quyết. File AOF được viết gọn lại định kỳ bằng AOF rewrite.</p>
+<p>Thực tế em bật cả hai, kiểu lai: AOF có phần đầu là RDB để khởi động nhanh. Nhưng Redis cache thì có thể tắt hết, mất thì tải lại từ DB. Và nhớ là replication bất đồng bộ, nên dù có AOF, failover vẫn có thể mất vài lệnh vừa ghi."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> RDB: snapshot, fork + copy-on-write, mất từ lần chụp cuối, fork khựng · AOF: log lệnh ghi, appendfsync always / everysec (mặc định, mất ~1s) / no · AOF rewrite · lai RDB + AOF · cache có thể tắt · replication async → failover vẫn mất</div>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">RDB khác AOF?</div><div class="a">RDB: ảnh chụp định kỳ, file nhỏ, khởi động nhanh, mất dữ liệu từ lần chụp cuối. AOF: log mọi lệnh ghi, mất tối đa ~1s với everysec, file lớn hơn, cần rewrite.</div></div>
+<div class="qa"><div class="q">appendfsync mặc định là gì? Mất tối đa bao nhiêu?</div><div class="a">everysec: fsync mỗi giây, mất tối đa khoảng 1 giây dữ liệu khi máy sập.</div></div>
+<div class="qa"><div class="q">Redis 20GB, mỗi lần BGSAVE thấy latency tăng vọt. Vì sao?</div><div class="a">fork() phải sao chép bảng trang của tiến trình 20GB → khựng; trong lúc chụp, ghi nhiều làm copy-on-write nhân bản trang → tốn RAM. Giảm: chụp trên replica, tắt transparent huge pages, chia nhỏ instance.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r4">
+<h2>R4. Replication, Sentinel, Cluster</h2>
+<div class="asked">Hay gặp: “Redis Cluster chia dữ liệu thế nào? Sentinel khác Cluster?”</div>
+
+<div class="say">
+<p>"<b>Replication</b> là master và các replica, sao chép <b>bất đồng bộ</b>: master trả lời client trước rồi mới gửi cho replica, nên master chết có thể mất vài lệnh. <b>Sentinel</b> theo dõi master; khi đủ số sentinel đồng ý, gọi là quorum, rằng master chết thì nâng một replica lên và báo client địa chỉ master mới. Sentinel giải quyết sẵn sàng cao nhưng dữ liệu vẫn nằm trên một master, không scale ghi.</p>
+<p><b>Redis Cluster</b> chia dữ liệu: có 16.384 <b>hash slot</b>, slot của key là CRC16 của key chia lấy dư 16.384, mỗi master giữ một phần slot, mỗi master có replica riêng. Client gửi nhầm node thì nhận <b>MOVED</b> kèm node đúng; trong lúc đang chuyển slot thì nhận <b>ASK</b>. Lệnh nhiều key như MGET hay Lua script phải nằm cùng slot, nếu không bị lỗi CROSSSLOT; muốn ép các key về cùng slot thì dùng <b>hash tag</b>, ví dụ <code>{user:1}:cart</code> và <code>{user:1}:profile</code>."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> replication async → failover mất vài lệnh · Sentinel: theo dõi, quorum, failover, báo master mới, không scale ghi · Cluster: 16384 slot, CRC16 % 16384 · MOVED (cố định) / ASK (đang chuyển) · CROSSSLOT · hash tag {…} · chỉ db 0</div>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Sentinel khác Cluster?</div><div class="a">Sentinel: HA cho một master (tự failover), không chia dữ liệu. Cluster: chia dữ liệu theo 16384 slot trên nhiều master (scale ghi và RAM), có failover tích hợp.</div></div>
+<div class="qa"><div class="q">Lua script đụng 2 key lock:car:1 và booking:car:1 trên Cluster báo CROSSSLOT. Sửa thế nào?</div><div class="a">Hash tag: {car:1}:lock và {car:1}:booking → chỉ phần trong {} được băm → cùng slot.</div></div>
+<div class="qa"><div class="q">MOVED khác ASK?</div><div class="a">MOVED: slot đã thuộc node khác vĩnh viễn → client cập nhật bảng slot. ASK: slot đang di chuyển, chỉ request này sang node đích (kèm ASKING), không cập nhật bảng.</div></div>
+<div class="qa"><div class="q">Ghi vào master thành công, master chết ngay, replica lên thay. Dữ liệu vừa ghi còn không?</div><div class="a">Có thể mất: replication bất đồng bộ. WAIT numreplicas timeout giảm rủi ro nhưng không biến Redis thành hệ nhất quán mạnh.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r5">
+<h2>R5. Cache patterns và nhất quán với DB</h2>
+<div class="asked">Rất hay gặp: “Cập nhật DB thì xử lý cache thế nào? Cache stampede, penetration, avalanche là gì?”</div>
+
+<div class="say">
+<p>"Em dùng <b>cache-aside</b>: đọc thì tìm trong cache, không có thì đọc DB rồi đặt vào cache kèm TTL. Ghi thì <b>cập nhật DB trước rồi xóa cache</b>, không cập nhật cache, vì hai request ghi song song có thể ghi cache theo thứ tự ngược DB. Vẫn còn khe hở nhỏ: một request đọc lấy bản cũ từ DB, chậm tay ghi vào cache sau khi request ghi đã xóa. Nên luôn có TTL làm lưới an toàn; cần chặt hơn thì xóa trễ lần hai, hoặc xóa cache theo binlog bằng CDC.</p>
+<p>Ba sự cố kinh điển. <b>Stampede</b>, hay breakdown: một key nóng hết hạn, hàng nghìn request cùng xuống DB; sửa bằng khóa để chỉ một request tải lại, hoặc làm mới trước khi hết hạn. <b>Penetration</b>: truy vấn key không tồn tại nên cache không bao giờ trúng; sửa bằng cache cả giá trị rỗng với TTL ngắn, hoặc Bloom filter. <b>Avalanche</b>: nhiều key hết hạn cùng lúc hoặc Redis sập; sửa bằng TTL có độ lệch ngẫu nhiên, Redis HA, và circuit breaker để DB không chết theo."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> cache-aside · ghi: DB trước rồi <b>xóa</b> cache (không update) · khe hở đọc cũ → TTL, xóa trễ lần 2, CDC binlog · stampede: mutex / làm mới sớm · penetration: cache null TTL ngắn / Bloom filter · avalanche: TTL jitter, HA, circuit breaker</div>
+
+<details class="block"><summary>Code: cache-aside chống stampede</summary><div class="body">
+<pre><code>public CarDto getCar(long id) {
+    String key = "car:" + id;
+    String cached = redis.opsForValue().get(key);
+    if (cached != null) return cached.equals("NULL") ? null : fromJson(cached);   // cache cả "không có"
+
+    String lockKey = key + ":lock";
+    Boolean got = redis.opsForValue().setIfAbsent(lockKey, "1", Duration.ofSeconds(5));
+    if (Boolean.TRUE.equals(got)) {
+        try {
+            CarDto car = repo.findDto(id).orElse(null);
+            Duration ttl = Duration.ofMinutes(30).plusSeconds(ThreadLocalRandom.current().nextInt(300)); // jitter
+            redis.opsForValue().set(key, car == null ? "NULL" : toJson(car),
+                                    car == null ? Duration.ofMinutes(1) : ttl);
+            return car;
+        } finally { redis.delete(lockKey); }
+    }
+    sleepBriefly(); return getCar(id);   // request khác chờ chút rồi đọc lại cache (giới hạn số lần thử)
+}
+
+@Transactional
+public void updatePrice(long id, BigDecimal p) {
+    repo.updatePrice(id, p);
+    // xóa cache SAU commit, không phải trong transaction (commit có thể fail)
+    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+        public void afterCommit() { redis.delete("car:" + id); }
+    });
+}</code></pre>
+<ul>
+<li>Spring Cache: <code>@Cacheable(value = "car", key = "#id", sync = true)</code>: <code>sync</code> chỉ chống stampede <b>trong một instance</b>. <code>@CacheEvict</code> khi ghi. Cũng là AOP proxy → self-invocation không có cache.</li>
+<li>Cache hai tầng (Caffeine local + Redis) cho key rất nóng; khó nhất là làm mất hiệu lực tầng local trên mọi instance (pub/sub).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Cập nhật giá xe: update cache hay xóa cache? Trước hay sau khi ghi DB?</div><div class="a">Ghi DB trước (sau commit) rồi xóa cache. Update cache dễ sai thứ tự khi hai request ghi song song; xóa trước khi ghi DB thì request đọc chen vào sẽ nạp lại bản cũ.</div></div>
+<div class="qa"><div class="q">Cache stampede khác cache penetration?</div><div class="a">Stampede: key tồn tại, nóng, vừa hết hạn → nhiều request cùng xuống DB. Penetration: key không tồn tại trong DB → cache không bao giờ có → mọi request xuống DB.</div></div>
+<div class="qa"><div class="q">Kẻ xấu gọi /cars/{id} với id ngẫu nhiên không tồn tại. Bảo vệ DB thế nào?</div><div class="a">Cache giá trị rỗng với TTL ngắn, Bloom filter chứa id hợp lệ để chặn sớm, validate id, rate limit.</div></div>
+<div class="qa"><div class="q">Deploy đêm qua nạp 100 nghìn key cùng TTL 1 giờ. Sáng nay DB bị dồn tải đúng 1 giờ sau. Gọi là gì, sửa sao?</div><div class="a">Cache avalanche: hàng loạt key hết hạn cùng lúc. Sửa: TTL + độ lệch ngẫu nhiên, làm nóng dần, circuit breaker/giới hạn đồng thời xuống DB.</div></div>
+<div class="qa"><div class="q">@Cacheable(sync = true) có chống stampede khi chạy 5 instance không?</div><div class="a">Chỉ trong từng instance: mỗi instance cho 1 request tải lại → vẫn tối đa 5 request xuống DB. Cần khóa Redis nếu muốn đúng 1.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r6">
+<h2>R6. Distributed lock với Redis</h2>
+<div class="asked">Câu bạn từng nhầm (câu 9): “nhiều shard → phải dùng distributed lock”. Đây là chỗ học lại cho đúng.</div>
+
+<div class="say">
+<p>"Trước hết: chạy nhiều instance mà dữ liệu cần bảo vệ nằm trong DB thì khóa DB, @Version hay UPDATE có điều kiện là đủ, không cần Redis lock. Distributed lock dùng khi việc cần loại trừ không nằm trong một transaction DB, ví dụ job chỉ được chạy ở một instance, hoặc gọi API ngoài không được trùng.</p>
+<p>Cách làm đúng: <code>SET lock:key token NX PX 30000</code>, một lệnh, NX là chỉ đặt khi chưa có, PX là tự hết hạn để instance chết không giữ khóa mãi, token là giá trị ngẫu nhiên riêng của người giữ. Mở khóa bằng <b>Lua</b>: chỉ xóa nếu giá trị bằng token của mình, để không xóa nhầm khóa người khác vừa lấy sau khi khóa mình hết hạn.</p>
+<p>Điểm yếu cố hữu: khóa có hạn. Nếu tiến trình bị GC pause lâu hơn TTL, khóa hết hạn, người khác lấy được, hai bên cùng chạy. Redisson giảm rủi ro bằng <b>watchdog</b> tự gia hạn, nhưng không loại bỏ được. Muốn đúng tuyệt đối thì cần <b>fencing token</b>: mỗi lần cấp khóa kèm số tăng dần, và nơi ghi dữ liệu từ chối số cũ hơn. Redlock dùng nhiều Redis độc lập nhưng bị Martin Kleppmann phản biện vì dựa vào giả định thời gian; em coi Redis lock là để <b>tránh làm trùng cho hiệu quả</b>, còn tính đúng thì dựa vào ràng buộc của DB."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> dữ liệu trong DB → khóa DB là đủ · Redis lock cho việc ngoài DB · SET NX PX + token · unlock bằng Lua so token · GC pause &gt; TTL → hai người giữ · Redisson watchdog · fencing token · Redlock + phản biện Kleppmann · lock cho hiệu quả, DB constraint cho tính đúng</div>
+
+<details class="block"><summary>Code: lock, unlock Lua, Redisson</summary><div class="body">
+<pre><code>// Lấy khóa
+String token = UUID.randomUUID().toString();
+Boolean ok = redis.opsForValue().setIfAbsent("lock:settle:2026-12", token, Duration.ofSeconds(30));
+if (!Boolean.TRUE.equals(ok)) return;   // instance khác đang chạy
+
+// Mở khóa: so token rồi mới xóa, nguyên tử nhờ Lua
+String UNLOCK = """
+    if redis.call('get', KEYS[1]) == ARGV[1] then
+        return redis.call('del', KEYS[1])
+    else return 0 end""";
+redis.execute(new DefaultRedisScript&lt;&gt;(UNLOCK, Long.class), List.of("lock:settle:2026-12"), token);
+
+// Redisson: reentrant, watchdog gia hạn mỗi 10s khi không truyền leaseTime (mặc định lockWatchdogTimeout = 30s)
+RLock lock = redisson.getLock("lock:settle:2026-12");
+if (lock.tryLock(0, TimeUnit.SECONDS)) {
+    try { settle(); } finally { lock.unlock(); }
+}</code></pre>
+<ul>
+<li>Sai kinh điển 1: <code>SETNX</code> rồi <code>EXPIRE</code> riêng → chết giữa chừng = khóa vĩnh viễn.</li>
+<li>Sai kinh điển 2: <code>DEL</code> không kiểm token → xóa khóa của người khác.</li>
+<li>Truyền <code>leaseTime</code> cố định vào Redisson thì watchdog <b>không</b> chạy.</li>
+<li>Fencing: khóa cấp kèm số tăng (INCR), bảng đích có cột <code>fence</code>, <code>UPDATE … WHERE fence &lt; :myFence</code>.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Vì sao lock Redis phải có giá trị token riêng và mở khóa bằng Lua?</div><div class="a">Khóa A hết hạn, B lấy khóa; A xong việc gọi DEL sẽ xóa khóa của B. So token rồi xóa phải nguyên tử (Lua), nếu GET rồi DEL riêng vẫn có khe hở.</div></div>
+<div class="qa"><div class="q">Instance giữ khóa TTL 30s bị GC pause 40s. Chuyện gì xảy ra?</div><div class="a">Khóa hết hạn, instance khác lấy khóa và chạy; instance cũ tỉnh lại vẫn tưởng mình giữ khóa → hai bên cùng chạy. Chống: fencing token ở nơi ghi; watchdog chỉ giảm rủi ro.</div></div>
+<div class="qa"><div class="q">Cập nhật số dư ví từ 5 instance. Cần Redis lock không?</div><div class="a">Không: dữ liệu ở DB, dùng UPDATE có điều kiện / FOR UPDATE / @Version. Thêm Redis lock là thêm điểm hỏng mà không tăng tính đúng.</div></div>
+<div class="qa"><div class="q">Redisson watchdog làm gì? Khi nào không chạy?</div><div class="a">Tự gia hạn khóa (mặc định 30s, gia hạn mỗi 10s) khi tiến trình còn sống và chưa unlock. Không chạy khi truyền leaseTime cố định.</div></div>
+<div class="qa"><div class="q">Job chốt điểm cuối tháng chỉ được chạy ở 1 trong 3 instance. Làm gì?</div><div class="a">Redis lock (SET NX PX + token) hoặc ShedLock (lock bằng bảng DB/Redis cho @Scheduled). Kèm idempotent: unique (member_id, period, point_id) để chạy trùng cũng không cấp trùng.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r7">
+<h2>R7. Pub/Sub và Streams</h2>
+<div class="asked">Hay gặp: “Redis làm message queue được không? So với Kafka?”</div>
+
+<div class="say">
+<p>"<b>Pub/Sub</b> của Redis là bắn rồi quên: message chỉ tới các subscriber đang kết nối lúc đó, không lưu lại; subscriber mất kết nối thì mất message. Hợp cho thông báo không quan trọng, như báo các instance xóa cache local.</p>
+<p><b>Streams</b>, từ Redis 5, là log có lưu trữ, giống Kafka thu nhỏ: XADD thêm entry có id theo thời gian, có <b>consumer group</b> với XREADGROUP, mỗi entry giao cho một consumer, nằm trong danh sách chờ PEL tới khi XACK; consumer chết thì consumer khác nhận lại bằng XAUTOCLAIM. Phải tự trim bằng MAXLEN để không phình RAM.</p>
+<p>So với Kafka: Streams đơn giản, độ trễ thấp, hợp khối lượng vừa khi đã có Redis; nhưng dữ liệu bị giới hạn bởi RAM, độ bền phụ thuộc AOF và replication bất đồng bộ, không có partition để scale như Kafka. Luồng sự kiện nghiệp vụ quan trọng, cần lưu lâu và replay thì em dùng Kafka."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Pub/Sub: bắn rồi quên, không lưu, offline là mất → hợp invalidation cache · Streams: log lưu trữ, XADD, consumer group, XREADGROUP, PEL, XACK, XAUTOCLAIM, MAXLEN · so Kafka: RAM, bền yếu hơn, không partition · sự kiện nghiệp vụ → Kafka</div>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Dùng Redis Pub/Sub để gửi sự kiện “đơn đã thanh toán” cho service giao xe. Rủi ro?</div><div class="a">Service giao xe restart/mất kết nối lúc đó thì mất sự kiện vĩnh viễn, không retry, không replay. Dùng Kafka (hoặc ít nhất Streams).</div></div>
+<div class="qa"><div class="q">PEL trong Redis Streams là gì?</div><div class="a">Pending Entries List: entry đã giao cho consumer nhưng chưa XACK. Consumer chết → entry nằm lại PEL, consumer khác lấy lại bằng XCLAIM/XAUTOCLAIM.</div></div>
+<div class="qa"><div class="q">Khi nào chọn Redis Streams thay Kafka?</div><div class="a">Khối lượng vừa, đã có Redis, cần độ trễ thấp, không cần lưu lâu/replay nhiều ngày, không muốn vận hành thêm Kafka.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="r8">
+<h2>R8. Hiệu năng: big key, hot key, SCAN, pipeline, slowlog</h2>
+<div class="asked">Hay gặp: “Redis bỗng chậm, em kiểm tra những gì?”</div>
+
+<div class="say">
+<p>"Vì Redis một thread, em tìm thứ đang chặn thread. Đầu tiên là <b>SLOWLOG GET</b> để xem lệnh nào chạy lâu, mặc định ghi lệnh trên 10 mili giây. Thứ hai là <b>big key</b>: một string vài MB hoặc hash, set hàng trăm nghìn phần tử; đọc cả key thì tốn mạng, xóa bằng DEL thì chặn. Tìm bằng <code>redis-cli --bigkeys</code> hay MEMORY USAGE, xóa bằng <b>UNLINK</b> để giải phóng ở thread nền, và chia nhỏ key. Thứ ba là <b>hot key</b>: một key nhận lượng truy cập khổng lồ, dồn vào một node trong cluster; sửa bằng cache local ở ứng dụng hoặc nhân bản key ra nhiều bản có hậu tố.</p>
+<p>Về cách gọi: thay KEYS bằng <b>SCAN</b> theo cursor; nhiều lệnh nhỏ liên tiếp thì dùng <b>pipeline</b> để giảm số vòng mạng, nhưng pipeline không nguyên tử; cần nguyên tử thì dùng <b>Lua</b>, như rate limit trong dự án. Ngoài ra kiểm fork của RDB, swap và mạng."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> tìm thứ chặn thread · SLOWLOG (mặc định &gt; 10ms) · big key: --bigkeys, MEMORY USAGE, UNLINK, chia nhỏ · hot key: --hotkeys (cần LFU), cache local, nhân bản key · SCAN thay KEYS · pipeline giảm RTT, không nguyên tử · MULTI/EXEC không rollback · Lua nguyên tử · fork, swap</div>
+
+<details class="block"><summary>Pipeline, MULTI/EXEC, Lua khác nhau thế nào</summary><div class="body">
+<table>
+<tr><th></th><th>Pipeline</th><th>MULTI/EXEC</th><th>Lua (EVAL)</th></tr>
+<tr><td>Mục đích</td><td>Giảm số vòng mạng</td><td>Chạy một nhóm lệnh liền nhau</td><td>Logic có điều kiện, nguyên tử</td></tr>
+<tr><td>Nguyên tử</td><td>Không (lệnh client khác chen được)</td><td>Có, không bị chen; nhưng <b>không rollback</b> khi một lệnh lỗi lúc chạy</td><td>Có, chạy trọn</td></tr>
+<tr><td>Đọc rồi quyết định</td><td>Không</td><td>Không (cần WATCH để optimistic)</td><td>Có</td></tr>
+<tr><td>Rủi ro</td><td>Gửi quá nhiều một lần tốn RAM buffer</td><td>—</td><td>Script chạy lâu chặn cả Redis</td></tr>
+</table>
+<ul>
+<li><code>SCAN 0 MATCH user:* COUNT 1000</code>: lặp theo cursor tới khi cursor về 0; có thể trả trùng, ứng dụng phải chịu được.</li>
+<li><code>slowlog-log-slower-than</code> mặc định 10000 micro giây (10ms), <code>slowlog-max-len</code> 128.</li>
+<li><code>lazyfree-lazy-eviction</code>, <code>lazyfree-lazy-expire</code>…: cho Redis giải phóng key lớn ở thread nền khi đuổi/hết hạn.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">DEL một hash 2 triệu field làm Redis khựng 2 giây. Vì sao, sửa thế nào?</div><div class="a">DEL giải phóng bộ nhớ đồng bộ trên thread chính. Dùng UNLINK (giải phóng ở thread nền), bật lazyfree, và chia nhỏ big key từ đầu.</div></div>
+<div class="qa"><div class="q">Pipeline có nguyên tử không?</div><div class="a">Không. Pipeline chỉ gom lệnh để giảm vòng mạng; lệnh của client khác có thể xen giữa. Cần nguyên tử: Lua hoặc MULTI/EXEC.</div></div>
+<div class="qa"><div class="q">MULTI/EXEC có rollback khi một lệnh lỗi không?</div><div class="a">Không. Lỗi cú pháp trước EXEC thì cả khối bị hủy; lỗi lúc chạy (sai kiểu) thì lệnh đó lỗi, các lệnh khác vẫn chạy.</div></div>
+<div class="qa"><div class="q">Rate limit 3 lần/60s: vì sao phải dùng Lua thay vì ZADD + ZCOUNT từ Java?</div><div class="a">Đọc-đếm-rồi-thêm từ ứng dụng là nhiều lệnh, request song song cùng thấy 2 và cùng được qua (race). Lua chạy trọn trên thread của Redis → kiểm và thêm nguyên tử.</div></div>
+<div class="qa"><div class="q">Một key cấu hình được đọc 200 nghìn lần/giây làm một node cluster quá tải. Sửa thế nào?</div><div class="a">Hot key: cache local (Caffeine) với TTL ngắn ở ứng dụng, hoặc nhân bản key thành config:1..N rải ra nhiều slot, đọc ngẫu nhiên một bản; đọc từ replica.</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

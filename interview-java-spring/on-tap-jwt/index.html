@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn JWT, Keycloak, Session Java Middle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-store="on-tap-jwt">
+
+<header class="topbar">
+  <button id="menuBtn" type="button" aria-label="Mục lục">☰</button>
+  <h1>Ôn JWT · Keycloak · Session (Java Middle)</h1>
+  <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: refresh, pkce, jwks, csrf…">
+  <span id="count" class="count"></span>
+  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="expandAll" type="button">Mở hết</button>
+  <button id="hideAnswers" type="button">Giấu đáp án</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
+  <a href="#plan">🗓️ Cách học trang này</a>
+  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <div id="toc"></div>
+  <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
+  <div class="overall"><a href="../on-tap-08-12/index.html#auth" style="padding:0">← Trang 08-12: Authenticator dự án</a></div>
+  <div class="overall"><a href="../on-tap-redis-kafka/index.html" style="padding:0">→ Trang Redis + Kafka</a></div>
+</nav>
+
+<main>
+
+<section id="plan" class="quick">
+<h2>🗓️ Cách học trang này (một phần của CN 13/12)</h2>
+<p>Trang 08-12 đã có mục “JWT” và “Authenticator: dự án dùng như thế nào” (kiến trúc Keycloak + OTP của e-commerce). Trang này đào sâu những câu hay bị vặn tiếp: thu hồi token (câu 21 đang dở), refresh token rotation, OAuth2 flow nào cho client nào, filter chain của Spring Security, CSRF/CORS.</p>
+<table>
+<tr><th>Thời gian</th><th>Việc</th><th>Mục</th></tr>
+<tr><td>20 phút</td><td>JWT, kiểm tra token, các loại token</td><td>1, 2</td></tr>
+<tr><td>25 phút</td><td>Thu hồi, rotation, <b>câu 21 mất điện thoại</b></td><td>3, 4</td></tr>
+<tr><td>25 phút</td><td>Session/opaque, OAuth2 flow, Keycloak</td><td>5, 6, 7</td></tr>
+<tr><td>20 phút</td><td>Spring Security filter chain, CSRF/CORS/XSS</td><td>8, 9</td></tr>
+<tr><td>10 phút</td><td>Nói to bài dự án (mục 10) + bài thu hồi token</td><td>10</td></tr>
+</table>
+</section>
+
+<section id="quick" class="quick">
+  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <p>Mấu chốt của cả chủ đề: <b>JWT stateless nên khó thu hồi</b>. Mọi câu vặn (logout, mất máy, đổi quyền) đều quay về đánh đổi giữa stateless và kiểm soát.</p>
+  <div id="quickList"></div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="jwt">
+<h2>1. JWT: cấu trúc và chữ ký</h2>
+<div class="asked">Câu mở màn: “Nói về JWT. JWT có mã hóa không? HS256 khác RS256?”</div>
+
+<div class="say">
+<p>"JWT gồm ba phần <b>header.payload.signature</b>, mỗi phần mã hóa Base64URL. Header có thuật toán và <code>kid</code> là mã khóa. Payload có các claim: <code>sub</code> là user, <code>iss</code> nơi phát hành, <code>aud</code> token dành cho service nào, <code>exp</code> hạn dùng, <code>iat</code>, <code>jti</code> là id của token, cộng role. Signature là chữ ký trên hai phần đầu.</p>
+<p>JWT thường chỉ <b>được ký, không được mã hóa</b>: Base64URL ai cũng decode được, nên không để dữ liệu nhạy cảm trong payload. Chữ ký chỉ bảo đảm token không bị sửa và do đúng nơi phát hành.</p>
+<p>Về thuật toán: <b>HS256</b> dùng một secret chung để ký và kiểm tra, nên service nào kiểm tra được thì cũng ký giả được. <b>RS256</b> hoặc ES256 dùng cặp khóa: chỉ auth server giữ private key để ký, các service kiểm tra bằng public key lấy từ endpoint <b>JWKS</b>, chọn khóa theo <code>kid</code>, nên xoay khóa không phải deploy lại service. Với microservices và Keycloak em dùng RS256."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> header.payload.signature · Base64URL ≠ mã hóa · sub, iss, aud, exp, iat, jti · ký ≠ mã hóa (JWE mới mã hóa) · HS256 secret chung → ai kiểm được cũng ký được · RS256/ES256: private ký, public kiểm · JWKS + kid → xoay khóa</div>
+
+<details class="block"><summary>Ví dụ payload và các claim</summary><div class="body">
+<pre><code>{ "alg": "RS256", "typ": "JWT", "kid": "k-2026-12" }
+{
+  "iss": "https://sso.example.com/realms/commerce",
+  "sub": "5f1c…",            // id user trong Keycloak
+  "aud": ["backend"],
+  "exp": 1765450000, "iat": 1765449700,   // giây; access token 5 phút
+  "jti": "e2b1…",
+  "azp": "web-client",       // client đã xin token
+  "realm_access": { "roles": ["CUSTOMER"] },
+  "scope": "openid profile email"
+}</code></pre>
+<ul>
+<li>Claim đăng ký sẵn (RFC 7519): <code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code>, <code>iat</code>, <code>jti</code>.</li>
+<li>Token đi kèm mọi request → đừng nhét nhiều quyền chi tiết, có thể vượt giới hạn header (thường 8KB ở proxy).</li>
+<li>JWS = JWT được ký (thường gặp). JWE = JWT được mã hóa (hiếm).</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">JWT có mã hóa nội dung không? Để số điện thoại trong payload có sao không?</div><div class="a">Không, chỉ ký. Base64URL decode được ngay. Không để dữ liệu nhạy cảm; cần giấu thì dùng JWE hoặc chỉ để id rồi tra ở server.</div></div>
+<div class="qa"><div class="q">HS256 khác RS256? Microservices nên dùng cái nào?</div><div class="a">HS256: một secret chung ký và kiểm → mọi service kiểm tra đều ký giả được. RS256: private key chỉ ở auth server, service kiểm bằng public key (JWKS). Microservices dùng RS256/ES256.</div></div>
+<div class="qa"><div class="q">JWKS và kid dùng để làm gì?</div><div class="a">JWKS là endpoint công bố public key (Keycloak: /realms/{realm}/protocol/openid-connect/certs). kid trong header chỉ ra khóa nào đã ký → service chọn đúng key, xoay khóa không cần deploy lại.</div></div>
+<div class="qa"><div class="q">Chữ ký JWT bảo đảm điều gì và không bảo đảm điều gì?</div><div class="a">Bảo đảm: nội dung không bị sửa, do người giữ khóa phát hành. Không bảo đảm: bí mật nội dung, token chưa bị lộ/đánh cắp, user chưa bị khóa sau khi phát.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="validate">
+<h2>2. Kiểm tra token và các loại token</h2>
+<div class="asked">Hay gặp: “Service nhận JWT thì kiểm tra những gì?” “Access token, refresh token, ID token khác nhau thế nào?”</div>
+
+<div class="say">
+<p>"Service nhận token kiểm tra theo thứ tự: chỉ chấp nhận <b>thuật toán đã cấu hình</b> chứ không tin trường alg trong token, để chặn alg none và trò đổi RS256 sang HS256; xác minh <b>chữ ký</b> bằng public key đúng kid; kiểm <b>exp</b> và nbf; <b>iss</b> đúng realm; <b>aud</b> có chứa service mình, vì không kiểm aud thì token xin cho service A dùng được ở service B. Sau đó mới phân quyền theo role, scope và theo chủ sở hữu tài nguyên.</p>
+<p>Có ba loại token. <b>Access token</b> để gọi API, sống ngắn 5–15 phút, gửi tới resource server. <b>Refresh token</b> để xin access token mới, sống dài, chỉ gửi tới auth server. <b>ID token</b> của OpenID Connect cho client biết user là ai, không dùng để gọi API."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> thuật toán cố định (chặn none, đổi RS→HS) · chữ ký theo kid · exp/nbf (lệch giờ) · iss · <b>aud</b> · rồi mới phân quyền: role, scope, chủ sở hữu · access ngắn → API · refresh dài → chỉ auth server · ID token → client, không gọi API</div>
+
+<details class="block"><summary>Code: cấu hình resource server trong Spring</summary><div class="body">
+<pre><code>spring.security.oauth2.resourceserver.jwt.issuer-uri=https://sso.example.com/realms/commerce
+spring.security.oauth2.resourceserver.jwt.audiences=backend        # Spring Boot 3.x
+
+@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+    return http
+        .csrf(c -&gt; c.disable())                                   // API dùng Bearer, không dùng cookie
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(STATELESS))
+        .authorizeHttpRequests(a -&gt; a
+            .requestMatchers("/actuator/health").permitAll()
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -&gt; o.jwt(j -&gt; j.jwtAuthenticationConverter(keycloakRoles())))
+        .build();
+}
+// keycloakRoles(): lấy realm_access.roles, thêm tiền tố ROLE_ để hasRole("ADMIN") khớp
+// Phân quyền theo chủ sở hữu: if (!isAdmin &amp;&amp; !order.userId().equals(jwt.getSubject())) → 403</code></pre>
+<ul>
+<li><code>issuer-uri</code>: Spring tự tìm JWKS qua OpenID discovery và tự kiểm <code>iss</code>, <code>exp</code>, <code>nbf</code> (mặc định cho lệch giờ 60 giây).</li>
+<li>401 = chưa xác thực (thiếu/sai/hết hạn token). 403 = đã biết là ai nhưng không đủ quyền.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Không kiểm aud thì có lỗ hổng gì?</div><div class="a">Token phát cho service/client khác (cùng auth server) cũng được chấp nhận ở service mình → leo quyền chéo service.</div></div>
+<div class="qa"><div class="q">Tấn công “alg: none” và đổi RS256 sang HS256 là gì? Chặn thế nào?</div><div class="a">none: token không chữ ký mà thư viện vẫn chấp nhận. RS→HS: kẻ tấn công ký HMAC bằng chính public key, thư viện tin alg trong header nên dùng public key làm secret. Chặn: server cố định thuật toán chấp nhận, không đọc alg từ token.</div></div>
+<div class="qa"><div class="q">Access token và refresh token khác nhau gì về hạn và nơi gửi tới?</div><div class="a">Access: ngắn (5–15 phút), gửi tới mọi API. Refresh: dài (giờ–ngày), chỉ gửi tới auth server để đổi access mới; được quản lý ở server nên thu hồi được.</div></div>
+<div class="qa"><div class="q">Dùng ID token để gọi API được không?</div><div class="a">Không nên: ID token dành cho client (aud = client id), cho biết ai đăng nhập. API phải nhận access token có aud là API.</div></div>
+<div class="qa"><div class="q">401 khác 403?</div><div class="a">401 Unauthorized: chưa xác thực được (thiếu, sai, hết hạn token). 403 Forbidden: xác thực rồi nhưng không có quyền với tài nguyên.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="refresh">
+<h2>3. Refresh token rotation và thu hồi</h2>
+<div class="asked">Hay gặp: “JWT stateless thì logout thế nào? Đổi quyền thì token cũ còn quyền cũ không?”</div>
+
+<div class="say">
+<p>"Nhược điểm lớn nhất của JWT là <b>khó thu hồi</b>: token đã phát hợp lệ tới khi hết hạn, vì service không tra cứu ai cả. Em xử lý theo nhiều lớp.</p>
+<p>Lớp một: access token <b>ngắn</b>, 5 tới 15 phút, để giới hạn thời gian token lộ còn dùng được. Lớp hai: refresh token <b>lưu và quản lý ở server</b>, logout là thu hồi refresh token. Lớp ba: <b>rotation</b>, mỗi lần refresh thì cấp refresh token mới và vô hiệu cái cũ; nếu cái cũ bị dùng lại nghĩa là đã bị đánh cắp, thì thu hồi cả chuỗi, gọi là reuse detection. Lớp bốn, khi cần <b>chặn ngay</b>: đưa jti vào blacklist trên Redis với TTL bằng thời gian sống còn lại của token, hoặc lưu token_version theo user để chặn mọi token cũ. Đánh đổi là mỗi request phải tra Redis một lần, mất một phần tính stateless, nên chỉ bật ở gateway.</p>
+<p>Đổi quyền thì token cũ vẫn mang role cũ tới khi hết hạn; em chấp nhận độ trễ bằng thời gian sống của access token, hoặc buộc refresh khi quyền bị hạ."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> khó thu hồi · access ngắn · refresh lưu server, logout = thu hồi refresh · rotation + reuse detection → thu hồi cả chuỗi · chặn ngay: blacklist jti (TTL = exp − now) / token_version theo user · tra Redis ở gateway = mất một phần stateless · đổi quyền: trễ bằng TTL access</div>
+
+<details class="block"><summary>Luồng rotation và reuse detection</summary><div class="body">
+<pre><code>Login        → access A1 + refresh R1   (server lưu R1, thuộc "family" F)
+Refresh R1   → access A2 + refresh R2   (R1 đánh dấu đã dùng)
+Refresh R2   → access A3 + refresh R3
+Kẻ gian dùng R1 (đã cũ) → server thấy R1 đã dùng → thu hồi toàn bộ family F
+                       → cả kẻ gian lẫn người dùng thật phải đăng nhập lại</code></pre>
+<ul>
+<li>Keycloak: realm settings → Tokens → <b>Revoke Refresh Token</b> (bật rotation) với “Refresh Token Max Reuse = 0”.</li>
+<li>Race thật: app gửi 2 request refresh song song bằng cùng R2 → request thứ hai bị coi là dùng lại. Client cần khóa để chỉ một luồng refresh, hoặc server cho khoảng ân hạn vài giây.</li>
+</ul>
+</div></details>
+
+<details class="block"><summary>Code: blacklist jti và token_version trên Redis</summary><div class="body">
+<pre><code>// Logout thiết bị hiện tại: chặn ngay access token đang dùng
+long ttl = jwt.getExpiresAt().getEpochSecond() - Instant.now().getEpochSecond();
+if (ttl &gt; 0) redis.opsForValue().set("revoked:jti:" + jwt.getId(), "1", Duration.ofSeconds(ttl));
+
+// Logout mọi thiết bị: tăng version của user
+redis.opsForValue().increment("token_ver:" + userId);
+// Khi phát token: nhét claim "ver" = version hiện tại
+
+// Gateway kiểm thêm sau khi chữ ký hợp lệ:
+boolean revoked = redis.hasKey("revoked:jti:" + jwt.getId())
+               || jwt.getClaim("ver") &lt; currentVersion(jwt.getSubject());
+if (revoked) → 401</code></pre>
+<p>Thay cho token_version: lưu “thời điểm logout gần nhất” của user, từ chối token có <code>iat</code> nhỏ hơn. Keycloak có “not-before” policy tương tự (push revocation).</p>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">JWT stateless thì logout thế nào?</div><div class="a">Thu hồi refresh token ở server (Keycloak logout endpoint), client xóa token; access còn lại sống tới exp (ngắn). Cần chặn ngay: blacklist jti trên Redis với TTL bằng thời gian còn lại.</div></div>
+<div class="qa"><div class="q">Refresh token rotation là gì? Reuse detection là gì?</div><div class="a">Mỗi lần refresh cấp refresh token mới, vô hiệu cái cũ. Nếu cái cũ bị dùng lại → có kẻ đang giữ bản sao → thu hồi cả chuỗi token của phiên đó.</div></div>
+<div class="qa"><div class="q">Blacklist jti: TTL của key Redis đặt bao nhiêu? Vì sao?</div><div class="a">Bằng exp − now (thời gian sống còn lại). Sau đó token tự hết hạn, giữ key lâu hơn chỉ tốn RAM.</div></div>
+<div class="qa"><div class="q">Admin hạ quyền user từ ADMIN xuống CUSTOMER. Token hiện tại thì sao?</div><div class="a">Vẫn mang ADMIN tới khi hết hạn. Chấp nhận trễ bằng TTL access (ngắn), hoặc tăng token_version / revoke để buộc lấy token mới.</div></div>
+<div class="qa"><div class="q">Blacklist làm mất lợi ích gì của JWT? Giảm tác động thế nào?</div><div class="a">Mất một phần stateless: mỗi request tra Redis. Giảm: chỉ kiểm ở gateway, Redis tra O(1) rất nhanh, key tự hết hạn nên tập blacklist nhỏ.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="lostphone">
+<h2>4. Câu 21: user báo mất điện thoại</h2>
+<div class="asked">Đề dựng lại từ câu 21 (hỏi 06/12, đang dở; số liệu cụ thể do trang này đặt): App đặt xe dùng access token 15 phút và refresh token 30 ngày (Keycloak). User gọi tổng đài báo mất điện thoại lúc 10:00, access token trên máy hết hạn lúc 10:12. (1) Từ 10:00 đến 10:12 kẻ nhặt máy làm được gì? (2) Chặn ngay thế nào? (3) Refresh token rotation giúp gì ở đây?</div>
+
+<div class="say">
+<p>"(1) Access token còn hạn tới 10:12, các service tự kiểm chữ ký nên vẫn chấp nhận: kẻ nhặt máy gọi được mọi API như user thật trong 12 phút đó. Nguy hiểm hơn là <b>refresh token 30 ngày</b> nằm trên máy: nếu không thu hồi, kẻ đó cứ refresh để lấy access mới, tức giữ tài khoản tới 30 ngày.</p>
+<p>(2) Em làm ba việc. Một, thu hồi <b>phiên trong Keycloak</b> của user, tức logout mọi session của user qua Admin API, nên refresh token không đổi được nữa. Hai, chặn ngay access token còn hạn bằng cách tăng token_version của user trên Redis, hoặc lưu thời điểm thu hồi và gateway từ chối token có iat trước thời điểm đó. Ba, nếu có thông tin thanh toán thì buộc đổi mật khẩu và báo cho user.</p>
+<p>(3) Rotation giúp khi token <b>bị sao chép</b>: user thật và kẻ gian cùng dùng một chuỗi refresh, ai dùng refresh token cũ thì hệ thống phát hiện và thu hồi cả chuỗi. Nhưng khi <b>mất cả máy</b> thì kẻ gian giữ refresh token mới nhất, rotation không phát hiện được, nên vẫn phải thu hồi chủ động như bước 2."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> 12 phút dùng được mọi API · refresh 30 ngày mới là rủi ro chính · thu hồi session Keycloak (Admin API logout) · chặn access còn hạn: token_version / iat &lt; revoked_at ở gateway · đổi mật khẩu · rotation chỉ bắt được khi token bị sao chép, không bắt được mất cả máy</div>
+
+<details class="block"><summary>Đáp án chi tiết và các ý cộng điểm</summary><div class="body">
+<ul>
+<li><b>Keycloak</b>: Admin API <code>POST /admin/realms/{realm}/users/{id}/logout</code> xóa mọi user session → refresh token của user không dùng được nữa (Keycloak kiểm session khi refresh). Có thể đặt thêm “not before” cho user/realm.</li>
+<li><b>Access token còn hạn</b>: Keycloak không “gọi lại” các service được. Phải có lớp kiểm ở gateway (Redis: <code>revoked_after:{userId} = 10:00</code>, từ chối token <code>iat &lt; 10:00</code>), hoặc dùng token introspection (mất stateless hoàn toàn).</li>
+<li><b>Thiết kế trước để giảm thiệt hại</b>: access ngắn (5 phút thay vì 15); refresh có <b>idle timeout</b> (ví dụ 7 ngày không dùng thì hết) ngoài max 30 ngày; ràng buộc thiết bị (mỗi thiết bị một session, xem và đăng xuất từng thiết bị trong app); thao tác nhạy cảm (thanh toán, đổi email) yêu cầu xác thực lại.</li>
+<li><b>Refresh token trên mobile</b> lưu ở Keychain/Keystore: máy có khóa màn hình thì kẻ nhặt máy khó lấy, nhưng app đang mở sẵn thì vẫn dùng được.</li>
+</ul>
+<div class="tip">Ý then chốt người phỏng vấn chờ: phân biệt <b>access token còn hạn</b> (phải có cơ chế ở gateway mới chặn được) và <b>refresh token</b> (thu hồi được ở auth server). Và rotation không cứu được trường hợp mất cả máy.</div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Mất điện thoại, access 15 phút, refresh 30 ngày. Rủi ro lớn nhất là token nào?</div><div class="a">Refresh token: không thu hồi thì kẻ gian refresh liên tục, giữ tài khoản tới 30 ngày. Access chỉ còn tối đa 15 phút.</div></div>
+<div class="qa"><div class="q">Logout user trong Keycloak có chặn được access token đang còn hạn không?</div><div class="a">Không: service kiểm chữ ký offline, không hỏi Keycloak. Cần lớp kiểm ở gateway (token_version / iat &lt; revoked_at / blacklist) hoặc introspection.</div></div>
+<div class="qa"><div class="q">Vì sao rotation không giúp khi mất cả máy?</div><div class="a">Kẻ gian cầm refresh token mới nhất và là người duy nhất dùng nó → không có “dùng lại token cũ” để phát hiện. Rotation chỉ bắt được khi token bị sao chép và cả hai bên cùng dùng.</div></div>
+<div class="qa"><div class="q">Thiết kế gì từ trước để giảm thiệt hại khi mất máy?</div><div class="a">Access ngắn, refresh có idle timeout, session theo thiết bị (cho user đăng xuất từng máy), xác thực lại khi thao tác nhạy cảm, lưu token trong Keychain/Keystore.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="session">
+<h2>5. Session, JWT và opaque token</h2>
+<div class="asked">Hay gặp: “Khi nào dùng session, khi nào dùng JWT?”</div>
+
+<div class="say">
+<p>"<b>Session</b> là stateful: server lưu trạng thái đăng nhập, client chỉ giữ session id trong cookie. Thu hồi dễ, chỉ cần xóa session; nhưng chạy nhiều instance thì cần session store chung như Redis qua Spring Session, hoặc sticky session.</p>
+<p><b>JWT</b> là stateless: client giữ token chứa sẵn thông tin, service tự kiểm chữ ký, không tra cứu, nên dễ scale và hợp microservices, mobile, SSO; đổi lại khó thu hồi và token to.</p>
+<p>Ở giữa có <b>opaque token</b>: chuỗi ngẫu nhiên, server tra Redis hoặc gọi introspection để biết là ai. Thu hồi ngay được nhưng phải tra cứu ở mỗi request.</p>
+<p>Em chọn: web truyền thống một khối thì session; nhiều service, có mobile, cần SSO thì JWT access ngắn cộng refresh quản lý ở server. Một cách phổ biến cho web SPA là mô hình <b>BFF</b>: trình duyệt chỉ giữ cookie session HttpOnly, còn BFF giữ token và gọi API bằng JWT."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> session: stateful, thu hồi dễ, cần store chung (Spring Session + Redis) · JWT: stateless, dễ scale, khó thu hồi · opaque: tra Redis/introspection mỗi request · chọn theo: số service, mobile, SSO, nhu cầu thu hồi · BFF cho SPA</div>
+
+<details class="block"><summary>Bảng so sánh</summary><div class="body">
+<table>
+<tr><th></th><th>Session</th><th>JWT</th><th>Opaque token</th></tr>
+<tr><td>Trạng thái</td><td>Server lưu</td><td>Trong token</td><td>Server lưu</td></tr>
+<tr><td>Kiểm mỗi request</td><td>Tra session store</td><td>Kiểm chữ ký (CPU)</td><td>Tra Redis/DB hoặc introspection (RFC 7662)</td></tr>
+<tr><td>Thu hồi</td><td>Ngay</td><td>Khó (chờ exp, hoặc thêm blacklist)</td><td>Ngay</td></tr>
+<tr><td>Nhiều instance</td><td>Store chung / sticky</td><td>Không cần gì thêm</td><td>Store chung</td></tr>
+<tr><td>Gửi đi</td><td>Cookie (tự động → lo CSRF)</td><td>Header Authorization</td><td>Header Authorization</td></tr>
+</table>
+<div class="cv">Dự án Car Sharing dùng kiểu token lưu trong Redis (gần với opaque token) và chuyển phiên đăng nhập từ app sang web bằng Spring Security: [điền chi tiết khi kể dự án].</div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">3 instance dùng session mặc định (HttpSession trong RAM). Vấn đề gì? Sửa thế nào?</div><div class="a">Request sang instance khác không có session → bị đăng xuất. Sửa: Spring Session lưu Redis (store chung), hoặc sticky session ở load balancer (kém: instance chết mất session).</div></div>
+<div class="qa"><div class="q">Opaque token khác JWT?</div><div class="a">Opaque: chuỗi ngẫu nhiên không mang thông tin, server phải tra (Redis/introspection); thu hồi ngay. JWT: tự chứa thông tin, kiểm offline; khó thu hồi.</div></div>
+<div class="qa"><div class="q">BFF (Backend for Frontend) giải quyết gì cho SPA?</div><div class="a">Token không nằm trong trình duyệt (tránh XSS đánh cắp); trình duyệt chỉ giữ cookie session HttpOnly với BFF, BFF giữ access/refresh và gọi API.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="oauth">
+<h2>6. OAuth2 và OpenID Connect: chọn flow</h2>
+<div class="asked">Câu dễ bị vặn: “Sao dự án dùng password grant? Grant đó đã bị khuyến nghị bỏ.”</div>
+
+<div class="say">
+<p>"<b>OAuth2</b> là chuẩn ủy quyền: cho một client lấy access token để gọi API thay mặt user. <b>OpenID Connect</b> xây trên OAuth2 để thêm phần xác thực, tức biết user là ai, qua ID token và endpoint userinfo.</p>
+<p>Chọn flow theo loại client. Ứng dụng có user, cả web, SPA và mobile, dùng <b>Authorization Code + PKCE</b>: user đăng nhập ở trang của auth server, client nhận code rồi đổi lấy token; PKCE chống việc code bị chặn giữa đường. Service gọi service, không có user, dùng <b>Client Credentials</b>. <b>Password grant</b> hay ROPC, tức client nhận username và password rồi gửi cho auth server, và <b>Implicit</b> đều không còn được khuyến nghị theo RFC 9700 và OAuth 2.1.</p>
+<p>Ở dự án e-commerce em dùng password grant vì muốn đăng nhập qua API của mình và client là ứng dụng của chính hệ thống. Em biết điểm yếu: ứng dụng chạm vào mật khẩu, khó gắn MFA và đăng nhập mạng xã hội; lên production em sẽ chuyển sang Authorization Code + PKCE."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> OAuth2 = ủy quyền · OIDC = xác thực (ID token, userinfo) · có user → Authorization Code + PKCE · service ↔ service → Client Credentials · ROPC, Implicit bị bỏ (RFC 9700, OAuth 2.1) · trả lời thật về ROPC trong dự án + hướng sửa</div>
+
+<details class="block"><summary>Luồng Authorization Code + PKCE</summary><div class="body">
+<pre><code>1. Client sinh code_verifier ngẫu nhiên, tính code_challenge = BASE64URL(SHA256(code_verifier))
+2. Chuyển user tới  /authorize?response_type=code&amp;client_id=…&amp;redirect_uri=…
+                     &amp;code_challenge=…&amp;code_challenge_method=S256&amp;state=…
+3. User đăng nhập ở trang Keycloak (MFA, social login do Keycloak lo)
+4. Keycloak redirect về redirect_uri?code=…&amp;state=…   (client kiểm state chống CSRF)
+5. Client POST /token  grant_type=authorization_code, code, code_verifier
+6. Keycloak kiểm SHA256(code_verifier) == code_challenge → trả access, refresh, ID token</code></pre>
+<ul>
+<li>PKCE: kẻ chặn được code (ví dụ app độc đăng ký cùng redirect scheme trên mobile) không có code_verifier nên không đổi được token.</li>
+<li>Client Credentials: service gửi client_id + client_secret (hoặc JWT ký bằng khóa riêng) → token có quyền của chính service, không có user.</li>
+<li>Token Exchange (RFC 8693): service A đổi token của user lấy token cho service B, khi cần truyền danh tính user xuyên service.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">OAuth2 khác OpenID Connect?</div><div class="a">OAuth2: ủy quyền truy cập API (access token). OIDC: lớp xác thực trên OAuth2, thêm ID token (JWT cho biết user là ai), scope openid, endpoint userinfo, discovery.</div></div>
+<div class="qa"><div class="q">Mobile app nên dùng flow nào? Vì sao cần PKCE?</div><div class="a">Authorization Code + PKCE. Mobile là public client, không giữ được secret; PKCE bảo đảm chỉ client đã khởi tạo luồng (có code_verifier) mới đổi được code thành token.</div></div>
+<div class="qa"><div class="q">Batch job gọi API của service khác, không có user. Dùng flow gì?</div><div class="a">Client Credentials: job xác thực bằng client id/secret của chính nó, nhận token mang quyền của service.</div></div>
+<div class="qa"><div class="q">Vì sao password grant (ROPC) bị khuyến nghị bỏ?</div><div class="a">Ứng dụng chạm vào mật khẩu user, dạy user nhập mật khẩu vào nơi khác ngoài auth server, khó MFA/social login/SSO. RFC 9700 (BCP bảo mật OAuth) nói không được dùng; OAuth 2.1 bỏ hẳn.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="keycloak">
+<h2>7. Keycloak</h2>
+<div class="asked">Hay gặp khi CV có Keycloak: “Realm, client, role là gì? Service lấy role từ token thế nào?”</div>
+
+<div class="say">
+<p>"Keycloak là identity provider mã nguồn mở, hỗ trợ OIDC, OAuth2 và SAML. Các khái niệm chính: <b>realm</b> là một không gian riêng chứa user, client, role, giống một tenant. <b>Client</b> là ứng dụng xin token, có loại confidential có secret cho backend và public cho SPA, mobile. <b>Role</b> có realm role dùng chung và client role riêng từng client; trong token nằm ở <code>realm_access.roles</code> và <code>resource_access.{client}.roles</code>.</p>
+<p>Service Spring lấy role bằng một converter đọc realm_access.roles rồi thêm tiền tố ROLE_, vì Spring Security mặc định chỉ đọc claim scope thành SCOPE_. Public key lấy tự động qua issuer-uri và JWKS.</p>
+<p>Keycloak mở rộng được bằng <b>SPI</b>. Trong dự án em viết một Authenticator riêng cho đăng nhập bằng OTP email: Keycloak gọi ngược auth-service kiểm mã, mã lưu trong Redis dưới dạng HMAC, TTL 60 giây, dùng một lần, rate limit bằng Lua."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> realm = tenant · client: confidential / public · realm role vs client role · realm_access.roles → converter thêm ROLE_ · issuer-uri + JWKS · SPI Authenticator · OTP: HMAC trong Redis, TTL 60s, dùng một lần, Lua rate limit</div>
+
+<details class="block"><summary>Các endpoint và cấu hình hay hỏi</summary><div class="body">
+<table>
+<tr><th>Việc</th><th>Endpoint / chỗ cấu hình</th></tr>
+<tr><td>Discovery</td><td><code>/realms/{realm}/.well-known/openid-configuration</code></td></tr>
+<tr><td>Public key</td><td><code>/realms/{realm}/protocol/openid-connect/certs</code></td></tr>
+<tr><td>Lấy token</td><td><code>/realms/{realm}/protocol/openid-connect/token</code></td></tr>
+<tr><td>Logout</td><td><code>/realms/{realm}/protocol/openid-connect/logout</code></td></tr>
+<tr><td>Introspection</td><td><code>/realms/{realm}/protocol/openid-connect/token/introspect</code></td></tr>
+<tr><td>Thời gian sống token</td><td>Realm settings → Sessions / Tokens: Access Token Lifespan, SSO Session Idle/Max, Revoke Refresh Token</td></tr>
+<tr><td>Thêm aud vào token</td><td>Client scope + Audience mapper</td></tr>
+</table>
+<pre><code>// Converter lấy realm role
+Converter&lt;Jwt, AbstractAuthenticationToken&gt; keycloakRoles() {
+    return jwt -&gt; {
+        Map&lt;String, Object&gt; realm = jwt.getClaim("realm_access");
+        List&lt;String&gt; roles = realm == null ? List.of() : (List&lt;String&gt;) realm.get("roles");
+        var auths = roles.stream().map(r -&gt; new SimpleGrantedAuthority("ROLE_" + r)).toList();
+        return new JwtAuthenticationToken(jwt, auths, jwt.getSubject());
+    };
+}</code></pre>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Token Keycloak có role ADMIN trong realm_access.roles nhưng hasRole("ADMIN") vẫn 403. Vì sao?</div><div class="a">Converter mặc định của Spring chỉ đọc claim scope/scp thành SCOPE_xxx, không đọc realm_access. Cần converter riêng map realm_access.roles → ROLE_xxx.</div></div>
+<div class="qa"><div class="q">Realm role khác client role?</div><div class="a">Realm role dùng chung trong cả realm (realm_access.roles). Client role gắn với một client cụ thể (resource_access.{clientId}.roles), hợp khi mỗi ứng dụng có bộ quyền riêng.</div></div>
+<div class="qa"><div class="q">Confidential client khác public client?</div><div class="a">Confidential: chạy ở server, giữ được client secret (backend, BFF). Public: SPA/mobile, không giữ được secret → bắt buộc PKCE.</div></div>
+<div class="qa"><div class="q">OTP trong dự án: vì sao lưu HMAC chứ không lưu mã gốc trong Redis?</div><div class="a">Ai đọc được Redis (dump, quyền đọc) cũng không lấy được mã để đăng nhập; kiểm tra bằng cách HMAC mã user nhập rồi so. Kèm TTL 60s, xóa sau khi dùng (một lần), rate limit Lua chống dò.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="filterchain">
+<h2>8. Spring Security: filter chain</h2>
+<div class="asked">Hay gặp: “Request đi qua Spring Security thế nào? Viết filter JWT riêng thì đặt ở đâu?”</div>
+
+<div class="say">
+<p>"Spring Security hoạt động bằng một chuỗi <b>servlet filter</b>. Servlet container gọi <b>DelegatingFilterProxy</b>, nó chuyển cho <b>FilterChainProxy</b>, và FilterChainProxy chọn một <b>SecurityFilterChain</b> khớp với đường dẫn, rồi cho request đi qua các filter của chain đó theo thứ tự.</p>
+<p>Với resource server, filter <b>BearerTokenAuthenticationFilter</b> lấy token từ header, gọi JwtDecoder kiểm chữ ký và claim, tạo đối tượng Authentication rồi đặt vào <b>SecurityContextHolder</b>, mặc định lưu theo ThreadLocal của request. Cuối chain là <b>AuthorizationFilter</b> kiểm quyền theo cấu hình authorizeHttpRequests. Lỗi xác thực trả 401 qua AuthenticationEntryPoint, thiếu quyền trả 403 qua AccessDeniedHandler, do ExceptionTranslationFilter xử lý.</p>
+<p>Nếu tự viết filter JWT thì kế thừa OncePerRequestFilter và đặt trước UsernamePasswordAuthenticationFilter; nhưng với Spring Boot 3 em dùng oauth2ResourceServer có sẵn thay vì tự viết. Phân quyền theo method thì bật @EnableMethodSecurity rồi dùng @PreAuthorize."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> DelegatingFilterProxy → FilterChainProxy → SecurityFilterChain (theo path) · BearerTokenAuthenticationFilter → JwtDecoder → Authentication → SecurityContextHolder (ThreadLocal) · AuthorizationFilter · ExceptionTranslationFilter: 401 EntryPoint, 403 AccessDeniedHandler · OncePerRequestFilter · @EnableMethodSecurity + @PreAuthorize</div>
+
+<details class="block"><summary>Chi tiết và các bẫy</summary><div class="body">
+<ul>
+<li>Có thể khai báo nhiều <code>SecurityFilterChain</code> (ví dụ một cho <code>/api/**</code> stateless JWT, một cho <code>/admin/**</code> form login), phân biệt bằng <code>securityMatcher</code> và <code>@Order</code>.</li>
+<li><code>SecurityContextHolder</code> mặc định <code>MODE_THREADLOCAL</code>: chạy <code>@Async</code> hay <code>CompletableFuture</code> sang thread khác sẽ <b>mất</b> Authentication. Dùng <code>DelegatingSecurityContextExecutor</code> / <code>DelegatingSecurityContextRunnable</code> (nối với trang Concurrency).</li>
+<li>Filter tự viết đăng ký là <code>@Component</code> sẽ bị Spring Boot đăng ký <b>thêm lần nữa</b> vào chuỗi servlet thường → chạy 2 lần. Tắt bằng <code>FilterRegistrationBean.setEnabled(false)</code> hoặc không đánh dấu @Component.</li>
+<li>Phân quyền theo method: <code>@PreAuthorize("hasRole('ADMIN') or #userId == authentication.name")</code>. Đây cũng là AOP proxy → self-invocation không bị kiểm (giống @Transactional).</li>
+<li>WebFlux (gateway) dùng <code>SecurityWebFilterChain</code>, context lưu trong Reactor Context chứ không phải ThreadLocal.</li>
+</ul>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Trong @Async, gọi SecurityContextHolder.getContext().getAuthentication() trả null. Vì sao?</div><div class="a">Context lưu ở ThreadLocal của thread request; @Async chạy thread khác. Dùng DelegatingSecurityContextAsyncTaskExecutor hoặc truyền userId vào tham số.</div></div>
+<div class="qa"><div class="q">Filter nào của Spring Security xử lý Bearer token?</div><div class="a">BearerTokenAuthenticationFilter: tách token, gọi AuthenticationManager (JwtAuthenticationProvider → JwtDecoder), đặt Authentication vào SecurityContext.</div></div>
+<div class="qa"><div class="q">@PreAuthorize trên method được gọi qua this có tác dụng không?</div><div class="a">Không, cùng lý do với @Transactional: method security chạy bằng AOP proxy, gọi nội bộ không qua proxy.</div></div>
+<div class="qa"><div class="q">Filter JWT tự viết chạy 2 lần mỗi request. Nguyên nhân thường gặp?</div><div class="a">Đánh dấu @Component nên Spring Boot đăng ký nó vào servlet filter chain thường, đồng thời addFilterBefore vào security chain. Bỏ @Component hoặc tắt FilterRegistrationBean.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="web">
+<h2>9. Lưu token ở client, XSS, CSRF, CORS</h2>
+<div class="asked">Hay gặp: “Lưu JWT ở localStorage hay cookie? Vì sao API JWT lại tắt CSRF?”</div>
+
+<div class="say">
+<p>"Lưu ở <b>localStorage</b> thì nếu trang dính <b>XSS</b>, script độc đọc được token và gửi đi. Lưu trong cookie <b>HttpOnly</b> thì JavaScript không đọc được, nhưng cookie tự gửi kèm mọi request tới domain nên phải lo <b>CSRF</b>, tức trang khác lừa trình duyệt gửi request kèm cookie. Chống CSRF bằng SameSite=Lax hoặc Strict cộng CSRF token.</p>
+<p>API dùng header Authorization Bearer thì tắt CSRF được, vì trình duyệt <b>không tự gắn</b> header đó; trang lạ không có token để gửi. Nhưng nếu đặt JWT trong cookie thì CSRF quay lại, không được tắt.</p>
+<p><b>CORS</b> là cơ chế của trình duyệt cho phép trang ở origin A đọc response từ API ở origin B; server khai báo origin nào được phép. CORS không phải lớp bảo mật cho API, công cụ như curl bỏ qua nó. Cấu hình CORS trong Spring Security để request preflight OPTIONS không bị chặn trước khi tới controller."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> localStorage → XSS đọc được · cookie HttpOnly + Secure + SameSite → lo CSRF · Bearer header không tự gửi → tắt CSRF được · JWT trong cookie → bật lại CSRF · CORS = trình duyệt cho phép đọc chéo origin, không phải bảo mật API · preflight OPTIONS</div>
+
+<details class="block"><summary>Bảng chọn nơi lưu</summary><div class="body">
+<table>
+<tr><th>Nơi lưu</th><th>XSS</th><th>CSRF</th><th>Ghi chú</th></tr>
+<tr><td>localStorage / sessionStorage</td><td>Bị đọc</td><td>Không</td><td>Đơn giản nhất, rủi ro nhất</td></tr>
+<tr><td>Biến trong bộ nhớ JS</td><td>Khó đọc hơn nhưng script độc vẫn gọi API thay user được</td><td>Không</td><td>Mất khi tải lại trang → cần refresh qua cookie</td></tr>
+<tr><td>Cookie HttpOnly, Secure, SameSite</td><td>Không đọc được</td><td>Phải chống</td><td>Hay dùng cho refresh token / BFF</td></tr>
+<tr><td>Mobile: Keychain / Keystore</td><td>—</td><td>—</td><td>Không dùng SharedPreferences thường</td></tr>
+</table>
+<div class="tip">Ý quan trọng: XSS thắng gần như mọi cách lưu, vì script độc có thể gọi API ngay trên trang. Cookie HttpOnly chỉ chặn được việc <b>mang token đi nơi khác</b>. Phòng XSS từ gốc: escape output, Content-Security-Policy.</div>
+</div></details>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Vì sao API dùng Bearer token tắt CSRF được?</div><div class="a">CSRF lợi dụng việc trình duyệt tự gửi cookie. Header Authorization không tự gửi; trang lạ không đọc được token nên không giả request được.</div></div>
+<div class="qa"><div class="q">Chuyển JWT sang cookie HttpOnly. Còn tắt CSRF được không?</div><div class="a">Không. Cookie tự gửi kèm → CSRF quay lại. Cần SameSite + CSRF token (Spring: CookieCsrfTokenRepository cho SPA).</div></div>
+<div class="qa"><div class="q">CORS có bảo vệ API khỏi bị gọi trái phép không?</div><div class="a">Không. CORS chỉ là trình duyệt quyết định có cho JS đọc response chéo origin; curl/Postman/server khác không bị ảnh hưởng. Bảo vệ API là việc của xác thực và phân quyền.</div></div>
+<div class="qa"><div class="q">SameSite=Lax chặn được gì?</div><div class="a">Cookie không được gửi trong request chéo site kiểu POST/fetch/iframe; vẫn gửi khi điều hướng GET cấp cao nhất (bấm link). Chặn đa số CSRF dạng form POST.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="topic" id="project">
+<h2>10. Kể dự án: xác thực trong e-commerce</h2>
+<div class="asked">“Trong dự án, phần xác thực được làm thế nào?” Bản đầy đủ ở trang 08-12, mục 7. Đây là bản rút gọn để nói to.</div>
+
+<div class="say">
+<p>"Ở dự án e-commerce, Keycloak quản lý user và phát token theo OAuth2/OIDC, ký RS256. Một auth-service đứng trước Keycloak, cung cấp API đăng ký, đăng nhập, refresh và đăng nhập bằng OTP.</p>
+<p>Mọi request đi qua gateway. Gateway là resource server: kiểm chữ ký bằng JWKS, kiểm exp, iss, aud, chuyển realm role thành ROLE_ để phân quyền theo path, chặn /internal từ ngoài, và gắn X-User-Id từ claim sub, xóa header do client tự gửi. Mỗi service phía sau cũng kiểm token lần nữa, mặc định từ chối mọi đường không khai báo, và phân quyền theo chủ sở hữu: user chỉ xem và hủy đơn của chính mình.</p>
+<p>Phần em làm kỹ nhất là đăng nhập OTP: mã 6 số sinh bằng SecureRandom, Redis chỉ lưu HMAC với TTL 60 giây, rate limit 3 lần một phút bằng Lua, và một Authenticator SPI trong Keycloak gọi ngược auth-service để kiểm mã, đúng thì xóa ngay nên chỉ dùng được một lần.</p>
+<p>Điểm em biết cần cải thiện: đang dùng password grant, lên production sẽ chuyển sang Authorization Code + PKCE; và thêm lớp thu hồi token ở gateway bằng Redis cho trường hợp khóa tài khoản."</p>
+</div>
+<div class="keys"><b>🔑 Từ khóa:</b> Keycloak RS256 · auth-service đứng trước · gateway resource server (JWKS, exp/iss/aud, ROLE_, chặn /internal, X-User-Id từ sub) · service kiểm lại, denyAll mặc định, chủ sở hữu · OTP: SecureRandom, HMAC, TTL 60s, Lua 3/phút, SPI, một lần · tự nhận điểm yếu: ROPC → PKCE, thu hồi ở gateway</div>
+
+<h3>Câu dễ bị hỏi tiếp</h3>
+<div class="cards">
+<div class="qa"><div class="q">Vì sao service phía sau vẫn kiểm token khi gateway đã kiểm?</div><div class="a">Zero trust: request có thể vào service không qua gateway (mạng nội bộ, cấu hình sai); service cần sub để phân quyền theo chủ sở hữu. Header X-User-Id một mình thì giả được.</div></div>
+<div class="qa"><div class="q">Gateway xóa header X-User-Id của client rồi gắn lại từ sub. Vì sao?</div><div class="a">Chống client tự gửi X-User-Id của người khác để mạo danh khi service phía sau tin header đó.</div></div>
+<div class="qa"><div class="q">Endpoint xin OTP luôn trả “nếu tài khoản tồn tại, mã đã được gửi”. Vì sao?</div><div class="a">Chống user enumeration: kẻ xấu không dò được email nào có tài khoản qua khác biệt câu trả lời.</div></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="meta">
+      <span>
+        <select id="quizTopic"><option value="all">Tất cả chủ đề</option></select>
+        <label><input type="checkbox" id="quizOnlyNew" checked> Chỉ câu chưa thuộc</label>
+      </span>
+      <span id="quizMeta"></span>
+    </div>
+    <div id="quizQ" class="qtext"></div>
+    <div id="quizA" class="atext"></div>
+    <div class="actions">
+      <button id="quizReveal" type="button" class="primary">Xem đáp án (Space)</button>
+      <button id="quizKnown" type="button">✓ Thuộc rồi (1)</button>
+      <button id="quizUnknown" type="button">✗ Chưa thuộc (2)</button>
+      <button id="quizSkip" type="button">Bỏ qua (→)</button>
+      <button id="quizClose" type="button">Đóng (Esc)</button>
+    </div>
+    <div class="kbd">Tự trả lời thành tiếng trước, rồi mới xem đáp án.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
