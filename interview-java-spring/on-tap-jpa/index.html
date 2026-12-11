@@ -13,17 +13,17 @@
   <h1>Ôn JPA + Transaction (Java Middle)</h1>
   <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: n+1, proxy, requires_new, flush…">
   <span id="count" class="count"></span>
-  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="quizBtn" class="primary" type="button">Quiz ngẫu nhiên</button>
   <button id="expandAll" type="button">Mở hết</button>
   <button id="hideAnswers" type="button">Giấu đáp án</button>
-  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">Sáng/tối</button>
 </header>
 
 <div class="layout">
 <nav class="sidebar">
   <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
-  <a href="#plan">🗓️ Cách học trang này</a>
-  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <a href="#plan">Cách học trang này</a>
+  <a href="#quick">Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
   <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
@@ -33,7 +33,7 @@
 <main>
 
 <section id="plan" class="quick">
-<h2>🗓️ Cách học trang này (T7 12/12 · 3h)</h2>
+<h2>Cách học trang này (T7 12/12 · 3h)</h2>
 <p>Gom lại các câu đã hỏi về JPA và transaction (câu 4, 5, 6, 7, 8, 10, 11) thành một mạch, kèm những chỗ bạn từng hổng. Bạn đi làm ít dùng JPA, nên mỗi mục có code mẫu để nhớ cách viết chứ không chỉ cơ chế.</p>
 <table>
 <tr><th>Thời gian</th><th>Việc</th><th>Mục</th></tr>
@@ -47,7 +47,7 @@
 </section>
 
 <section id="quick" class="quick">
-  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <h2>Ôn nhanh: các bài nói 1–2 phút</h2>
   <p>Ba câu hỏi “chắc chắn có” ở middle: N+1, vì sao @Transactional không chạy, REQUIRED và REQUIRES_NEW. Nói được cơ chế (proxy, persistence context) là khác biệt với fresher.</p>
   <div id="quickList"></div>
 </section>
@@ -62,7 +62,7 @@
 <p>Entity có bốn trạng thái: <b>transient</b> mới new, chưa liên quan DB; <b>managed</b>; <b>detached</b> khi persistence context đã đóng, sửa nó không còn tự lưu; và <b>removed</b>. Persistence context cũng bảo đảm trong một transaction, cùng id thì trả về cùng một object, nên findById lần hai không query lại.</p>
 <p><b>Flush</b> là đẩy các thay đổi thành câu SQL gửi xuống DB, nhưng chưa commit; transaction vẫn có thể rollback. Hibernate tự flush trước khi commit và trước khi chạy query JPQL có thể bị ảnh hưởng. Hai lưu ý: transaction đọc nhiều entity thì bản chụp tốn RAM, nên dùng readOnly hoặc DTO projection; và batch lớn thì phải flush rồi clear định kỳ để persistence context không phình."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> persistence context = cache cấp 1 · managed + snapshot → dirty checking lúc flush · transient / managed / detached / removed · cùng id = cùng object · flush ≠ commit · auto flush trước commit và trước JPQL · flush + clear khi batch</div>
+<div class="keys"><b>Từ khóa:</b> persistence context = cache cấp 1 · managed + snapshot → dirty checking lúc flush · transient / managed / detached / removed · cùng id = cùng object · flush ≠ commit · auto flush trước commit và trước JPQL · flush + clear khi batch</div>
 
 <details class="block"><summary>Code: dirty checking, save, merge</summary><div class="body">
 <pre><code>@Transactional
@@ -103,7 +103,7 @@ public void rename(long id, String name) {
 <p>Mặc định của JPA: @ManyToOne và @OneToOne là <b>EAGER</b>, @OneToMany và @ManyToMany là LAZY. Em luôn đặt mọi quan hệ là LAZY rồi chủ động lấy dữ liệu cần trong từng query, vì EAGER không tắt được theo từng query và hay gây N+1.</p>
 <p>Spring Boot bật <b>open-in-view</b> mặc định và in cảnh báo khi khởi động: session mở suốt request nên lazy ở view vẫn chạy được. Cái giá là connection có thể bị giữ tới cuối request và các query lazy chạy ngầm ở controller, khó thấy N+1. Em tắt OSIV và sửa đúng gốc: trong service, lấy đủ dữ liệu bằng JOIN FETCH hoặc EntityGraph, rồi map sang <b>DTO</b> ngay trong transaction; không trả entity ra controller."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> lazy = proxy, query khi truy cập · cần session mở · LazyInitializationException ngoài transaction · mặc định: *ToOne EAGER, *ToMany LAZY → đặt hết LAZY · OSIV bật mặc định + cảnh báo · giữ connection, N+1 ngầm · tắt OSIV, JOIN FETCH/EntityGraph, map DTO trong service</div>
+<div class="keys"><b>Từ khóa:</b> lazy = proxy, query khi truy cập · cần session mở · LazyInitializationException ngoài transaction · mặc định: *ToOne EAGER, *ToMany LAZY → đặt hết LAZY · OSIV bật mặc định + cảnh báo · giữ connection, N+1 ngầm · tắt OSIV, JOIN FETCH/EntityGraph, map DTO trong service</div>
 
 <details class="block"><summary>Code: lỗi và cách sửa</summary><div class="body">
 <pre><code>// spring.jpa.open-in-view=false
@@ -150,7 +150,7 @@ Optional&lt;BookingDto&gt; findDto(long id);</code></pre>
 <p>Em phát hiện bằng log SQL ở môi trường dev, hoặc đếm số câu bằng thống kê của Hibernate, hoặc viết test kiểm số query.</p>
 <p>Có bốn cách sửa. <b>JOIN FETCH</b> lấy luôn quan hệ trong một query. <b>@EntityGraph</b> làm việc tương tự theo kiểu khai báo, gắn được vào method của Spring Data. <b>Batch fetch</b>, tức @BatchSize hoặc default_batch_fetch_size, vẫn load lazy nhưng gom thành <code>WHERE id IN (…)</code>, nên 101 query còn khoảng 2–3. Và <b>DTO projection</b> chỉ lấy đúng cột cần. Với quan hệ ToOne em dùng JOIN FETCH; với collection mà có phân trang thì không được fetch join, phải dùng batch fetch hoặc query hai bước."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> 1 + N query · EAGER hoặc lazy trong vòng lặp · phát hiện: log SQL, statistics, test đếm query · JOIN FETCH · @EntityGraph (cũng là fetch join) · @BatchSize / default_batch_fetch_size → IN (…) · DTO projection · collection + phân trang → batch fetch / 2 bước</div>
+<div class="keys"><b>Từ khóa:</b> 1 + N query · EAGER hoặc lazy trong vòng lặp · phát hiện: log SQL, statistics, test đếm query · JOIN FETCH · @EntityGraph (cũng là fetch join) · @BatchSize / default_batch_fetch_size → IN (…) · DTO projection · collection + phân trang → batch fetch / 2 bước</div>
 
 <details class="block"><summary>Code: 4 cách sửa</summary><div class="body">
 <pre><code>// Lỗi: 1 + N
@@ -210,7 +210,7 @@ List&lt;BookingRow&gt; findRows(Status s);</code></pre>
 <p>"Nếu JOIN FETCH một <b>collection</b> mà lại có phân trang, ví dụ Pageable 20 member kèm danh sách điểm, Hibernate không thể dịch thành LIMIT ở SQL, vì mỗi member có nhiều dòng sau khi join, LIMIT 20 sẽ cắt giữa chừng collection. Nên Hibernate <b>bỏ LIMIT, đọc hết vào RAM rồi mới cắt</b>, và log cảnh báo HHH90003004 “firstResult/maxResults specified with collection fetch; applying in memory”. Bảng nhỏ không thấy gì, bảng 700 nghìn dòng là OOM. @EntityGraph cũng là fetch join nên bị y hệt.</p>
 <p>Cách sửa của em là <b>hai bước</b>: query một lấy trang id có phân trang thật ở DB; query hai JOIN FETCH collection theo danh sách id đó. Hoặc đơn giản hơn: không fetch collection, để lazy và bật batch fetch, phân trang chạy đúng ở DB, collection load bằng vài câu IN. Và em bật <code>hibernate.query.fail_on_pagination_over_collection_fetch=true</code> để lỗi này thành exception ngay từ lúc dev."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> fetch collection + Pageable → LIMIT không áp được · đọc hết vào RAM, HHH90003004 · OOM · EntityGraph cũng vậy · 2 bước: trang id → fetch theo id · hoặc batch fetch · fail_on_pagination_over_collection_fetch</div>
+<div class="keys"><b>Từ khóa:</b> fetch collection + Pageable → LIMIT không áp được · đọc hết vào RAM, HHH90003004 · OOM · EntityGraph cũng vậy · 2 bước: trang id → fetch theo id · hoặc batch fetch · fail_on_pagination_over_collection_fetch</div>
 
 <details class="block"><summary>Code: cách hai bước</summary><div class="body">
 <pre><code>// Sai: phân trang trong RAM
@@ -283,7 +283,7 @@ Page&lt;Order&gt; findAllWithItems(Pageable pageable);</code></pre></div>Nêu 2 
 <p>Có hai loại proxy: <b>JDK dynamic proxy</b> chỉ implement interface, nên nếu inject theo class cụ thể sẽ lỗi kiểu bean; <b>CGLIB</b> tạo class con của class gốc. Spring Boot từ 2.0 mặc định dùng CGLIB, nên inject theo class vẫn được.</p>
 <p>Sửa self-invocation: tách method sang bean khác là sạch nhất; hoặc tự inject chính mình bằng @Lazy; hoặc dùng TransactionTemplate để mở transaction bằng code."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> AOP proxy bọc bean · không qua proxy = không transaction · self-invocation (this) · private/final · tự new · JDK proxy = interface; CGLIB = class con · Boot 2.0+ mặc định CGLIB · sửa: tách bean / self-inject @Lazy / TransactionTemplate</div>
+<div class="keys"><b>Từ khóa:</b> AOP proxy bọc bean · không qua proxy = không transaction · self-invocation (this) · private/final · tự new · JDK proxy = interface; CGLIB = class con · Boot 2.0+ mặc định CGLIB · sửa: tách bean / self-inject @Lazy / TransactionTemplate</div>
 
 <details class="block"><summary>Code: self-invocation và 3 cách sửa</summary><div class="body">
 <pre><code>@Service
@@ -346,7 +346,7 @@ transactionTemplate.executeWithoutResult(status -&gt; confirmOne(id));
 <p>Bẫy hay gặp với REQUIRED: method trong ném RuntimeException, method ngoài bắt lỗi và đi tiếp. Vì hai method chung một transaction vật lý, method trong đã đánh dấu transaction là <b>rollback-only</b>; tới khi method ngoài commit, Spring thấy cờ này nên rollback và ném <b>UnexpectedRollbackException</b>. Tức là bắt lỗi ở ngoài không cứu được transaction.</p>
 <p>Nếu muốn phần trong lỗi mà phần ngoài vẫn commit, ví dụ ghi log lỗi, thì dùng REQUIRES_NEW cho phần trong. Nhưng phải cẩn thận pool: mỗi request giữ hai connection cùng lúc, tải cao thì các request giữ hết pool và chờ nhau tới timeout, gọi là <b>deadlock ở pool</b>."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> REQUIRED: tham gia hoặc tạo · REQUIRES_NEW: tạm dừng ngoài, transaction + connection mới · NESTED: savepoint · lỗi trong REQUIRED → rollback-only → catch ở ngoài vẫn UnexpectedRollbackException · REQUIRES_NEW cho log/audit · 2 connection/request → deadlock ở pool</div>
+<div class="keys"><b>Từ khóa:</b> REQUIRED: tham gia hoặc tạo · REQUIRES_NEW: tạm dừng ngoài, transaction + connection mới · NESTED: savepoint · lỗi trong REQUIRED → rollback-only → catch ở ngoài vẫn UnexpectedRollbackException · REQUIRES_NEW cho log/audit · 2 connection/request → deadlock ở pool</div>
 
 <details class="block"><summary>Bảng 7 loại propagation</summary><div class="body">
 <table>
@@ -435,14 +435,14 @@ public List&lt;OrderDto&gt; findOrders() { ... }</code></pre></div><code>readOnl
 <!-- ============================================================ -->
 <section class="topic" id="rollback">
 <h2>7. Rollback rule, readOnly, timeout</h2>
-<div class="asked">Câu bạn từng làm (câu 4, 11): rollback checked exception ✅; readOnly nhầm “Spring” với Hibernate.</div>
+<div class="asked">Câu bạn từng làm (câu 4, 11): rollback checked exception ✓; readOnly nhầm “Spring” với Hibernate.</div>
 
 <div class="say">
 <p>"Mặc định Spring chỉ rollback khi gặp <b>RuntimeException và Error</b>; <b>checked exception</b> như IOException thì vẫn commit. Muốn rollback cả checked thì khai báo <code>rollbackFor = Exception.class</code>. Và nếu exception bị bắt và nuốt bên trong method thì proxy không thấy, transaction commit bình thường.</p>
 <p><code>readOnly = true</code> là gợi ý tối ưu, tác dụng thật nằm ở Hibernate và driver. Với Hibernate, session chuyển sang FlushMode MANUAL nên <b>không flush, không dirty checking</b>, Hibernate còn bỏ luôn snapshot nên đỡ RAM. Spring cũng gọi <code>Connection.setReadOnly(true)</code>; với MySQL Connector/J, driver đặt phiên ở chế độ read only, nên nếu lỡ có câu UPDATE thì MySQL <b>từ chối</b> với lỗi 1792. Ngoài ra readOnly là tín hiệu để định tuyến sang read replica nếu có routing datasource.</p>
 <p>Còn <code>timeout</code> giới hạn thời gian của transaction; với JPA, Spring đặt query timeout cho từng câu theo thời gian còn lại."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> mặc định rollback RuntimeException + Error · checked → commit · rollbackFor · nuốt lỗi bên trong = commit · readOnly: Hibernate FlushMode.MANUAL, không dirty checking, bỏ snapshot · Connection.setReadOnly → MySQL từ chối UPDATE (1792) · định tuyến replica · timeout</div>
+<div class="keys"><b>Từ khóa:</b> mặc định rollback RuntimeException + Error · checked → commit · rollbackFor · nuốt lỗi bên trong = commit · readOnly: Hibernate FlushMode.MANUAL, không dirty checking, bỏ snapshot · Connection.setReadOnly → MySQL từ chối UPDATE (1792) · định tuyến replica · timeout</div>
 
 <details class="block"><summary>Code: rollback rule</summary><div class="body">
 <pre><code>@Transactional
@@ -498,7 +498,7 @@ public void pay(Order o) {
 <p>Còn update hàng loạt kiểu “hết hạn mọi voucher quá ngày” thì dùng <b>bulk JPQL</b> với @Modifying: một câu UPDATE chạy thẳng ở DB. Nhưng nó bỏ qua persistence context, entity đang managed vẫn giữ giá trị cũ, nên đặt clearAutomatically = true.</p>
 <p>Trong dự án CSV, em gom batch và chia nhỏ lô, vì một câu có quá nhiều tham số sẽ vượt giới hạn của DB, và flush, clear sau mỗi lô để bộ nhớ không phình."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> batch_size + order_inserts/updates · MySQL rewriteBatchedStatements=true · <b>IDENTITY tắt batch insert</b> → SEQUENCE / gán id / JdbcTemplate · flush + clear mỗi lô · bulk @Modifying bỏ qua persistence context → clearAutomatically · CSV 3 phút → &lt;10s, chia lô vì giới hạn tham số</div>
+<div class="keys"><b>Từ khóa:</b> batch_size + order_inserts/updates · MySQL rewriteBatchedStatements=true · <b>IDENTITY tắt batch insert</b> → SEQUENCE / gán id / JdbcTemplate · flush + clear mỗi lô · bulk @Modifying bỏ qua persistence context → clearAutomatically · CSV 3 phút → &lt;10s, chia lô vì giới hạn tham số</div>
 
 <details class="block"><summary>Cấu hình và code</summary><div class="body">
 <pre><code>spring.jpa.properties.hibernate.jdbc.batch_size=50

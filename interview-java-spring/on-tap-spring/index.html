@@ -13,17 +13,17 @@
   <h1>Ôn Spring core (Java Middle)</h1>
   <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: postconstruct, scope, cglib…">
   <span id="count" class="count"></span>
-  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="quizBtn" class="primary" type="button">Quiz ngẫu nhiên</button>
   <button id="expandAll" type="button">Mở hết</button>
   <button id="hideAnswers" type="button">Giấu đáp án</button>
-  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">Sáng/tối</button>
 </header>
 
 <div class="layout">
 <nav class="sidebar">
   <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
-  <a href="#plan">🗓️ Cách học trang này</a>
-  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <a href="#plan">Cách học trang này</a>
+  <a href="#quick">Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
   <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
@@ -33,12 +33,12 @@
 <main>
 
 <section id="plan" class="quick">
-<h2>🗓️ Cách học trang này</h2>
+<h2>Cách học trang này</h2>
 <p>Mục 1 là “Bean và lifecycle” của trang 08-12, mục 2 là câu 8 của lịch ôn 01/12. @Transactional, propagation và rollback nằm ở trang <a href="../on-tap-jpa/index.html">JPA + Transaction</a>.</p>
 </section>
 
 <section id="quick" class="quick">
-  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <h2>Ôn nhanh: các bài nói 1–2 phút</h2>
   <p>Hai ý middle hay bị hỏi vặn: bean singleton có thread-safe không, và vì sao annotation chạy bằng proxy lại không có tác dụng khi gọi qua <code>this</code>.</p>
   <div id="quickList"></div>
 </section>
@@ -64,7 +64,7 @@
 <p><b>Scope</b> mặc định là singleton, một instance cho cả container, nên bean phải stateless vì nhiều request dùng chung. Prototype thì mỗi lần lấy tạo mới và Spring không quản lý việc hủy.</p>
 <p>Có hai lỗi hay gặp. Thứ nhất, gọi method <code>@Transactional</code> trong cùng class, hoặc trong <code>@PostConstruct</code>, sẽ không đi qua proxy nên không có transaction. Thứ hai, phụ thuộc vòng tròn mặc định bị cấm từ Spring Boot 2.6, và cách sửa đúng là thiết kế lại."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Container tạo + quản lý · IoC/DI · constructor injection · constructor → inject → Aware → BPP before (@PostConstruct) → afterPropertiesSet → init-method → BPP after (proxy) → dùng → @PreDestroy → destroy · singleton phải stateless · prototype · self-invocation · vòng tròn (Boot 2.6)</div>
+<div class="keys"><b>Từ khóa:</b> Container tạo + quản lý · IoC/DI · constructor injection · constructor → inject → Aware → BPP before (@PostConstruct) → afterPropertiesSet → init-method → BPP after (proxy) → dùng → @PreDestroy → destroy · singleton phải stateless · prototype · self-invocation · vòng tròn (Boot 2.6)</div>
 
 <h3>Khái niệm</h3>
 <details class="block"><summary>IoC, DI, ApplicationContext và BeanFactory</summary><div class="body">
@@ -92,10 +92,10 @@
 <details class="block"><summary>Cách inject; nhiều bean cùng kiểu</summary><div class="body">
 <table>
 <tr><th></th><th>Constructor (nên dùng)</th><th>Setter</th><th>Field <code>@Autowired</code></th></tr>
-<tr><td>final, bất biến</td><td>✅</td><td>❌</td><td>❌</td></tr>
-<tr><td>Thiếu phụ thuộc thì lỗi ngay</td><td>✅</td><td>Không</td><td>Không</td></tr>
-<tr><td>Test không cần Spring</td><td>✅ cứ new và truyền mock vào</td><td>Được</td><td>Phải dùng reflection</td></tr>
-<tr><td>Lộ ra quá nhiều phụ thuộc</td><td>✅ constructor dài là dấu hiệu class làm quá nhiều việc</td><td>—</td><td>Bị giấu đi</td></tr>
+<tr><td>final, bất biến</td><td>✓</td><td>✗</td><td>✗</td></tr>
+<tr><td>Thiếu phụ thuộc thì lỗi ngay</td><td>✓</td><td>Không</td><td>Không</td></tr>
+<tr><td>Test không cần Spring</td><td>✓ cứ new và truyền mock vào</td><td>Được</td><td>Phải dùng reflection</td></tr>
+<tr><td>Lộ ra quá nhiều phụ thuộc</td><td>✓ constructor dài là dấu hiệu class làm quá nhiều việc</td><td>—</td><td>Bị giấu đi</td></tr>
 </table>
 <ul>
 <li>Class chỉ có một constructor thì không cần <code>@Autowired</code>.</li>
@@ -123,7 +123,7 @@
 5. InitializingBean.afterPropertiesSet()
 6. init-method tự khai báo  → @Bean(initMethod = "init")
 7. BPP.postProcessAfterInitialization    ← tạo PROXY AOP (@Transactional, @Async, @Cacheable…)
-8. ✅ Sẵn sàng sử dụng
+8. ✓ Sẵn sàng sử dụng
 — khi context đóng —
 9. @PreDestroy → DisposableBean.destroy() → destroy-method</code></pre>
 <ul>

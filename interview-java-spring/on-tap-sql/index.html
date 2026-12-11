@@ -13,17 +13,17 @@
   <h1>Ôn SQL (Java Middle)</h1>
   <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: explain, gap lock, mvcc, hikari…">
   <span id="count" class="count"></span>
-  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="quizBtn" class="primary" type="button">Quiz ngẫu nhiên</button>
   <button id="expandAll" type="button">Mở hết</button>
   <button id="hideAnswers" type="button">Giấu đáp án</button>
-  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">Sáng/tối</button>
 </header>
 
 <div class="layout">
 <nav class="sidebar">
   <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
-  <a href="#plan">🗓️ Cách học trang này</a>
-  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <a href="#plan">Cách học trang này</a>
+  <a href="#quick">Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
   <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
@@ -33,7 +33,7 @@
 <main>
 
 <section id="plan" class="quick">
-<h2>🗓️ Cách học trang này (T6 11/12 · 2,5h)</h2>
+<h2>Cách học trang này (T6 11/12 · 2,5h)</h2>
 <p>Mặc định là <b>MySQL 8 / InnoDB</b>, vì các dự án của bạn chạy trên MySQL. Chỗ nào PostgreSQL khác thì có ghi chú. Mục 1 là tổng quan “6 nhóm tối ưu SQL” (chuyển từ trang 08-12). Các mục sau đào sâu những chỗ bạn từng trả lời hổng: đọc EXPLAIN (câu 18), FOR UPDATE và index (câu 17), cạn pool (câu 11).</p>
 <table>
 <tr><th>Thời gian</th><th>Việc</th><th>Mục</th></tr>
@@ -46,7 +46,7 @@
 </section>
 
 <section id="quick" class="quick">
-  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <h2>Ôn nhanh: các bài nói 1–2 phút</h2>
   <p>Nhớ <b>từ khóa</b> rồi tự nói bằng lời của mình. Mỗi bài nói kết bằng một chuyện thật trong dự án, đừng kết bằng “tùy trường hợp” mà không nêu tiêu chí.</p>
   <div id="quickList"></div>
 </section>
@@ -66,7 +66,7 @@
 <p>Cuối cùng là <b>hạ tầng</b>: chỉnh buffer pool, connection pool, thêm read replica.</p>
 <p>Trong dự án, em từng tối ưu màn search member trên 700 nghìn bản ghi từ khoảng 4 phút xuống 0.5 giây. Nguyên nhân là index có cột bị bọc hàm <code>DATE()</code> nên query không dùng được, em sửa lại index. Em cũng tối ưu xử lý file CSV từ 3 phút xuống dưới 10 giây bằng cách gom batch và chia nhỏ để không vượt giới hạn tham số của DB."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Đo → Index → Viết lại query → Ứng dụng → Thiết kế dữ liệu → Hạ tầng · chuyện 4 phút → 0.5s · chuyện CSV</div>
+<div class="keys"><b>Từ khóa:</b> Đo → Index → Viết lại query → Ứng dụng → Thiết kế dữ liệu → Hạ tầng · chuyện 4 phút → 0.5s · chuyện CSV</div>
 
 <h3>Nhóm 1: Đo và chẩn đoán</h3>
 <details class="block"><summary>Tìm query chậm ở đâu?</summary><div class="body">
@@ -170,7 +170,7 @@
 <p>Index mất tác dụng khi bọc hàm lên cột, ép kiểu ngầm, LIKE bắt đầu bằng %, hoặc OR giữa hai cột khác nhau. Index cũng có giá: mỗi lần ghi phải cập nhật thêm index.</p>
 <p>Trong dự án, màn tìm member trên 700 nghìn bản ghi mất khoảng 4 phút vì điều kiện bọc DATE() lên cột thời gian. Em đổi thành so sánh khoảng &gt;= đầu ngày và &lt; đầu ngày hôm sau, sửa index cho đúng thứ tự, còn khoảng 0,5 giây."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> B+Tree · clustered = PK, lá chứa dòng · secondary = cột + PK → đọc lại bảng · leftmost prefix · bằng trước, khoảng/ORDER BY sau · covering · hàm/ép kiểu/%x/OR làm mất index · ghi chậm hơn · chuyện DATE() 4 phút → 0,5s</div>
+<div class="keys"><b>Từ khóa:</b> B+Tree · clustered = PK, lá chứa dòng · secondary = cột + PK → đọc lại bảng · leftmost prefix · bằng trước, khoảng/ORDER BY sau · covering · hàm/ép kiểu/%x/OR làm mất index · ghi chậm hơn · chuyện DATE() 4 phút → 0,5s</div>
 
 <h3>Cấu trúc</h3>
 <details class="block"><summary>B+Tree, clustered và secondary index</summary><div class="body">
@@ -252,7 +252,7 @@ CREATE INDEX idx_booking_status_pickup ON booking(status, pickup_time, car_id);<
 <p>EXPLAIN chỉ là ước lượng. Muốn số thật thì dùng EXPLAIN ANALYZE từ MySQL 8.0.18, nó chạy thật query và cho thời gian từng bước. Nếu ước lượng lệch nhiều so với thật thì chạy ANALYZE TABLE để cập nhật thống kê.</p>
 <p>Sửa xong em so lại EXPLAIN: type từ ALL thành range hoặc ref, rows giảm mạnh, mất Using filesort."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> slow log, tổng thời gian · type: const &gt; eq_ref &gt; ref &gt; range &gt; index &gt; ALL · <b>index = quét toàn index, không tốt</b> · key, key_len (dùng tới cột mấy) · rows × filtered · Extra: filesort, temporary xấu; Using index = covering · EXPLAIN ANALYZE 8.0.18 · ANALYZE TABLE</div>
+<div class="keys"><b>Từ khóa:</b> slow log, tổng thời gian · type: const &gt; eq_ref &gt; ref &gt; range &gt; index &gt; ALL · <b>index = quét toàn index, không tốt</b> · key, key_len (dùng tới cột mấy) · rows × filtered · Extra: filesort, temporary xấu; Using index = covering · EXPLAIN ANALYZE 8.0.18 · ANALYZE TABLE</div>
 
 <h3>Đọc từng cột</h3>
 <details class="block"><summary>Bảng các cột quan trọng</summary><div class="body">
@@ -311,7 +311,7 @@ ORDER BY created_at DESC LIMIT 50;
 <p>Cách sửa là <b>keyset pagination</b>, còn gọi là seek: nhớ giá trị sắp xếp của dòng cuối trang trước, trang sau lấy <code>WHERE (created_at, id) &lt; (giá trị cuối)</code> ORDER BY created_at DESC, id DESC LIMIT 20. Có index (created_at, id) thì mỗi trang đều nhanh như trang đầu. Phải thêm id vào để thứ tự là duy nhất khi nhiều dòng trùng created_at.</p>
 <p>Đánh đổi: keyset không nhảy tới trang bất kỳ được, chỉ đi tới và lui, hợp với cuộn vô hạn và API cho mobile. Nếu nghiệp vụ bắt buộc có số trang thì giữ OFFSET nhưng giới hạn số trang tối đa, hoặc dùng <b>deferred join</b>: lấy id bằng covering index trước rồi mới join lấy dòng đầy đủ."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> OFFSET đọc rồi bỏ · trùng/sót khi có dữ liệu mới · keyset: WHERE (sort, id) &lt; cursor · id phá hòa · index (sort, id) · không nhảy trang · deferred join · COUNT(*) cũng đắt</div>
+<div class="keys"><b>Từ khóa:</b> OFFSET đọc rồi bỏ · trùng/sót khi có dữ liệu mới · keyset: WHERE (sort, id) &lt; cursor · id phá hòa · index (sort, id) · không nhảy trang · deferred join · COUNT(*) cũng đắt</div>
 
 <details class="block"><summary>Code: OFFSET, keyset, deferred join</summary><div class="body">
 <pre><code>-- 1. OFFSET: chậm dần theo độ sâu
@@ -355,7 +355,7 @@ ORDER BY b.created_at DESC, b.id DESC;</code></pre>
 <p>MySQL InnoDB mặc định là REPEATABLE READ, PostgreSQL mặc định READ COMMITTED. Ở MySQL, SELECT thường đọc theo snapshot nên không thấy phantom; còn đọc có khóa như SELECT FOR UPDATE thì dùng next-key lock để chặn dòng mới chèn vào khoảng đó.</p>
 <p>Điểm hay bị bỏ qua là <b>lost update</b>: hai transaction cùng đọc số dư 100, mỗi bên trừ 30 rồi ghi 70, mất một lần trừ. REPEATABLE READ của MySQL <b>không</b> chặn chuyện này nếu đọc ở ứng dụng rồi ghi lại. Cách chặn là ghi nguyên tử <code>UPDATE … SET balance = balance - 30 WHERE balance &gt;= 30</code>, hoặc khóa bi quan FOR UPDATE, hoặc khóa lạc quan bằng cột version."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> ACID · RU: dirty · RC: non-repeatable · RR: phantom (theo chuẩn) · SERIALIZABLE · MySQL mặc định RR, PG mặc định RC · snapshot read vs locking read · next-key chặn phantom · <b>lost update RR không tự chặn</b> → UPDATE nguyên tử / FOR UPDATE / version</div>
+<div class="keys"><b>Từ khóa:</b> ACID · RU: dirty · RC: non-repeatable · RR: phantom (theo chuẩn) · SERIALIZABLE · MySQL mặc định RR, PG mặc định RC · snapshot read vs locking read · next-key chặn phantom · <b>lost update RR không tự chặn</b> → UPDATE nguyên tử / FOR UPDATE / version</div>
 
 <h3>Các hiện tượng và mức isolation</h3>
 <details class="block"><summary>Bảng hiện tượng × mức isolation</summary><div class="body">
@@ -424,7 +424,7 @@ Wallet lockById(long id);
 <p>Khác biệt giữa hai mức: READ COMMITTED tạo read view mới cho <b>mỗi câu SELECT</b>, nên thấy dữ liệu vừa commit. REPEATABLE READ tạo read view <b>một lần ở lần đọc đầu</b> rồi dùng suốt transaction.</p>
 <p>Có hai kiểu đọc: <b>snapshot read</b> là SELECT thường, đọc theo read view, không khóa. <b>Current read</b> là SELECT FOR UPDATE, FOR SHARE, UPDATE, DELETE: luôn đọc bản mới nhất đã commit và có khóa. Hệ quả thực tế: transaction chạy quá lâu giữ read view cũ làm undo log không dọn được, phình to và làm chậm cả hệ thống."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> nhiều phiên bản · đọc không chặn ghi · trx id + roll pointer → undo log · read view · RC: mỗi câu SELECT; RR: một lần · snapshot read vs current read · transaction dài → undo phình (history list length)</div>
+<div class="keys"><b>Từ khóa:</b> nhiều phiên bản · đọc không chặn ghi · trx id + roll pointer → undo log · read view · RC: mỗi câu SELECT; RR: một lần · snapshot read vs current read · transaction dài → undo phình (history list length)</div>
 
 <details class="block"><summary>Chi tiết: read view, undo log, purge</summary><div class="body">
 <ul>
@@ -454,7 +454,7 @@ Wallet lockById(long id);
 <p>Hệ quả quan trọng: SELECT FOR UPDATE trên cột <b>không có index</b> thì InnoDB phải quét clustered index và khóa <b>mọi dòng nó quét qua</b>, gần như khóa cả bảng. Các request khác bị chờ tới <code>innodb_lock_wait_timeout</code>, mặc định 50 giây, rồi báo lỗi 1205. Sửa bằng index, tốt nhất là UNIQUE index: tìm chính xác theo unique thì chỉ khóa đúng một bản ghi, không có gap lock.</p>
 <p><b>Deadlock</b> xảy ra khi hai transaction khóa tài nguyên theo thứ tự ngược nhau. InnoDB tự phát hiện, rollback transaction nhỏ hơn và báo lỗi 1213. Cách giảm: khóa theo thứ tự cố định, ví dụ sắp id tăng dần; transaction ngắn; có index cho điều kiện khóa; và retry ở ứng dụng vì deadlock không thể loại bỏ hoàn toàn. Khi có deadlock, em đọc mục LATEST DETECTED DEADLOCK trong SHOW ENGINE INNODB STATUS."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> khóa trên index · record / gap / next-key (mặc định RR) · không index → khóa mọi dòng quét qua · lỗi 1205 sau 50s · UNIQUE + bằng → chỉ khóa 1 bản ghi · deadlock 1213, rollback bên nhỏ · thứ tự khóa cố định · retry · SHOW ENGINE INNODB STATUS</div>
+<div class="keys"><b>Từ khóa:</b> khóa trên index · record / gap / next-key (mặc định RR) · không index → khóa mọi dòng quét qua · lỗi 1205 sau 50s · UNIQUE + bằng → chỉ khóa 1 bản ghi · deadlock 1213, rollback bên nhỏ · thứ tự khóa cố định · retry · SHOW ENGINE INNODB STATUS</div>
 
 <h3>Các loại khóa</h3>
 <details class="block"><summary>Shared/exclusive, record, gap, next-key, insert intention</summary><div class="body">
@@ -525,7 +525,7 @@ UPDATE car SET status='FREE' WHERE id = 2; -- chờ  UPDATE car SET status='FREE
 <p>Tiêu chí chọn của em: xung đột <b>hiếm</b> và thao tác kéo dài qua thời gian người dùng suy nghĩ, như form sửa giá xe mở vài phút, thì dùng optimistic, vì không thể giữ khóa DB trong lúc người dùng điền form. Điểm then chốt là version phải <b>đi theo form về client</b> và gửi lại khi lưu, nếu không thì so version chẳng có ý nghĩa; xung đột thì trả <b>409 Conflict</b> để người dùng tải lại. Còn xung đột <b>thường xuyên</b> trong một transaction ngắn, như nhiều người giành cùng một xe, cùng một suất flash sale, thì dùng pessimistic hoặc UPDATE nguyên tử có điều kiện, vì optimistic sẽ retry liên tục.</p>
 <p>Khi chạy nhiều instance, khóa DB vẫn đúng vì mọi instance dùng chung DB; không cần distributed lock chỉ vì có nhiều instance."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> pessimistic = FOR UPDATE, chờ · optimistic = version, WHERE version = ?, 0 dòng → lỗi · ít xung đột + thao tác dài (form) → optimistic, <b>version đi theo form</b>, 409 · tranh chấp cao + ngắn → pessimistic / UPDATE có điều kiện · nhiều instance vẫn dùng khóa DB được</div>
+<div class="keys"><b>Từ khóa:</b> pessimistic = FOR UPDATE, chờ · optimistic = version, WHERE version = ?, 0 dòng → lỗi · ít xung đột + thao tác dài (form) → optimistic, <b>version đi theo form</b>, 409 · tranh chấp cao + ngắn → pessimistic / UPDATE có điều kiện · nhiều instance vẫn dùng khóa DB được</div>
 
 <details class="block"><summary>Code: form sửa giá xe với @Version</summary><div class="body">
 <pre><code>@Entity
@@ -575,7 +575,7 @@ public CarDto updatePrice(long id, UpdatePriceRequest req) {
 <p>Pool <b>không phải càng to càng tốt</b>: DB chỉ xử lý song song được cỡ số core, nhiều connection hơn chỉ làm chúng tranh nhau CPU và đĩa. Công thức khởi đầu của PostgreSQL wiki là số core × 2 cộng số ổ đĩa, rồi đo. Còn tổng connection của mọi instance cộng lại phải nhỏ hơn max_connections của DB.</p>
 <p>Dấu hiệu cạn pool: request chậm đều rồi lỗi đúng 30 giây, metric <code>hikaricp.connections.pending</code> tăng, thread dump thấy nhiều thread TIMED_WAITING ở getConnection. Nguyên nhân hay gặp: transaction giữ connection quá lâu vì gọi API ngoài bên trong, rò connection, hoặc <b>REQUIRES_NEW</b>: mỗi request giữ một connection rồi xin thêm connection thứ hai, 10 request cùng lúc giữ hết 10 connection và chờ nhau mãi, tức deadlock ở pool."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> mở connection đắt · maximumPoolSize 10 · connectionTimeout 30s → SQLTransientConnectionException · maxLifetime &lt; timeout DB · leakDetectionThreshold · pool nhỏ thường nhanh hơn · core × 2 + ổ đĩa · tổng instance &lt; max_connections · pending tăng · REQUIRES_NEW → deadlock ở pool · công thức Tn × (Cm − 1) + 1</div>
+<div class="keys"><b>Từ khóa:</b> mở connection đắt · maximumPoolSize 10 · connectionTimeout 30s → SQLTransientConnectionException · maxLifetime &lt; timeout DB · leakDetectionThreshold · pool nhỏ thường nhanh hơn · core × 2 + ổ đĩa · tổng instance &lt; max_connections · pending tăng · REQUIRES_NEW → deadlock ở pool · công thức Tn × (Cm − 1) + 1</div>
 
 <details class="block"><summary>Cấu hình và giá trị mặc định</summary><div class="body">
 <pre><code>spring:
@@ -624,7 +624,7 @@ public CarDto updatePrice(long id, UpdatePriceRequest req) {
 <p>"Em đi theo thứ tự từ rẻ đến đắt. Đầu tiên tối ưu query, index, cache những dữ liệu đọc nhiều. Thứ hai, tải đọc lớn thì thêm <b>read replica</b>: ghi vào primary, đọc từ replica. Phải chấp nhận <b>replication lag</b>: vừa ghi xong đọc từ replica có thể chưa thấy, nên luồng “ghi rồi đọc lại ngay” vẫn đọc ở primary. Thứ ba, bảng quá lớn theo thời gian thì <b>partition</b> trong cùng một DB, ví dụ theo tháng; lợi nhất là xóa dữ liệu cũ bằng DROP PARTITION và query có điều kiện thời gian chỉ quét partition liên quan. Cuối cùng, khi một máy không chịu nổi lượng ghi thì mới <b>sharding</b>: chia dữ liệu ra nhiều DB theo shard key như user_id. Sharding rất đắt: query chéo shard, transaction chéo shard, đổi số shard đều khó, nên phải chọn shard key theo cách truy vấn chính.</p>
 <p>Lưu ý: nhiều shard không có nghĩa là phải dùng distributed lock; dữ liệu của một key nằm trên một shard thì khóa DB trên shard đó vẫn đủ."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> tối ưu → cache → read replica (lag, đọc-sau-ghi ở primary) → partition (theo thời gian, DROP PARTITION, pruning) → sharding (shard key, chéo shard khó) · nhiều shard ≠ distributed lock</div>
+<div class="keys"><b>Từ khóa:</b> tối ưu → cache → read replica (lag, đọc-sau-ghi ở primary) → partition (theo thời gian, DROP PARTITION, pruning) → sharding (shard key, chéo shard khó) · nhiều shard ≠ distributed lock</div>
 
 <details class="block"><summary>Chi tiết từng bước</summary><div class="body">
 <table>

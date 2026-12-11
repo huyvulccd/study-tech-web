@@ -13,17 +13,17 @@
   <h1>Ôn Microservices + API Gateway (Java Middle)</h1>
   <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: saga, outbox, circuit breaker, rate limit…">
   <span id="count" class="count"></span>
-  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="quizBtn" class="primary" type="button">Quiz ngẫu nhiên</button>
   <button id="expandAll" type="button">Mở hết</button>
   <button id="hideAnswers" type="button">Giấu đáp án</button>
-  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">Sáng/tối</button>
 </header>
 
 <div class="layout">
 <nav class="sidebar">
   <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
-  <a href="#plan">🗓️ Cách học trang này</a>
-  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <a href="#plan">Cách học trang này</a>
+  <a href="#quick">Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
   <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
@@ -33,12 +33,12 @@
 <main>
 
 <section id="plan" class="quick">
-<h2>🗓️ Cách học trang này</h2>
+<h2>Cách học trang này</h2>
 <p>Hai mục “API Gateway” và “Microservices và các pattern” chuyển từ trang 08-12. Outbox và idempotent consumer có thêm ở trang <a href="../on-tap-redis-kafka/index.html">Kafka + Redis</a> (K4); xác thực ở gateway có ở trang <a href="../on-tap-jwt/index.html">JWT · Keycloak</a>.</p>
 </section>
 
 <section id="quick" class="quick">
-  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <h2>Ôn nhanh: các bài nói 1–2 phút</h2>
   <p>Luôn nêu đánh đổi: microservices đổi độ phức tạp trong code lấy độ phức tạp vận hành và dữ liệu phân tán.</p>
   <div id="quickList"></div>
 </section>
@@ -55,7 +55,7 @@
 <p>Gateway phải <b>mỏng</b>, không chứa nghiệp vụ, và chạy nhiều instance phía sau load balancer để không thành điểm chết duy nhất. Service phía sau vẫn tự kiểm tra token lần nữa, vì gateway không phải lớp bảo vệ duy nhất.</p>
 <p>Trong dự án e-commerce, gateway của em route 6 service qua Eureka và kiểm tra JWT của Keycloak (chữ ký, issuer, audience). Gateway phân quyền theo role cho từng đường dẫn và chặn hẳn <code>/internal</code> từ bên ngoài. Em còn viết một global filter gắn <code>X-Trace-Id</code> và <code>X-User-Id</code> lấy từ token, đồng thời xóa header <code>X-User-Id</code> do client tự gửi để chống giả mạo."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Cổng vào duy nhất · gom việc dùng chung · Route = predicate + filter · pre/post · lb:// + Eureka · non-blocking · mỏng, nhiều instance · service vẫn kiểm tra lại · dự án: JWT, role, /internal, X-User-Id</div>
+<div class="keys"><b>Từ khóa:</b> Cổng vào duy nhất · gom việc dùng chung · Route = predicate + filter · pre/post · lb:// + Eureka · non-blocking · mỏng, nhiều instance · service vẫn kiểm tra lại · dự án: JWT, role, /internal, X-User-Id</div>
 
 <h3>Vì sao cần, gateway làm những gì</h3>
 <details class="block"><summary>Không có gateway thì sao?</summary><div class="body">
@@ -259,7 +259,7 @@ http.csrf(CsrfSpec::disable)
 <p>Em cũng không nghĩ dự án nào cũng nên dùng microservices: team nhỏ hoặc sản phẩm mới thì modular monolith thường hợp lý hơn.</p>
 <p>Trong dự án e-commerce, em dùng Gateway, Eureka, Saga choreography qua Kafka giữa Order, Inventory và Payment có hành động bù khi thanh toán lỗi, cùng Outbox và consumer idempotent."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Service nhỏ theo nghiệp vụ, DB riêng, deploy độc lập · lợi / giá · 6 nhóm pattern: cửa vào · tìm nhau · dữ liệu (Saga, Outbox, CQRS) · chống lỗi · quan sát · chuyển đổi · không phải lúc nào cũng nên · dự án e-commerce</div>
+<div class="keys"><b>Từ khóa:</b> Service nhỏ theo nghiệp vụ, DB riêng, deploy độc lập · lợi / giá · 6 nhóm pattern: cửa vào · tìm nhau · dữ liệu (Saga, Outbox, CQRS) · chống lỗi · quan sát · chuyển đổi · không phải lúc nào cũng nên · dự án e-commerce</div>
 
 <h3>Tổng quan</h3>
 <details class="block"><summary>Monolith và Microservices</summary><div class="body">

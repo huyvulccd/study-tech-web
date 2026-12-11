@@ -13,17 +13,17 @@
   <h1>Ôn Java Core (Java Middle)</h1>
   <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: overriding, string pool, hashset, arraydeque…">
   <span id="count" class="count"></span>
-  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="quizBtn" class="primary" type="button">Quiz ngẫu nhiên</button>
   <button id="expandAll" type="button">Mở hết</button>
   <button id="hideAnswers" type="button">Giấu đáp án</button>
-  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">Sáng/tối</button>
 </header>
 
 <div class="layout">
 <nav class="sidebar">
   <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
-  <a href="#plan">🗓️ Cách học trang này</a>
-  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <a href="#plan">Cách học trang này</a>
+  <a href="#quick">Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
   <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
@@ -33,12 +33,12 @@
 <main>
 
 <section id="plan" class="quick">
-<h2>🗓️ Cách học trang này</h2>
+<h2>Cách học trang này</h2>
 <p>Gom câu 12–16 của lịch ôn 02/12 và mục “Java Collection” của trang 08-12. Mỗi mục: đọc kiến thức nền → tự trả lời đề có code → mở đáp án. Phần chuyên sâu hơn nằm trong sổ tay, môn <b>Java Core</b>.</p>
 </section>
 
 <section id="quick" class="quick">
-  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <h2>Ôn nhanh: các bài nói 1–2 phút</h2>
   <p>Câu Java Core hay có code: đọc kỹ kiểu khai báo, nói ra cơ chế (biên dịch hay lúc chạy, heap hay stack) trước khi nói kết quả.</p>
   <div id="quickList"></div>
 </section>
@@ -299,7 +299,7 @@ System.out.println(p == q);   // ?</code></pre></div>Viết hàm <code>swap(User
 </ul>
 <p>Lưu ý quan trọng: object đưa vào HashSet phải override <b>cả equals và hashCode</b>, và không được sửa các field tham gia tính hashCode sau khi đã add, nếu không sẽ không tìm hay xóa được nữa. Cả ArrayList và HashSet đều không thread-safe, và xóa phần tử trong vòng for-each sẽ bị ConcurrentModificationException, phải dùng <code>iterator.remove()</code> hoặc <code>removeIf</code>."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> List/Set/Queue ⊂ Collection, Map riêng · ArrayList = mảng, grow ×1.5, giữa O(n) · LinkedList = liên kết đôi, get O(n) · HashSet = HashMap (PRESENT) · hashCode → equals · LinkedHashSet = thứ tự chèn · TreeSet = cây đỏ–đen, compareTo · equals + hashCode · fail-fast</div>
+<div class="keys"><b>Từ khóa:</b> List/Set/Queue ⊂ Collection, Map riêng · ArrayList = mảng, grow ×1.5, giữa O(n) · LinkedList = liên kết đôi, get O(n) · HashSet = HashMap (PRESENT) · hashCode → equals · LinkedHashSet = thứ tự chèn · TreeSet = cây đỏ–đen, compareTo · equals + hashCode · fail-fast</div>
 
 <h3>Sơ đồ phân cấp</h3>
 <details class="block" open><summary>Cây interface và class</summary><div class="body">
@@ -408,11 +408,11 @@ public class HashSet&lt;E&gt; {
 </div></details>
 
 <details class="block"><summary>Duyệt và xóa: fail-fast, ConcurrentModificationException</summary><div class="body">
-<pre><code>for (String s : list) { if (s.isBlank()) list.remove(s); }   // ❌ ConcurrentModificationException
+<pre><code>for (String s : list) { if (s.isBlank()) list.remove(s); }   // ✗ ConcurrentModificationException
 
 Iterator&lt;String&gt; it = list.iterator();
-while (it.hasNext()) { if (it.next().isBlank()) it.remove(); }  // ✅
-list.removeIf(String::isBlank);                                  // ✅ gọn nhất</code></pre>
+while (it.hasNext()) { if (it.next().isBlank()) it.remove(); }  // ✓
+list.removeIf(String::isBlank);                                  // ✓ gọn nhất</code></pre>
 <ul>
 <li>Collection đếm số lần bị sửa cấu trúc trong <code>modCount</code>; iterator so với giá trị nó đã ghi nhớ, lệch thì ném lỗi. Đây là cơ chế <b>fail-fast</b>, chỉ là "cố gắng phát hiện", không đảm bảo bắt được mọi trường hợp đa luồng.</li>
 <li>Collection trong gói concurrent có iterator <b>weakly consistent</b>, không ném lỗi này.</li>

@@ -13,17 +13,17 @@
   <h1>Ôn Concurrency (Java Middle)</h1>
   <input id="search" type="search" placeholder="Tìm (gõ / để focus), không cần dấu: volatile, deadlock, partition…">
   <span id="count" class="count"></span>
-  <button id="quizBtn" class="primary" type="button">🎯 Quiz ngẫu nhiên</button>
+  <button id="quizBtn" class="primary" type="button">Quiz ngẫu nhiên</button>
   <button id="expandAll" type="button">Mở hết</button>
   <button id="hideAnswers" type="button">Giấu đáp án</button>
-  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">🌓</button>
+  <button id="themeBtn" type="button" title="Đổi giao diện sáng/tối">Sáng/tối</button>
 </header>
 
 <div class="layout">
 <nav class="sidebar">
   <div class="overall"><span id="overallText"></span><div class="bar"><i id="overallBar"></i></div></div>
-  <a href="#plan">🗓️ Kế hoạch 5 ngày</a>
-  <a href="#quick">⚡ Ôn nhanh: các bài nói</a>
+  <a href="#plan">Kế hoạch 5 ngày</a>
+  <a href="#quick">Ôn nhanh: các bài nói</a>
   <div id="toc"></div>
   <div class="overall" style="margin-top:18px"><button id="resetBtn" type="button">Xóa đánh dấu</button></div>
   <div class="overall"><a href="../../on-tap.html#trang-on" style="padding:0">← Sổ tay · danh sách trang ôn</a></div>
@@ -34,7 +34,7 @@
 
 <!-- ============================================================ -->
 <section id="plan" class="quick">
-<h2>🗓️ Kế hoạch 5 ngày (2–3 giờ/ngày)</h2>
+<h2>Kế hoạch 5 ngày (2–3 giờ/ngày)</h2>
 <p>Mỗi ngày: <b>15 phút</b> quiz bài hôm trước → học bài mới → <b>20 phút</b> nói to bài 2 phút + tự trả lời câu kiểm, không nhìn tài liệu.</p>
 <table>
 <tr><th>Ngày</th><th>Học</th><th>Trang này</th></tr>
@@ -47,7 +47,7 @@
 </section>
 
 <section id="quick" class="quick">
-  <h2>⚡ Ôn nhanh: các bài nói 1–2 phút</h2>
+  <h2>Ôn nhanh: các bài nói 1–2 phút</h2>
   <p>Nhớ <b>từ khóa</b> rồi tự nói bằng lời của mình. Nguyên tắc vàng: <b>trả lời đúng câu về thread trước</b>, rồi mới nối "trong dự án em gặp đúng vấn đề này ở tầng Kafka…". Đừng mở đầu bằng Kafka khi họ hỏi thread.</p>
   <div id="quickList"></div>
 </section>
@@ -63,7 +63,7 @@
 <p>Thread trong Java có 6 trạng thái: NEW, RUNNABLE, BLOCKED khi chờ lấy monitor của synchronized, WAITING và TIMED_WAITING khi gọi wait, join, sleep hoặc park, và TERMINATED. Em không tạo thread thủ công mà dùng thread pool. Dừng thread thì dùng <b>interrupt</b>, đây là cơ chế hợp tác: thread phải tự kiểm tra cờ, và khi bắt InterruptedException thì phải khôi phục cờ chứ không nuốt lỗi.</p>
 <p>Trong dự án, batch cấp điểm loyalty khoảng 100 nghìn member là việc chờ I/O với DB, nên mức song song em chỉnh theo khả năng chịu của DB chứ không theo số core."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Concurrency = tổ chức, xen kẽ · Parallelism = cùng lúc, nhiều core · CPU-bound ≈ số core · I/O-bound = core × (1 + W/C) · giới hạn bởi DB pool · 6 trạng thái · interrupt là hợp tác, khôi phục cờ · Amdahl</div>
+<div class="keys"><b>Từ khóa:</b> Concurrency = tổ chức, xen kẽ · Parallelism = cùng lúc, nhiều core · CPU-bound ≈ số core · I/O-bound = core × (1 + W/C) · giới hạn bởi DB pool · 6 trạng thái · interrupt là hợp tác, khôi phục cờ · Amdahl</div>
 
 <h3>Concurrency và parallelism</h3>
 <details class="block"><summary>Định nghĩa, ví dụ, định luật Amdahl</summary><div class="body">
@@ -152,7 +152,7 @@
 <p>Công cụ: <b>volatile</b> chỉ bảo đảm nhìn thấy và thứ tự, không bảo đảm nguyên tử, nên chỉ dùng cho cờ. <b>Atomic</b> dùng CAS, không khóa, nhanh cho <b>một biến</b>; tranh chấp cao thì dùng LongAdder. Khi bất biến liên quan <b>nhiều biến</b> thì phải dùng <b>synchronized</b> hoặc <b>ReentrantLock</b>; ReentrantLock có thêm tryLock có timeout, lock ngắt được và nhiều Condition.</p>
 <p>Dùng nhiều lock thì phải tránh <b>deadlock</b> bằng cách khóa theo thứ tự cố định, ví dụ theo id, hoặc dùng tryLock có timeout. Tốt nhất là tránh chia sẻ: dùng object bất biến và bean stateless. Và tất cả các lock này chỉ có tác dụng trong <b>một JVM</b>."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Nguyên tử · Nhìn thấy · Thứ tự · count++ = đọc–cộng–ghi · check-then-act · happens-before · volatile ≠ atomic · CAS (1 biến) · LongAdder · nhiều biến → lock · tryLock · 4 điều kiện deadlock · khóa theo thứ tự · immutable · chỉ trong 1 JVM</div>
+<div class="keys"><b>Từ khóa:</b> Nguyên tử · Nhìn thấy · Thứ tự · count++ = đọc–cộng–ghi · check-then-act · happens-before · volatile ≠ atomic · CAS (1 biến) · LongAdder · nhiều biến → lock · tryLock · 4 điều kiện deadlock · khóa theo thứ tự · immutable · chỉ trong 1 JVM</div>
 
 <h3>Race condition</h3>
 <details class="block"><summary>Hai dạng race condition, có ví dụ</summary><div class="body">
@@ -187,9 +187,9 @@
 
 <details class="block"><summary>volatile: làm được gì, không làm được gì</summary><div class="body">
 <ul>
-<li>✅ <b>Nhìn thấy</b>: đọc luôn thấy lần ghi mới nhất.</li>
-<li>✅ <b>Thứ tự</b>: lệnh trước lần ghi volatile không bị đưa ra sau nó, nên publish object an toàn (dùng trong singleton DCL).</li>
-<li>❌ <b>Không nguyên tử</b> cho thao tác ghép: <code>volatile int count; count++</code> vẫn mất cập nhật.</li>
+<li>✓ <b>Nhìn thấy</b>: đọc luôn thấy lần ghi mới nhất.</li>
+<li>✓ <b>Thứ tự</b>: lệnh trước lần ghi volatile không bị đưa ra sau nó, nên publish object an toàn (dùng trong singleton DCL).</li>
+<li>✗ <b>Không nguyên tử</b> cho thao tác ghép: <code>volatile int count; count++</code> vẫn mất cập nhật.</li>
 <li>Dùng khi: cờ dừng (<code>volatile boolean running</code>), một thread ghi nhiều thread đọc, publish tham chiếu tới object bất biến.</li>
 </ul>
 </div></details>
@@ -349,7 +349,7 @@ class TicketService {
 <p>Với Spring, em dùng @Async với executor riêng; cần chú ý gọi trong cùng class sẽ không chạy async vì đi qua proxy, và context như transaction hay security không tự đi theo sang thread mới.</p>
 <p>Trong batch loyalty của dự án, em không thêm thread theo số member: song song đến từ partition và concurrency của Kafka consumer, và mức song song chỉnh theo khả năng chịu của DB."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> 7 tham số · core → queue → max → reject · queue không giới hạn = max vô dụng + OOM · Abort / CallerRuns / Discard / DiscardOldest · đặt tên thread · submit nuốt exception · shutdown + awaitTermination · @Async: proxy, executor riêng, context không đi theo</div>
+<div class="keys"><b>Từ khóa:</b> 7 tham số · core → queue → max → reject · queue không giới hạn = max vô dụng + OOM · Abort / CallerRuns / Discard / DiscardOldest · đặt tên thread · submit nuốt exception · shutdown + awaitTermination · @Async: proxy, executor riêng, context không đi theo</div>
 
 <h3>Cấu tạo và luồng xử lý</h3>
 <details class="block"><summary>7 tham số và thứ tự core → queue → max → reject</summary><div class="body">
@@ -454,7 +454,7 @@ class MailService {
 <p>Có ba điểm em luôn chú ý. Một, <b>luôn truyền executor riêng</b>, vì mặc định nó chạy trên ForkJoinPool.commonPool, pool dùng chung cả JVM với số thread bằng số core trừ một; gọi I/O chặn trên đó sẽ làm nghẽn cả parallel stream. Hai, <b>xử lý lỗi</b> bằng exceptionally hoặc handle, vì lỗi ở bước trước sẽ đi xuyên qua các bước sau dưới dạng CompletionException. Ba, <b>đặt timeout</b> bằng orTimeout hoặc completeOnTimeout để không chờ vô hạn.</p>
 <p>Ví dụ màn chi tiết đặt xe cần thông tin xe, giá và khuyến mãi từ ba service, em gọi song song cả ba, đặt timeout cho từng cái, khuyến mãi lỗi thì trả mặc định rỗng, rồi allOf để gộp. Thời gian phản hồi bằng cái chậm nhất thay vì tổng ba cái."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> supplyAsync · thenApply (map) · thenCompose (flatMap) · thenCombine · allOf/anyOf · executor riêng, không dùng commonPool cho I/O · exceptionally / handle / whenComplete · CompletionException · orTimeout / completeOnTimeout · join vs get · cancel không ngắt task</div>
+<div class="keys"><b>Từ khóa:</b> supplyAsync · thenApply (map) · thenCompose (flatMap) · thenCombine · allOf/anyOf · executor riêng, không dùng commonPool cho I/O · exceptionally / handle / whenComplete · CompletionException · orTimeout / completeOnTimeout · join vs get · cancel không ngắt task</div>
 
 <h3>API cần nhớ</h3>
 <details class="block"><summary>Bảng method</summary><div class="body">
@@ -524,7 +524,7 @@ CarDetail detail = CompletableFuture.allOf(car, price, promos)
 <p>Các công cụ khác em hay dùng: <b>BlockingQueue</b> cho mô hình producer–consumer, put chặn khi đầy, take chặn khi rỗng, tạo backpressure; <b>CountDownLatch</b> để chờ N việc xong; <b>Semaphore</b> để giới hạn số lời gọi đồng thời, ví dụ chỉ cho 10 request cùng lúc vào API đối tác; và <b>CopyOnWriteArrayList</b> cho danh sách đọc nhiều ghi rất ít.</p>
 <p>Thật ra Kafka chính là một BlockingQueue phân tán và bền: producer đẩy vào, consumer kéo ra theo tốc độ của mình."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> CHM: bucket rỗng → CAS, có dữ liệu → synchronized node đầu · đọc không khóa · treeify · không null · weakly consistent · Java 7: Segment · computeIfAbsent/merge · BlockingQueue: put/take · Array (có giới hạn) vs Linked · CountDownLatch · CyclicBarrier · Semaphore · CopyOnWrite</div>
+<div class="keys"><b>Từ khóa:</b> CHM: bucket rỗng → CAS, có dữ liệu → synchronized node đầu · đọc không khóa · treeify · không null · weakly consistent · Java 7: Segment · computeIfAbsent/merge · BlockingQueue: put/take · Array (có giới hạn) vs Linked · CountDownLatch · CyclicBarrier · Semaphore · CopyOnWrite</div>
 
 <h3>ConcurrentHashMap</h3>
 <details class="block"><summary>Cơ chế bên trong (Java 8+)</summary><div class="body">
@@ -594,7 +594,7 @@ finally { partnerLimit.release(); }</code></pre>
 <p><b>Parallel stream</b> chạy trên commonPool của ForkJoin. Nó chỉ có lợi khi dữ liệu lớn, việc <b>nặng CPU</b>, nguồn dễ chia như ArrayList hay mảng, và các bước không có trạng thái. Em tránh dùng khi trong stream gọi DB hay HTTP, vì sẽ chặn commonPool dùng chung cả ứng dụng; khi dữ liệu nhỏ, vì chi phí chia và gộp lớn hơn lợi ích; và khi lambda sửa biến bên ngoài, ví dụ add vào ArrayList, vì sẽ bị race condition.</p>
 <p>Trong backend, phần lớn việc là I/O, nên em thường dùng executor riêng hoặc CompletableFuture thay vì parallel stream."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Chia để trị · RecursiveTask · work-stealing · commonPool = core − 1 · parallel stream: dữ liệu lớn + CPU + dễ chia + không trạng thái · không I/O · không side effect · forEach mất thứ tự · đo trước</div>
+<div class="keys"><b>Từ khóa:</b> Chia để trị · RecursiveTask · work-stealing · commonPool = core − 1 · parallel stream: dữ liệu lớn + CPU + dễ chia + không trạng thái · không I/O · không side effect · forEach mất thứ tự · đo trước</div>
 
 <h3>ForkJoinPool</h3>
 <details class="block"><summary>Work-stealing và RecursiveTask</summary><div class="body">
@@ -628,8 +628,8 @@ finally { partnerLimit.release(); }</code></pre>
 <tr><td>Lambda không trạng thái, phép gộp kết hợp được (sum, max)</td><td>Sửa biến ngoài (<code>list.add</code>) → race; <code>findFirst</code>, <code>limit</code> trên stream có thứ tự → tốn</td></tr>
 </table>
 <pre><code>List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
-nums.parallelStream().forEach(out::add);      // ❌ race: mất phần tử, có thể ArrayIndexOutOfBounds
-List&lt;Integer&gt; ok = nums.parallelStream().toList();   // ✅ để stream tự gộp</code></pre>
+nums.parallelStream().forEach(out::add);      // ✗ race: mất phần tử, có thể ArrayIndexOutOfBounds
+List&lt;Integer&gt; ok = nums.parallelStream().toList();   // ✓ để stream tự gộp</code></pre>
 <ul>
 <li><code>forEach</code> song song <b>không giữ thứ tự</b>; cần thứ tự thì <code>forEachOrdered</code> (mất bớt lợi ích).</li>
 <li>Luôn <b>đo</b> (JMH hoặc ít nhất đo thời gian thật) trước khi đổi sang parallel.</li>
@@ -657,7 +657,7 @@ List&lt;Integer&gt; ok = nums.parallelStream().toList();   // ✅ để stream t
 <p>Lưu ý: <b>không đưa vào pool</b>, mỗi task một virtual thread. Muốn giới hạn tải lên DB hay API thì dùng <b>Semaphore</b> hoặc connection pool chứ không phải giới hạn số thread. Trước Java 24, chặn bên trong synchronized sẽ <b>ghim</b> virtual thread vào carrier, gọi là pinning; Java 24 đã sửa phần synchronized. Và không nên nhét dữ liệu lớn vào ThreadLocal vì có thể có hàng triệu thread.</p>
 <p>Spring Boot từ 3.2 bật bằng <code>spring.threads.virtual.enabled=true</code>."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> JVM quản lý · carrier thread · chặn I/O → tháo ra · hợp I/O, không nhanh hơn với CPU · không pool, mỗi task một thread · giới hạn bằng Semaphore/DB pool · pinning: synchronized (sửa ở Java 24, JEP 491), native · ThreadLocal cẩn thận · Boot 3.2+</div>
+<div class="keys"><b>Từ khóa:</b> JVM quản lý · carrier thread · chặn I/O → tháo ra · hợp I/O, không nhanh hơn với CPU · không pool, mỗi task một thread · giới hạn bằng Semaphore/DB pool · pinning: synchronized (sửa ở Java 24, JEP 491), native · ThreadLocal cẩn thận · Boot 3.2+</div>
 
 <details class="block"><summary>Cách dùng và các bẫy</summary><div class="body">
 <pre><code>try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -687,7 +687,7 @@ Thread.ofVirtual().name("vt-", 0).start(() -&gt; ...);</code></pre>
 
 <!-- ============================================================ -->
 <section class="topic" id="kafka">
-<h2>8. ⭐ Cầu nối Kafka ↔ thread</h2>
+<h2>8. Cầu nối Kafka ↔ thread</h2>
 <div class="asked">Chiến lược của mentor: trả lời thread trước → "trong dự án em gặp vấn đề này ở tầng Kafka"</div>
 
 <div class="say">
@@ -696,7 +696,7 @@ Thread.ofVirtual().name("vt-", 0).start(() -&gt; ...);</code></pre>
 <p>Chỗ hai thế giới gặp nhau là: <b>KafkaConsumer không thread-safe</b>. Nên có hai mô hình: mỗi thread một consumer, như concurrency của Spring Kafka, đơn giản và giữ thứ tự; hoặc một consumer đẩy việc sang worker pool, tăng song song nhưng phải tự lo thứ tự và commit offset, vì không được commit khi worker chưa xong.</p>
 <p>Ở dự án loyalty, khoảng 100 nghìn member được chia thành message khoảng 20 member. Song song đến từ partition và concurrency của consumer, mỗi message xử lý trong một transaction DB và chỉ ack sau khi commit. Chống cấp trùng bằng unique constraint trên member, kỳ và loại điểm. Mức concurrency em chỉnh theo khả năng chịu của DB chứ không theo lag."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Partition = đơn vị song song · consumer group ≈ thread pool · consumer ≤ partition · key → thứ tự (≈ 1 thread/key) · pull = backpressure, lag thay OOM · at-least-once → idempotent (≈ race) · KafkaConsumer không thread-safe · 2 mô hình · commit sau khi xử lý xong · loyalty: 20 member/message, ack sau commit, unique (member, period, point) · concurrency theo DB</div>
+<div class="keys"><b>Từ khóa:</b> Partition = đơn vị song song · consumer group ≈ thread pool · consumer ≤ partition · key → thứ tự (≈ 1 thread/key) · pull = backpressure, lag thay OOM · at-least-once → idempotent (≈ race) · KafkaConsumer không thread-safe · 2 mô hình · commit sau khi xử lý xong · loyalty: 20 member/message, ack sau commit, unique (member, period, point) · concurrency theo DB</div>
 
 <h3>Bảng đối chiếu</h3>
 <details class="block" open><summary>Khái niệm đa luồng ↔ Kafka</summary><div class="body">
@@ -784,7 +784,7 @@ public void onWorkload(Workload w) {      // chạy trên 1 trong 4 thread consu
 <p>Em chọn theo mức độ xung đột. Xung đột <b>hiếm</b> thì dùng <b>optimistic lock</b> với @Version: không khóa, khi lưu thấy version đổi thì báo lỗi để người dùng tải lại, thường trả 409. Xung đột <b>thường xuyên</b> và phải đúng tuyệt đối thì dùng <b>pessimistic lock</b>, SELECT FOR UPDATE theo khóa chính, giữ transaction thật ngắn. Phép trừ đơn giản như trừ tồn kho thì dùng <b>UPDATE có điều kiện</b> rồi kiểm tra số dòng bị ảnh hưởng. Và luôn có <b>unique constraint</b> làm chốt chặn cuối. Khi không có DB chung để khóa thì mới dùng <b>Redis lock</b>: SET NX có TTL, mở khóa bằng Lua kiểm tra token.</p>
 <p>Ở luồng đặt xe, nhiều member có thể cùng chọn một xe. Em khóa User rồi Vehicle theo khóa chính, luôn cùng thứ tự để tránh deadlock, ghi một giữ chỗ tạm có hạn rồi commit ngay, để phần kiểm tra dài chạy ngoài lock. Lúc chốt thì khóa lại, kiểm tra giữ chỗ còn đúng và còn hạn rồi mới tạo đặt xe. Như vậy không giữ connection DB trong lúc gọi service khác."</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Lock JVM chỉ 1 instance · phân xử ở DB · hiếm → optimistic @Version (409) · thường xuyên → FOR UPDATE theo PK, transaction ngắn · UPDATE … WHERE stock &gt; 0 · unique constraint · Redis: SET NX PX + token + Lua · fencing · đặt xe: User → Vehicle, logical hold, T1/T2</div>
+<div class="keys"><b>Từ khóa:</b> Lock JVM chỉ 1 instance · phân xử ở DB · hiếm → optimistic @Version (409) · thường xuyên → FOR UPDATE theo PK, transaction ngắn · UPDATE … WHERE stock &gt; 0 · unique constraint · Redis: SET NX PX + token + Lua · fencing · đặt xe: User → Vehicle, logical hold, T1/T2</div>
 
 <details class="block"><summary>Bảng chọn cơ chế</summary><div class="body">
 <table>
@@ -828,7 +828,7 @@ public void onWorkload(Workload w) {      // chạy trên 1 trong 4 thread consu
 <div class="tip">
 <p style="display:inline">Không có bài nói cho mục này. Cách luyện: đọc đề → tự viết ra giấy hoặc notepad (không IDE) → mở đáp án so → nói to lại 3 điểm mấu chốt của bài. Lúc phỏng vấn, vừa viết vừa nói: "em dùng while chứ không dùng if vì spurious wakeup", "em để volatile vì…" — người phỏng vấn chấm phần giải thích nhiều hơn phần code.</p>
 </div>
-<div class="keys"><b>🔑 Từ khóa:</b> Chẵn/lẻ: lock + while + notifyAll · Producer–consumer: BlockingQueue + poison pill · DCL: volatile + 2 lần kiểm tra (hoặc holder/enum) · Bộ đếm: Atomic/LongAdder + CountDownLatch · 3 API: executor riêng + orTimeout + exceptionally + allOf</div>
+<div class="keys"><b>Từ khóa:</b> Chẵn/lẻ: lock + while + notifyAll · Producer–consumer: BlockingQueue + poison pill · DCL: volatile + 2 lần kiểm tra (hoặc holder/enum) · Bộ đếm: Atomic/LongAdder + CountDownLatch · 3 API: executor riêng + orTimeout + exceptionally + allOf</div>
 
 <h3>Bài 1: Hai thread in chẵn/lẻ lần lượt 1 → 10</h3>
 <details class="block"><summary>Đáp án</summary><div class="body">
@@ -924,9 +924,9 @@ public final class Config2 {
 
 <h3>Bài 4: 1000 thread cùng tăng bộ đếm</h3>
 <details class="block"><summary>Đáp án</summary><div class="body">
-<pre><code>// int count; count++ từ nhiều thread             // ❌ kết quả &lt; 1000 (volatile cũng vậy)
-AtomicInteger counter = new AtomicInteger();        // ✅
-// LongAdder adder = new LongAdder();               // ✅ nhanh hơn khi tranh chấp cao
+<pre><code>// int count; count++ từ nhiều thread             // ✗ kết quả &lt; 1000 (volatile cũng vậy)
+AtomicInteger counter = new AtomicInteger();        // ✓
+// LongAdder adder = new LongAdder();               // ✓ nhanh hơn khi tranh chấp cao
 
 ExecutorService pool = Executors.newFixedThreadPool(50);
 CountDownLatch done = new CountDownLatch(1000);
