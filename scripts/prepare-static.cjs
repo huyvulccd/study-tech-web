@@ -18,17 +18,27 @@ if (fs.existsSync(oldManifest)) fs.unlinkSync(oldManifest);
 for (const file of [...files, ...content.map(name => `content/${name}`)]) {
   fs.copyFileSync(path.join(root, file), path.join(output, file));
 }
-// Standalone review pages: copy the whole folder as-is.
-for (const dir of [
+// Standalone review pages: copy each folder to the site root.
+// In the repo they live one level deeper (interview-java-spring/), so rewrite the links
+// between them and the notebook: root → "on-tap-x/", page → "../on-tap.html".
+const reviewDirs = [
   'interview-java-spring/on-tap-08-12',
   'interview-java-spring/on-tap-concurrency',
   'interview-java-spring/on-tap-sql',
   'interview-java-spring/on-tap-jpa',
   'interview-java-spring/on-tap-jwt',
   'interview-java-spring/on-tap-redis-kafka',
-]) {
-  fs.cpSync(path.join(root, dir), path.join(output, path.basename(dir)), { recursive: true });
+];
+const rewrite = (file, from, to) => {
+  const text = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, text.split(from).join(to));
+};
+for (const dir of reviewDirs) {
+  const target = path.join(output, path.basename(dir));
+  fs.cpSync(path.join(root, dir), target, { recursive: true });
+  rewrite(path.join(target, 'index.html'), 'href="../../', 'href="../');
 }
+rewrite(path.join(output, 'on-tap.html'), 'href="interview-java-spring/', 'href="');
 const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
 for (const match of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   const target = path.resolve(output, match[1]);
